@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx4jlkcfmhlbu",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "unduh laporan akun (JPG)",
+    "target": "Penjaga Harapan — Bulanan · Januari – Desember 2026 (12 bulan)",
+    "timestamp": "2026-12-01T10:16:50.751Z"
+  },
+  {
     "id": "mx4hoguzw0vab",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "edit konten",
     "target": "\"Narasi Besar Presiden Prabowo: Keadilan Ekonomi & Kehadiran Pemerintah\"",
     "timestamp": "2026-09-30T09:02:20.956Z"
-  },
-  {
-    "id": "munvmjer3rfz0",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Narasi Besar Presiden Prabowo: Keadilan Ekonomi & Kehadiran Pemerintah\" (tema: Podcast Menteri UMK) untuk akun 33 Official dijadwalkan 30 Sep 2026",
-    "timestamp": "2026-09-30T09:02:01.923Z"
   }
 ]
