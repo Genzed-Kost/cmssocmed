@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx4g72tnp7a77",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "refresh berita Info Presiden",
+    "target": "16 berita, 11 baru (sumber: Server)",
+    "timestamp": "2026-12-01T08:41:36.011Z"
+  },
+  {
     "id": "mx4c1cbqwnuik",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "edit konten",
     "target": "\"Laporan Program Sertifikasi Halal Gratis (SEHATI) di Kabinet\"",
     "timestamp": "2026-09-30T09:00:47.886Z"
-  },
-  {
-    "id": "munvjgn9s28c3",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Asta Cita Nomor 6: Pembangunan Bottom-Up dari Desa dan Daerah\" menjadi Published",
-    "timestamp": "2026-09-30T08:59:38.373Z"
   }
 ]
