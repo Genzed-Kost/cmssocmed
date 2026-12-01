@@ -103,7 +103,7 @@
     "creator": "Umar",
     "editor": "",
     "account": "33-official",
-    "status": "Plan",
+    "status": "Published",
     "theme": "Podcast Menko PM",
     "format": "Short",
     "script": "15:01–16:59 | Satu Data Nasional! Bansos Tak Boleh Salah Sasaran Lagi\n\nCak Imin menjelaskan penerapan Data Tunggal Sosial Ekonomi Nasional (DTSEN) melalui Inpres Nomor 4 Tahun 2025. Seluruh kementerian dan lembaga harus menggunakan satu rujukan data agar bantuan lebih tepat sasaran.\n\nHook: “Selama ini data kemiskinan berbeda-beda. Akibatnya, yang mampu bisa menerima bantuan, sementara yang miskin justru terlewat!”",
@@ -112,7 +112,8 @@
     "notes": "",
     "platformLinks": {},
     "createdBy": "Admin",
-    "createdAt": "2026-11-25T08:59:09.726Z"
+    "createdAt": "2026-11-25T08:59:09.726Z",
+    "updatedAt": "2026-12-01T06:45:07.422Z"
   },
   {
     "id": "mwvw58zxx0ho5",
