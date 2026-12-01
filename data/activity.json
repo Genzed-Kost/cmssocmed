@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx4hoguzw0vab",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "unduh laporan akun (JPG)",
+    "target": "Penjaga Harapan — Bulanan · November 2026",
+    "timestamp": "2026-12-01T09:23:06.971Z"
+  },
+  {
     "id": "mx4g72tnp7a77",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Narasi Besar Presiden Prabowo: Keadilan Ekonomi & Kehadiran Pemerintah\" (tema: Podcast Menteri UMK) untuk akun 33 Official dijadwalkan 30 Sep 2026",
     "timestamp": "2026-09-30T09:02:01.923Z"
-  },
-  {
-    "id": "munvkya6s7usb",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "edit konten",
-    "target": "\"Laporan Program Sertifikasi Halal Gratis (SEHATI) di Kabinet\"",
-    "timestamp": "2026-09-30T09:00:47.886Z"
   }
 ]
