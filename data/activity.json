@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx5zfrri1v92y",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "refresh berita Info Presiden",
+    "target": "15 berita, 10 baru (sumber: Server)",
+    "timestamp": "2026-12-02T10:28:00.462Z"
+  },
+  {
     "id": "mx5z6tyb5rkah",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-09-30T11:43:10.292Z"
-  },
-  {
-    "id": "muo1ciomlcyf6",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "edit konten",
-    "target": "\"Narasi Besar Presiden Prabowo: Keadilan Ekonomi & Kehadiran Pemerintah\"",
-    "timestamp": "2026-09-30T11:42:12.118Z"
   }
 ]
