@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx5z6tyb5rkah",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-02T10:21:03.395Z"
+  },
+  {
     "id": "mx4jlkcfmhlbu",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "edit konten",
     "target": "\"Narasi Besar Presiden Prabowo: Keadilan Ekonomi & Kehadiran Pemerintah\"",
     "timestamp": "2026-09-30T11:42:12.118Z"
-  },
-  {
-    "id": "munvmy3gbj7f4",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "edit konten",
-    "target": "\"Narasi Besar Presiden Prabowo: Keadilan Ekonomi & Kehadiran Pemerintah\"",
-    "timestamp": "2026-09-30T09:02:20.956Z"
   }
 ]
