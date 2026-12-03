@@ -3683,12 +3683,11 @@ function scNextAir(day, weeks) {
   }
   return '';
 }
-/* Status tayang: 'aired' bila sudah ada link YouTube (otomatis/manual) atau tanggal tayang sudah tiba,
-   'waiting' bila terjadwal di masa depan, 'nodate' bila belum ada tanggal tayang. */
+/* Status tayang: 'aired' HANYA bila link YouTube sudah terisi (otomatis/manual) — tanggal tayang
+   yang sudah tiba tanpa link tetap 'waiting'; 'nodate' bila belum ada tanggal tayang. */
 function scAirStatus(it) {
   if (it?.ytUrl) return 'aired';
-  if (!it?.airDate) return 'nodate';
-  return it.airDate <= scYmd(new Date()) ? 'aired' : 'waiting';
+  return it?.airDate ? 'waiting' : 'nodate';
 }
 /* Konten yang tanggal tayangnya sudah lewat — atau sudah ada videonya di YouTube — tidak bisa dipindah */
 function scAired(it) { return !!it?.airDate && (it.airDate < scYmd(new Date()) || !!it.ytUrl); }
@@ -3837,7 +3836,7 @@ async function scYtFillTitles() {
 /* Tooltip status (muncul saat kursor di atas item) — hanya bila link YouTube sudah terisi */
 function scYtStatusTip(it) {
   if (!it?.ytUrl) return '';
-  return `✅ Sudah tayang · link YouTube ${it.ytAuto ? 'otomatis' : 'manual'}${it.ytChannel ? ' (' + it.ytChannel + ')' : ''}`;
+  return '✅ Tayang di YouTube';
 }
 function scYtRow(it) {
   if (!it?.ytUrl) return '';
@@ -3940,8 +3939,8 @@ function scMonthStats(ym) {
   return { total: list.length, aired, waiting, nodate: list.length - aired - waiting };
 }
 function scStatsHtml(st) {
-  return `<span class="sc-total-part" title="Sudah tayang">✅ ${st.aired}</span>
-    <span class="sc-total-part" title="Menunggu tayang (sudah dijadwalkan)">⏳ ${st.waiting}</span>
+  return `<span class="sc-total-part" title="Tayang di YouTube (link sudah terisi)">✅ ${st.aired}</span>
+    <span class="sc-total-part" title="Menunggu tayang (terjadwal, link YouTube belum ada)">⏳ ${st.waiting}</span>
     <span class="sc-total-part" title="Belum ada tanggal tayang">❔ ${st.nodate}</span>`;
 }
 
