@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7q4c636go1r",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Sejarah Majapahit | Peta Para Pewaris\"",
+    "timestamp": "2026-12-03T15:42:42.843Z"
+  },
+  {
     "id": "mx7q47n95zq90",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Subsidi Kredit Usaha Rakyat (KUR) & Perlindungan Pasar Domestik\" (tema: Podcast Menteri UMKM) untuk akun 33 Official dijadwalkan 02 Okt 2026",
     "timestamp": "2026-10-02T08:09:14.973Z"
-  },
-  {
-    "id": "muqeejbehd8zz",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "edit konten",
-    "target": "\"Peran Negara & Konsep Ekonomi Jalan Tengah (Ekonomi Pancasila)\"",
-    "timestamp": "2026-10-02T03:23:13.610Z"
   }
 ]
