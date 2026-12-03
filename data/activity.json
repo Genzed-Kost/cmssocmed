@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7t2mdo9oofd",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah Stock Contents",
+    "target": "\"Pembahasan Bulying\" — Productive Hangout",
+    "timestamp": "2026-12-03T17:05:21.612Z"
+  },
+  {
     "id": "mx7szt81c34ov",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "edit konten",
     "target": "\"Perintah Presiden Memangkas Bunga Pinjaman Usaha Ultra Mikro (Mekar) ke 8%\"",
     "timestamp": "2026-10-05T10:23:31.118Z"
-  },
-  {
-    "id": "muv3qb20b8m8s",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "edit konten",
-    "target": "\"Instruksi Presiden Menata Bea Cukai & Membatasi Barang Impor Murah\"",
-    "timestamp": "2026-10-05T10:23:17.880Z"
   }
 ]
