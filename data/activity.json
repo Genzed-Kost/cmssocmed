@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7t86n2ay4ki",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "jadwalkan tayang Stock Contents",
+    "target": "\"Sejarah Makam Pangeran Wijaya Kusuma\" — Liputan JA Jumat, 4 Desember 2026",
+    "timestamp": "2026-12-03T17:09:41.150Z"
+  },
+  {
     "id": "mx7t7uaruilq4",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Gebrakan Presiden Prabowo Penghapusan Utang UMKM\" (tema: Podcast Stafsus UMKM) untuk akun 33 Official dijadwalkan 08 Okt 2026",
     "timestamp": "2026-10-07T07:23:17.753Z"
-  },
-  {
-    "id": "muxs4aqt3jwjo",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Literasi AI & Teknologi Digital untuk Pengusaha UMKM\" (tema: Podcast Stafsus UMKM) untuk akun 33 Official dijadwalkan 07 Okt 2026",
-    "timestamp": "2026-10-07T07:21:33.797Z"
   }
 ]
