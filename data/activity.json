@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7t9id1o6asj",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah Stock Contents",
+    "target": "\"Candil band Rock and Roll\" — Gimana Kabarnya",
+    "timestamp": "2026-12-03T17:10:42.997Z"
+  },
+  {
     "id": "mx7t86n2ay4ki",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Integrasi Layanan Publik UMKM & Penguatan GovTech Era Prabowo\" (tema: Podcast Stafsus UMKM) untuk akun 33 Official dijadwalkan 09 Okt 2026",
     "timestamp": "2026-10-07T07:25:29.306Z"
-  },
-  {
-    "id": "muxs6iyhy6rpn",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Gebrakan Presiden Prabowo Penghapusan Utang UMKM\" (tema: Podcast Stafsus UMKM) untuk akun 33 Official dijadwalkan 08 Okt 2026",
-    "timestamp": "2026-10-07T07:23:17.753Z"
   }
 ]
