@@ -3689,7 +3689,8 @@ function scAirStatus(it) {
   if (it?.ytUrl) return 'aired';
   return it?.airDate ? 'waiting' : 'nodate';
 }
-/* Konten yang tanggal tayangnya sudah lewat — atau sudah ada videonya di YouTube — tidak bisa dipindah */
+/* Konten yang tanggal tayangnya sudah lewat atau sudah ada videonya di YouTube
+   (dipakai untuk menyaring daftar pilihan slot; Admin tetap bisa mengubah tanggalnya) */
 function scAired(it) { return !!it?.airDate && (it.airDate < scYmd(new Date()) || !!it.ytUrl); }
 function scCatOrder(cat) { const i = scProgramNames().indexOf(cat); return i === -1 ? 99 : i; }
 
@@ -3940,9 +3941,9 @@ function scChipHtml(ev, canEdit) {
     (ev.kind === 'air'
       ? (it.ytUrl ? scYtStatusTip(it) : 'Jadwal tayang')   // "Tayang" hanya bila link YouTube sudah terisi
       : 'Produksi ' + scProdText(it));
-  const locked = ev.kind === 'air' && scAired(it);
-  return `<div class="sc-chip sc-chip-${ev.kind}${locked ? ' sc-chip-locked' : ''}" style="--c:${col}" data-id="${esc(it.id)}" data-kind="${ev.kind}"
-    ${canEdit && !locked ? 'draggable="true"' : ''} title="${esc(tip)}">${label} ${timeHtml}${esc(it.title || '(tanpa judul)')}${extra}${ev.kind === 'air' && it.ytUrl ? `<span class="sc-chip-yt ${scIsDark(col) ? 'sc-yt-on-dark' : 'sc-yt-on-light'}" aria-label="Tayang di YouTube">▶</span>` : ''}</div>`;
+  // Admin tetap bisa memindah tanggal tayang walau sudah jatuh waktunya / sudah ada link YouTube
+  return `<div class="sc-chip sc-chip-${ev.kind}" style="--c:${col}" data-id="${esc(it.id)}" data-kind="${ev.kind}"
+    ${canEdit ? 'draggable="true"' : ''} title="${esc(tip)}">${label} ${timeHtml}${esc(it.title || '(tanpa judul)')}${extra}${ev.kind === 'air' && it.ytUrl ? `<span class="sc-chip-yt ${scIsDark(col) ? 'sc-yt-on-dark' : 'sc-yt-on-light'}" aria-label="Tayang di YouTube">▶</span>` : ''}</div>`;
 }
 
 /* Item yang punya jadwal (tayang atau produksi) di bulan ym "YYYY-MM". */
@@ -4141,7 +4142,6 @@ function scBindCalendar(grid, ul, canEdit) {
     const before = { ...it };
     if (data.kind === 'air') {
       if (it.airDate === to) return;
-      if (scAired(it)) return;   // sudah tayang: tidak bisa dipindah (tanpa pemberitahuan)
       it.airDate = to;
     } else {
       // Geser seluruh rentang produksi, durasi tetap
@@ -4218,7 +4218,7 @@ function scOpenModal(id = null, date = '', cat = '') {
       </div>
       <div class="form-group">
         <label class="form-label" for="scfAir">📅 Tanggal Tayang</label>
-        <input id="scfAir" type="date" class="form-inp" value="${esc(v.airDate || '')}" ${scAired(it) ? 'disabled' : ''} />
+        <input id="scfAir" type="date" class="form-inp" value="${esc(v.airDate || '')}" />
       </div>
       <div class="form-group">
         <label class="form-label" for="scfYt">▶️ Link YouTube <span style="font-weight:400;color:var(--muted)">(otomatis setelah tayang — bisa diubah manual)</span></label>
@@ -4265,7 +4265,6 @@ async function scPickForSlot(id, date) {
   if (!isAdmin()) return;
   const it = (state.stockContents || []).find(x => x.id === id);
   if (!it) return;
-  if (scAired(it)) return;
   const before = it.airDate;
   it.airDate = date;
   scCloseModal();

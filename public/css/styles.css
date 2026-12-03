@@ -4118,7 +4118,6 @@ ul { list-style: none; }
 @media (max-width: 680px) { .program-row { flex-wrap: wrap; } .program-row .program-day { width: 100%; } }
 
 /* Stock Contents: sudah tayang dikunci */
-.sc-chip-locked { cursor: pointer; }
 .program-row .program-weeks { flex: 0 0 auto; width: 190px; padding-top: 6px; padding-bottom: 6px; }
 @media (max-width: 680px) { .program-row .program-weeks { width: 100%; } }
 /* Daftar Program: nama di baris 1, jadwal tayang & tombol di baris 2 */
