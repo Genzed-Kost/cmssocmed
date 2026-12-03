@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7rnluc0r2v4",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-03T16:25:41.460Z"
+  },
+  {
     "id": "mx7q4c636go1r",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Instruksi Presiden Menata Bea Cukai & Membatasi Barang Impor Murah\" (tema: Podcast Menteri UMKM) untuk akun 33 Official dijadwalkan 03 Okt 2026",
     "timestamp": "2026-10-02T08:10:25.855Z"
-  },
-  {
-    "id": "muqomd3xxjkto",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Subsidi Kredit Usaha Rakyat (KUR) & Perlindungan Pasar Domestik\" (tema: Podcast Menteri UMKM) untuk akun 33 Official dijadwalkan 02 Okt 2026",
-    "timestamp": "2026-10-02T08:09:14.973Z"
   }
 ]
