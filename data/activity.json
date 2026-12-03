@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7t35hjld48o",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah Stock Contents",
+    "target": "\"Pembahasan Bulying\" — Productive Hangout",
+    "timestamp": "2026-12-03T17:05:46.375Z"
+  },
+  {
     "id": "mx7t2t5l4hl31",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Strategi Investasi BPKH Membeli / Menyewa Hotel di Makkah & Madinah\" (tema: Podcast BPJH) untuk akun 33 Official dijadwalkan 05 Okt 2026",
     "timestamp": "2026-10-05T11:35:21.593Z"
-  },
-  {
-    "id": "muv3qtu67iwvq",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "edit konten",
-    "target": "\"Kebijakan Diskon 50% Biaya Layanan E-Commerce Bagi UMKM Lokal\"",
-    "timestamp": "2026-10-05T10:23:42.222Z"
   }
 ]
