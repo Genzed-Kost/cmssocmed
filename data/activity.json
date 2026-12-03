@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7t2t5l4hl31",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus Stock Contents",
+    "target": "\"Pembahasan Bulying\"",
+    "timestamp": "2026-12-03T17:05:30.393Z"
+  },
+  {
     "id": "mx7t2mdo9oofd",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "edit konten",
     "target": "\"Kebijakan Diskon 50% Biaya Layanan E-Commerce Bagi UMKM Lokal\"",
     "timestamp": "2026-10-05T10:23:42.222Z"
-  },
-  {
-    "id": "muv3ql9q6sfgk",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "edit konten",
-    "target": "\"Perintah Presiden Memangkas Bunga Pinjaman Usaha Ultra Mikro (Mekar) ke 8%\"",
-    "timestamp": "2026-10-05T10:23:31.118Z"
   }
 ]
