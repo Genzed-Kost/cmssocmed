@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7tan26v1huz",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "jadwalkan tayang Stock Contents",
+    "target": "\"Jejak Sejarah Betawi di wilayah jakarta utara\" — Podcast JA Selasa, 5 Januari 2027",
+    "timestamp": "2026-12-03T17:11:35.742Z"
+  },
+  {
     "id": "mx7ta7moixbrh",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Gebrakan Presiden Prabowo Penghapusan Utang UMKM\" menjadi Published",
     "timestamp": "2026-10-08T06:05:41.643Z"
-  },
-  {
-    "id": "muxwea3j4r9ur",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Literasi AI & Teknologi Digital untuk Pengusaha UMKM\" menjadi Published",
-    "timestamp": "2026-10-07T09:21:17.983Z"
   }
 ]
