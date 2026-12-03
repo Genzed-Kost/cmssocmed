@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7t7uaruilq4",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah Stock Contents",
+    "target": "\"Pelawak Tarzan Srimulat\" — Gimana Kabarnya",
+    "timestamp": "2026-12-03T17:09:25.155Z"
+  },
+  {
     "id": "mx7t6zn0q98jr",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Literasi AI & Teknologi Digital untuk Pengusaha UMKM\" (tema: Podcast Stafsus UMKM) untuk akun 33 Official dijadwalkan 07 Okt 2026",
     "timestamp": "2026-10-07T07:21:33.797Z"
-  },
-  {
-    "id": "muxs00x52z5j1",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Perintah Presiden Memangkas Bunga Pinjaman Usaha Ultra Mikro (Mekar) ke 8%\" menjadi Published",
-    "timestamp": "2026-10-07T07:18:14.441Z"
   }
 ]
