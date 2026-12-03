@@ -5,7 +5,7 @@ name: Link YouTube Otomatis (Stock Contents)
 # tanpa perlu ada yang membuka halaman Stock Contents.
 on:
   schedule:
-    - cron: '15 * * * *'   # tiap jam, menit ke-15 (UTC)
+    - cron: '*/5 * * * *'  # tiap 5 menit (menit 0, 5, 10, 15, …) — interval terpendek yang diizinkan GitHub
   workflow_dispatch:        # tombol "Run workflow" di GitHub Actions untuk test
 
 concurrency:
