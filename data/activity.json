@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7syujob29iz",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus Stock Contents",
+    "target": "\"Podcast Wakil Dubes Tiongkok (Irene)\"",
+    "timestamp": "2026-12-03T17:02:25.572Z"
+  },
+  {
     "id": "mx7swv3cb6tow",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Laporan Program Sertifikasi Halal Gratis (SEHATI) di Kabinet\" menjadi Published",
     "timestamp": "2026-10-05T07:38:43.724Z"
-  },
-  {
-    "id": "muqoqed70htg2",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Kebijakan Diskon 50% Biaya Layanan E-Commerce Bagi UMKM Lokal\" (tema: Podcast Menteri UMKM) untuk akun 33 Official dijadwalkan 05 Okt 2026",
-    "timestamp": "2026-10-02T08:12:23.227Z"
   }
 ]
