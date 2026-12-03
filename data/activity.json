@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7q47n95zq90",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-03T15:42:36.981Z"
+  },
+  {
     "id": "mx60germfwasl",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "edit konten",
     "target": "\"Peran Negara & Konsep Ekonomi Jalan Tengah (Ekonomi Pancasila)\"",
     "timestamp": "2026-10-02T03:23:13.610Z"
-  },
-  {
-    "id": "muo1dz0njrxri",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-09-30T11:43:19.943Z"
   }
 ]
