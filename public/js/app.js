@@ -3836,7 +3836,7 @@ async function scYtFillTitles() {
 /* Tooltip status (muncul saat kursor di atas item) — hanya bila link YouTube sudah terisi */
 function scYtStatusTip(it) {
   if (!it?.ytUrl) return '';
-  return '✅ Tayang di YouTube';
+  return 'Tayang di YouTube';
 }
 function scYtRow(it) {
   if (!it?.ytUrl) return '';
@@ -3910,10 +3910,12 @@ function scChipHtml(ev, canEdit) {
   const timeHtml = time ? `<b class="sc-chip-time">${esc(time)}</b> ` : '';
   const extra = ev.kind === 'prod' && ev.span > 0 ? ` <small>(${ev.i + 1}/${ev.span + 1})</small>` : '';
   const tip   = `${it.category || 'Tanpa kelompok'} — ${it.title || '(tanpa judul)'} · ` +
-    (ev.kind === 'air' ? 'Tayang' : 'Produksi ' + scProdText(it));
+    (ev.kind === 'air'
+      ? (it.ytUrl ? scYtStatusTip(it) : 'Jadwal tayang')   // "Tayang" hanya bila link YouTube sudah terisi
+      : 'Produksi ' + scProdText(it));
   const locked = ev.kind === 'air' && scAired(it);
   return `<div class="sc-chip sc-chip-${ev.kind}${locked ? ' sc-chip-locked' : ''}" style="--c:${col}" data-id="${esc(it.id)}" data-kind="${ev.kind}"
-    ${canEdit && !locked ? 'draggable="true"' : ''} title="${esc(tip)}${it.ytUrl ? esc(' · ' + scYtStatusTip(it)) : ''}">${label} ${timeHtml}${esc(it.title || '(tanpa judul)')}${extra}${ev.kind === 'air' && it.ytUrl ? '<span class="sc-chip-yt" aria-label="Ada di YouTube">▶</span>' : ''}</div>`;
+    ${canEdit && !locked ? 'draggable="true"' : ''} title="${esc(tip)}">${label} ${timeHtml}${esc(it.title || '(tanpa judul)')}${extra}${ev.kind === 'air' && it.ytUrl ? '<span class="sc-chip-yt" aria-label="Ada di YouTube">▶</span>' : ''}</div>`;
 }
 
 /* Item yang punya jadwal (tayang atau produksi) di bulan ym "YYYY-MM". */

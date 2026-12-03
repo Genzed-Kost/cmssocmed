@@ -1,0 +1,48 @@
+name: Link YouTube Otomatis (Stock Contents)
+
+# Mencocokkan Stock Contents yang tanggal tayangnya sudah tiba dengan video
+# terbaru channel Penjaga Harapan & Jaga Asa, lalu mengisi link YouTube-nya —
+# tanpa perlu ada yang membuka halaman Stock Contents.
+on:
+  schedule:
+    - cron: '15 * * * *'   # tiap jam, menit ke-15 (UTC)
+  workflow_dispatch:        # tombol "Run workflow" di GitHub Actions untuk test
+
+concurrency:
+  group: auto-youtube
+  cancel-in-progress: false
+
+jobs:
+  link-youtube:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # diperlukan untuk commit data/stockContents.json
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Cari & tautkan video YouTube
+        run: node .github/scripts/auto-youtube.js
+
+      - name: Simpan ke repo
+        run: |
+          git config user.name  "cms-youtube[bot]"
+          git config user.email "cms-youtube[bot]@users.noreply.github.com"
+          git add data/stockContents.json data/activity.json
+          if git diff --cached --quiet; then echo "Tidak ada perubahan"; exit 0; fi
+          git commit -m "Stock: link YouTube otomatis (bot)"
+          # Data bisa saja berubah dari web selama job berjalan → rebase lalu push (coba 3x)
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          echo "Gagal push (data bentrok dengan perubahan dari web) — dicoba lagi di jadwal berikutnya"
+          exit 1
