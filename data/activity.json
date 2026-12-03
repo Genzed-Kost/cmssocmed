@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7ta7moixbrh",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "jadwalkan tayang Stock Contents",
+    "target": "\"Podcast Bp. Ibnu Tata Cara Memandikan & Mengkapankan Jenazah\" — Podcast JA Selasa, 29 Desember 2026",
+    "timestamp": "2026-12-03T17:11:15.744Z"
+  },
+  {
     "id": "mx7t9id1o6asj",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Literasi AI & Teknologi Digital untuk Pengusaha UMKM\" menjadi Published",
     "timestamp": "2026-10-07T09:21:17.983Z"
-  },
-  {
-    "id": "muxs9cgqs0j6o",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Integrasi Layanan Publik UMKM & Penguatan GovTech Era Prabowo\" (tema: Podcast Stafsus UMKM) untuk akun 33 Official dijadwalkan 09 Okt 2026",
-    "timestamp": "2026-10-07T07:25:29.306Z"
   }
 ]
