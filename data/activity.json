@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7tb7bl4ipbm",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Sayur Besan Jakarta\" — Podcast JA",
+    "timestamp": "2026-12-03T17:12:02.001Z"
+  },
+  {
     "id": "mx7tan26v1huz",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Kebijakan Diskon 50% Biaya Layanan E-Commerce Bagi UMKM Lokal\" menjadi Published",
     "timestamp": "2026-10-08T12:07:09.111Z"
-  },
-  {
-    "id": "muz4uky39cy66",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Gebrakan Presiden Prabowo Penghapusan Utang UMKM\" menjadi Published",
-    "timestamp": "2026-10-08T06:05:41.643Z"
   }
 ]
