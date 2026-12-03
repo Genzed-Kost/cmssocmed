@@ -46,15 +46,33 @@ function tokens(str) {
   return (str || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length >= 3 && !SC_YT_STOP.has(w));
 }
+/* Singkatan dalam kurung yang hanya menyingkat kata sebelumnya dibuang: "Bank Tabungan Ikan (BTI)" → "Bank Tabungan Ikan" */
+function dropAcronym(title) {
+  return String(title || '').replace(/\(([A-Za-z]{2,6})\)/g, (m, ab, at, s) => {
+    const words = s.slice(0, at).trim().split(/\s+/).slice(-ab.length);
+    return words.length === ab.length && words.map(w => w[0] || '').join('').toLowerCase() === ab.toLowerCase() ? '' : m;
+  });
+}
+/* Panjang rangkaian kata berurutan terpanjang yang sama antara dua daftar kata */
+function run(a, b) {
+  let best = 0;
+  for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) {
+    let k = 0; while (a[i + k] && a[i + k] === b[j + k]) k++;
+    if (k > best) best = k;
+  }
+  return best;
+}
 function score(it, v) {
-  const want = [...new Set(tokens(it.title))];
+  const titleToks = tokens(dropAcronym(it.title));
+  const want = [...new Set(titleToks)];
   if (!want.length) return 0;
   const have = new Set(tokens(`${v.title} ${v.description || ''}`));
-  const titleHave = new Set(tokens(v.title));
+  const vTitle = tokens(v.title), titleHave = new Set(vTitle);
   let hit = 0, inTitle = 0;
   want.forEach(w => { if (have.has(w)) hit++; if (titleHave.has(w)) inTitle++; });
   let s = hit / want.length;
   if (inTitle === want.length) s += 0.15;
+  if (run(titleToks, vTitle) >= 3) s += 0.2;   // ≥3 kata berurutan sama di judul video
   if (tokens(it.category).some(w => have.has(w))) s += 0.1;
   return s;
 }

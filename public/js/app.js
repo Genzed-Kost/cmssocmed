@@ -3734,15 +3734,33 @@ function scYtTokens(str) {
     .replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length >= 3 && !SC_YT_STOP.has(w));
 }
 /* Skor 0..1: porsi kata judul konten yang muncul di judul/deskripsi video */
+/* Singkatan dalam kurung yang hanya menyingkat kata sebelumnya dibuang: "Bank Tabungan Ikan (BTI)" → "Bank Tabungan Ikan" */
+function scYtDropAcronym(title) {
+  return String(title || '').replace(/\(([A-Za-z]{2,6})\)/g, (m, ab, at, s) => {
+    const words = s.slice(0, at).trim().split(/\s+/).slice(-ab.length);
+    return words.length === ab.length && words.map(w => w[0] || '').join('').toLowerCase() === ab.toLowerCase() ? '' : m;
+  });
+}
+/* Panjang rangkaian kata berurutan terpanjang yang sama antara dua daftar kata */
+function scYtRun(a, b) {
+  let best = 0;
+  for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) {
+    let k = 0; while (a[i + k] && a[i + k] === b[j + k]) k++;
+    if (k > best) best = k;
+  }
+  return best;
+}
 function scYtScore(it, v) {
-  const want = [...new Set(scYtTokens(it.title))];
+  const titleToks = scYtTokens(scYtDropAcronym(it.title));
+  const want = [...new Set(titleToks)];
   if (!want.length) return 0;
   const have = new Set(scYtTokens(`${v.title} ${v.description || ''}`));
-  const titleHave = new Set(scYtTokens(v.title));
+  const vTitle = scYtTokens(v.title), titleHave = new Set(vTitle);
   let hit = 0, inTitle = 0;
   want.forEach(w => { if (have.has(w)) hit++; if (titleHave.has(w)) inTitle++; });
   let score = hit / want.length;
   if (inTitle === want.length) score += 0.15;                       // semua kata ada di judul video
+  if (scYtRun(titleToks, vTitle) >= 3) score += 0.2;                // ≥3 kata berurutan sama di judul video
   if (scYtTokens(it.category).some(w => have.has(w))) score += 0.1; // nama program disebut
   return score;
 }
@@ -3852,6 +3870,15 @@ function scYtRow(it) {
 const SC_MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 function scColor(cat) { return scPrograms().find(p => p.name === cat)?.color || '#64748b'; }
+/* true bila warna (hex) tergolong gelap — untuk memilih ikon terang/gelap di atasnya */
+function scIsDark(hex) {
+  let h = String(hex || '').trim().replace('#', '');
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  if (!/^[0-9a-f]{6}$/i.test(h)) return true;
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.4;   // luminans relatif (WCAG)
+}
 function scYmd(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
@@ -3915,7 +3942,7 @@ function scChipHtml(ev, canEdit) {
       : 'Produksi ' + scProdText(it));
   const locked = ev.kind === 'air' && scAired(it);
   return `<div class="sc-chip sc-chip-${ev.kind}${locked ? ' sc-chip-locked' : ''}" style="--c:${col}" data-id="${esc(it.id)}" data-kind="${ev.kind}"
-    ${canEdit && !locked ? 'draggable="true"' : ''} title="${esc(tip)}">${label} ${timeHtml}${esc(it.title || '(tanpa judul)')}${extra}${ev.kind === 'air' && it.ytUrl ? '<span class="sc-chip-yt" aria-label="Ada di YouTube">▶</span>' : ''}</div>`;
+    ${canEdit && !locked ? 'draggable="true"' : ''} title="${esc(tip)}">${label} ${timeHtml}${esc(it.title || '(tanpa judul)')}${extra}${ev.kind === 'air' && it.ytUrl ? `<span class="sc-chip-yt ${scIsDark(col) ? 'sc-yt-on-dark' : 'sc-yt-on-light'}" aria-label="Tayang di YouTube">▶</span>` : ''}</div>`;
 }
 
 /* Item yang punya jadwal (tayang atau produksi) di bulan ym "YYYY-MM". */

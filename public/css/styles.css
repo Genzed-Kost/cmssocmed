@@ -4088,6 +4088,9 @@ ul { list-style: none; }
 .sc-yt-hint { font-size: .72rem; color: var(--muted); margin-top: 4px; }
 .sc-yt-hint a { color: #dc2626; }
 .sc-chip-yt { color: #dc2626; font-size: .7em; margin-left: 3px; }
+/* Ikon ▶ mengikuti latar: latar gelap → ikon terang, latar terang → ikon gelap */
+.sc-chip-yt.sc-yt-on-dark  { color: #fff; }
+.sc-chip-yt.sc-yt-on-light { color: #0b0b0b; }
 
 /* Info Presiden: bagian berita (presiden / teknologi global) */
 .news-sec-title { display: flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 10px 0 4px; border-bottom: 1px solid var(--bd); }

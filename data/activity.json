@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7rtrzuxgx3j",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"KKP Lampung - Bank Tabungan Ikan (BTI)\"",
+    "timestamp": "2026-12-03T16:30:29.370Z"
+  },
+  {
     "id": "mx7rnluc0r2v4",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Perintah Presiden Memangkas Bunga Pinjaman Usaha Ultra Mikro (Mekar) ke 8%\" (tema: Podcast Menteri UMKM) untuk akun 33 Official dijadwalkan 04 Okt 2026",
     "timestamp": "2026-10-02T08:11:40.725Z"
-  },
-  {
-    "id": "muqonvsvv4acw",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Instruksi Presiden Menata Bea Cukai & Membatasi Barang Impor Murah\" (tema: Podcast Menteri UMKM) untuk akun 33 Official dijadwalkan 03 Okt 2026",
-    "timestamp": "2026-10-02T08:10:25.855Z"
   }
 ]
