@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7swv3cb6tow",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "pindah jadwal Stock Contents",
+    "target": "\"Podcast Wakil Ketua Asosiasi Halal\" — tayang ke Selasa, 1 Desember 2026",
+    "timestamp": "2026-12-03T17:00:52.968Z"
+  },
+  {
     "id": "mx7rtrzuxgx3j",
     "user": "Bot YouTube",
     "role": "Sistem",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Kebijakan Diskon 50% Biaya Layanan E-Commerce Bagi UMKM Lokal\" (tema: Podcast Menteri UMKM) untuk akun 33 Official dijadwalkan 05 Okt 2026",
     "timestamp": "2026-10-02T08:12:23.227Z"
-  },
-  {
-    "id": "muqophkltgdao",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Perintah Presiden Memangkas Bunga Pinjaman Usaha Ultra Mikro (Mekar) ke 8%\" (tema: Podcast Menteri UMKM) untuk akun 33 Official dijadwalkan 04 Okt 2026",
-    "timestamp": "2026-10-02T08:11:40.725Z"
   }
 ]
