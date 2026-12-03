@@ -3834,14 +3834,14 @@ async function scYtFillTitles() {
     if (state.currentPage === 'stockcontents') renderStockCalendar();
   } finally { window._scYtTitleBusy = false; }
 }
-function scAirStatusText(it) {
-  const s = scAirStatus(it);
-  if (s === 'aired') return it.ytUrl ? '✅ Sudah tayang · ada di YouTube' : '✅ Sudah tayang';
-  return s === 'waiting' ? '⏳ Menunggu tayang' : '❔ Belum dijadwalkan';
+/* Tooltip status (muncul saat kursor di atas item) — hanya bila link YouTube sudah terisi */
+function scYtStatusTip(it) {
+  if (!it?.ytUrl) return '';
+  return `✅ Sudah tayang · link YouTube ${it.ytAuto ? 'otomatis' : 'manual'}${it.ytChannel ? ' (' + it.ytChannel + ')' : ''}`;
 }
 function scYtRow(it) {
   if (!it?.ytUrl) return '';
-  return `<div class="sc-detail-row sc-yt-row"><span>▶️ YouTube${it.ytChannel ? ` <small>· ${esc(it.ytChannel)}</small>` : ''}</span>
+  return `<div class="sc-detail-row sc-yt-row" title="${esc(scYtStatusTip(it))}"><span>▶️ YouTube${it.ytChannel ? ` <small>· ${esc(it.ytChannel)}</small>` : ''}</span>
     <a href="${esc(it.ytUrl)}" target="_blank" rel="noopener" title="${esc(it.ytUrl)}">${esc(it.ytTitle || it.ytUrl)}</a>
     ${it.ytAuto ? '<em class="sc-yt-auto">otomatis</em>' : ''}</div>`;
 }
@@ -3914,7 +3914,7 @@ function scChipHtml(ev, canEdit) {
     (ev.kind === 'air' ? 'Tayang' : 'Produksi ' + scProdText(it));
   const locked = ev.kind === 'air' && scAired(it);
   return `<div class="sc-chip sc-chip-${ev.kind}${locked ? ' sc-chip-locked' : ''}" style="--c:${col}" data-id="${esc(it.id)}" data-kind="${ev.kind}"
-    ${canEdit && !locked ? 'draggable="true"' : ''} title="${esc(tip)}${ev.kind === 'air' && it.ytUrl ? ' · ▶ ada di YouTube' : ''}">${label} ${timeHtml}${esc(it.title || '(tanpa judul)')}${extra}${ev.kind === 'air' && it.ytUrl ? '<span class="sc-chip-yt" aria-label="Ada di YouTube">▶</span>' : ''}</div>`;
+    ${canEdit && !locked ? 'draggable="true"' : ''} title="${esc(tip)}${it.ytUrl ? esc(' · ' + scYtStatusTip(it)) : ''}">${label} ${timeHtml}${esc(it.title || '(tanpa judul)')}${extra}${ev.kind === 'air' && it.ytUrl ? '<span class="sc-chip-yt" aria-label="Ada di YouTube">▶</span>' : ''}</div>`;
 }
 
 /* Item yang punya jadwal (tayang atau produksi) di bulan ym "YYYY-MM". */
@@ -4158,7 +4158,6 @@ function scOpenModal(id = null, date = '', cat = '') {
       <div style="font-weight:700;font-size:1rem">${esc(it.title || '(tanpa judul)')}</div>
       <div class="sc-detail-row"><span>🎬 Produksi</span><b>${esc(prod)}</b></div>
       <div class="sc-detail-row"><span>📅 Tayang</span><b>${esc(it.airDate ? scFmtLong(it.airDate) : 'Belum dijadwalkan')}</b></div>
-      <div class="sc-detail-row"><span>📌 Status</span><b>${scAirStatusText(it)}</b></div>
       <div class="sc-detail-row"><span>📊 Dihitung di total</span><b>${esc(scCountMonthText(it))}</b></div>
       ${scYtRow(it)}`;
     foot.innerHTML = `<button type="button" class="btn-sm" onclick="scCloseModal()">Tutup</button>`;
@@ -4196,9 +4195,8 @@ function scOpenModal(id = null, date = '', cat = '') {
       <div class="form-group">
         <label class="form-label" for="scfYt">▶️ Link YouTube <span style="font-weight:400;color:var(--muted)">(otomatis setelah tayang — bisa diubah manual)</span></label>
         <input id="scfYt" type="url" class="form-inp" value="${esc(v.ytUrl || '')}" placeholder="https://www.youtube.com/watch?v=…" />
-        ${v.ytUrl ? `<div class="sc-yt-hint">${v.ytAuto ? '🤖 Ditautkan otomatis' + (v.ytChannel ? ` (${esc(v.ytChannel)})` : '') : '✍️ Diisi manual' + (v.ytChannel ? ` (${esc(v.ytChannel)})` : '')}${v.ytTitle ? ': ' + esc(v.ytTitle) : ''} · <a href="${esc(v.ytUrl)}" target="_blank" rel="noopener">buka ↗</a></div>` : ''}
+        ${v.ytUrl ? `<div class="sc-yt-hint" title="${esc(scYtStatusTip(v))}">${v.ytAuto ? '🤖 Ditautkan otomatis' + (v.ytChannel ? ` (${esc(v.ytChannel)})` : '') : '✍️ Diisi manual' + (v.ytChannel ? ` (${esc(v.ytChannel)})` : '')}${v.ytTitle ? ': ' + esc(v.ytTitle) : ''} · <a href="${esc(v.ytUrl)}" target="_blank" rel="noopener">buka ↗</a></div>` : ''}
       </div>
-      ${it ? `<div class="sc-detail-row"><span>📌 Status</span><b>${scAirStatusText(it)}</b></div>` : ''}
       <div class="sc-detail-row"><span>📊 Dihitung di total</span><b id="scfCountMonth"></b></div>`;
     const upd = () => setTxt('scfCountMonth', scCountMonthText({ airDate: $('scfAir').value, prodDate: $('scfProd').value }));
     ['scfAir', 'scfProd'].forEach(id => $(id).addEventListener('input', upd));
@@ -4966,92 +4964,6 @@ function startClock() {
   setInterval(tick, 1000);
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   KURS USD/IDR & IHSG — refresh tiap 3 menit, angka berkedip saat diperbarui
-   Sumber utama: /api/market (Cloudflare Function → Yahoo Finance)
-   Cadangan USD/IDR: API kurs publik (bila /api/market gagal)
-   ══════════════════════════════════════════════════════════════════════════ */
-const MARKET_REFRESH = 3 * 60 * 1000;
-const MARKET_CACHE   = 'cms_market_v1';
-
-function _showMarket(key, valueText, changePct) {
-  const ids  = key === 'usd' ? ['rateValue', 'rateChg', 'rateRowUsd'] : ['ihsgValue', 'ihsgChg', 'rateRowIhsg'];
-  const vEl  = document.getElementById(ids[0]);
-  const cEl  = document.getElementById(ids[1]);
-  const row  = document.getElementById(ids[2]);
-  if (!vEl) return;
-  const prevText = vEl.textContent;
-  vEl.textContent = valueText;
-  if (cEl) {
-    if (changePct == null || isNaN(changePct)) { cEl.textContent = ''; cEl.className = 'sb-rate-chg'; }
-    else {
-      const up = changePct >= 0;
-      cEl.textContent = `${up ? '▲' : '▼'} ${Math.abs(changePct).toFixed(2)}%`;
-      cEl.className = 'sb-rate-chg ' + (up ? 'up' : 'down');
-    }
-  }
-  // Kedip: hijau bila naik, merah bila turun, biru bila sama/baru dimuat
-  if (row) {
-    const n = s => +String(s).replace(/[^\d,]/g, '').replace(',', '.');
-    const dir = prevText && prevText !== '...' && n(valueText) !== n(prevText)
-      ? (n(valueText) > n(prevText) ? 'up' : 'down') : 'same';
-    row.classList.remove('flash-up', 'flash-down', 'flash-same');
-    void row.offsetWidth;   // restart animasi
-    row.classList.add('flash-' + dir);
-  }
-}
-
-async function fetchExchangeRate() {   // nama lama dipertahankan (dipanggil saat init)
-  const fmtUsd  = v => 'Rp ' + Math.round(v).toLocaleString('id-ID');
-  const fmtIhsg = v => v.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-  // Tampilkan cache dulu agar langsung terisi
-  try {
-    const c = JSON.parse(localStorage.getItem(MARKET_CACHE) || 'null');
-    if (c && document.getElementById('rateValue')?.textContent === '...') {
-      if (c.usd?.price) _showMarket('usd', fmtUsd(c.usd.price), c.usd.changePct);
-      if (c.ihsg?.price) _showMarket('ihsg', fmtIhsg(c.ihsg.price), c.ihsg.changePct);
-    }
-  } catch {}
-
-  let usd = null, ihsg = null;
-  try {
-    const ctrl = new AbortController(); const tid = setTimeout(() => ctrl.abort(), 8000);
-    const r = await fetch('/api/market', { signal: ctrl.signal, headers: { Accept: 'application/json' } });
-    clearTimeout(tid);
-    if (r.ok && (r.headers.get('content-type') || '').includes('json')) {
-      const d = await r.json();
-      if (d.usdidr?.price > 1000) usd = d.usdidr;
-      if (d.ihsg?.price > 100)    ihsg = d.ihsg;
-    }
-  } catch {}
-
-  // Cadangan USD/IDR
-  if (!usd) {
-    const APIS = [
-      { url: 'https://open.er-api.com/v6/latest/USD',               get: d => d?.rates?.IDR },
-      { url: 'https://api.frankfurter.app/latest?from=USD&to=IDR',  get: d => d?.rates?.IDR },
-      { url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', get: d => d?.usd?.idr },
-    ];
-    for (const api of APIS) {
-      try {
-        const ctrl = new AbortController(); const tid = setTimeout(() => ctrl.abort(), 5000);
-        const r = await fetch(api.url, { signal: ctrl.signal }); clearTimeout(tid);
-        if (!r.ok) continue;
-        const rate = api.get(await r.json());
-        if (rate > 1000) { usd = { price: rate, changePct: null }; break; }
-      } catch {}
-    }
-  }
-
-  if (usd)  _showMarket('usd',  fmtUsd(usd.price),  usd.changePct);
-  if (ihsg) _showMarket('ihsg', fmtIhsg(ihsg.price), ihsg.changePct);
-  else if (document.getElementById('ihsgValue')?.textContent === '...') setTxt('ihsgValue', '—');
-  try {
-    const old = JSON.parse(localStorage.getItem(MARKET_CACHE) || 'null') || {};
-    localStorage.setItem(MARKET_CACHE, JSON.stringify({ usd: usd || old.usd, ihsg: ihsg || old.ihsg, ts: Date.now() }));
-  } catch {}
-}
 function showInviteCreatorModal() {
   const cfg = window.db.getConfig();
   if (!cfg?.owner || !cfg?.repo || !cfg?.pat) {
@@ -10299,10 +10211,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   /* ── Jam digital topbar ─────────────────────────────────────────── */
   startClock();
-
-  /* ── Kurs USD/IDR ───────────────────────────────────────────────── */
-  fetchExchangeRate();
-  setInterval(fetchExchangeRate, MARKET_REFRESH);  // refresh tiap 3 menit (kurs USD/IDR & IHSG)
 
   /* ── INIT: Pre-configure dengan default repo jika belum ada config ── */
   if (!window.db.isConfigured()) {
