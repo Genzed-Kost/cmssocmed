@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7t4regclzo3",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah Stock Contents",
+    "target": "\"Serikat Partai Buruh\" — Productive Hangout",
+    "timestamp": "2026-12-03T17:07:01.432Z"
+  },
+  {
     "id": "mx7t3hrl82aug",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Instruksi Presiden Menata Bea Cukai & Membatasi Barang Impor Murah\" menjadi Published",
     "timestamp": "2026-10-06T06:59:57.895Z"
-  },
-  {
-    "id": "muw6io3j6o2t2",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Strategi Investasi BPKH Membeli / Menyewa Hotel di Makkah & Madinah\" menjadi Published",
-    "timestamp": "2026-10-06T04:29:06.559Z"
   }
 ]
