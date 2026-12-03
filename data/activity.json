@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx7szeba95mwn",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus Stock Contents",
+    "target": "\"Podcast Dr Fahmi\"",
+    "timestamp": "2026-12-03T17:02:51.190Z"
+  },
+  {
     "id": "mx7syujob29iz",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Subsidi Kredit Usaha Rakyat (KUR) & Perlindungan Pasar Domestik\" menjadi Published",
     "timestamp": "2026-10-05T08:56:41.916Z"
-  },
-  {
-    "id": "muuxuo3ws1koh",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Laporan Program Sertifikasi Halal Gratis (SEHATI) di Kabinet\" menjadi Published",
-    "timestamp": "2026-10-05T07:38:43.724Z"
   }
 ]
