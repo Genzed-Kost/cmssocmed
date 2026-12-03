@@ -1628,7 +1628,7 @@ function renderDashTicker() {
   (state.stockContents || []).forEach(sc => {
     if (!sc.title) return;
     const cat = sc.category ? ` [${esc(sc.category)}]` : '';
-    if (sc.airDate && sc.airDate >= todayStr) {
+    if (sc.airDate && sc.airDate >= todayStr && !sc.ytUrl) {   // sudah ada link YouTube = sudah tayang
       scItems.push({ key: sc.airDate + ' 1', html:
         `📅 <strong>${esc(sc.title)}</strong>${cat} — Tayang ${whenTxt(sc.airDate)}` });
     }
@@ -3683,8 +3683,15 @@ function scNextAir(day, weeks) {
   }
   return '';
 }
-/* Konten yang tanggal tayangnya sudah lewat tidak bisa dipindah */
-function scAired(it) { return !!it?.airDate && it.airDate < scYmd(new Date()); }
+/* Status tayang: 'aired' bila sudah ada link YouTube (otomatis/manual) atau tanggal tayang sudah tiba,
+   'waiting' bila terjadwal di masa depan, 'nodate' bila belum ada tanggal tayang. */
+function scAirStatus(it) {
+  if (it?.ytUrl) return 'aired';
+  if (!it?.airDate) return 'nodate';
+  return it.airDate <= scYmd(new Date()) ? 'aired' : 'waiting';
+}
+/* Konten yang tanggal tayangnya sudah lewat — atau sudah ada videonya di YouTube — tidak bisa dipindah */
+function scAired(it) { return !!it?.airDate && (it.airDate < scYmd(new Date()) || !!it.ytUrl); }
 function scCatOrder(cat) { const i = scProgramNames().indexOf(cat); return i === -1 ? 99 : i; }
 
 function renderStockContents() {
@@ -3827,6 +3834,11 @@ async function scYtFillTitles() {
     if (state.currentPage === 'stockcontents') renderStockCalendar();
   } finally { window._scYtTitleBusy = false; }
 }
+function scAirStatusText(it) {
+  const s = scAirStatus(it);
+  if (s === 'aired') return it.ytUrl ? '✅ Sudah tayang · ada di YouTube' : '✅ Sudah tayang';
+  return s === 'waiting' ? '⏳ Menunggu tayang' : '❔ Belum dijadwalkan';
+}
 function scYtRow(it) {
   if (!it?.ytUrl) return '';
   return `<div class="sc-detail-row sc-yt-row"><span>▶️ YouTube${it.ytChannel ? ` <small>· ${esc(it.ytChannel)}</small>` : ''}</span>
@@ -3923,9 +3935,8 @@ function scCountMonthText(it) {
 /* Rincian: ✅ sudah tayang · ⏳ menunggu tayang · ❔ belum dijadwalkan */
 function scMonthStats(ym) {
   const list  = scItemsInMonth(ym);
-  const today = scYmd(new Date());
-  const aired   = list.filter(it => it.airDate && it.airDate <= today).length;
-  const waiting = list.filter(it => it.airDate && it.airDate > today).length;
+  const aired   = list.filter(it => scAirStatus(it) === 'aired').length;
+  const waiting = list.filter(it => scAirStatus(it) === 'waiting').length;
   return { total: list.length, aired, waiting, nodate: list.length - aired - waiting };
 }
 function scStatsHtml(st) {
@@ -4147,6 +4158,7 @@ function scOpenModal(id = null, date = '', cat = '') {
       <div style="font-weight:700;font-size:1rem">${esc(it.title || '(tanpa judul)')}</div>
       <div class="sc-detail-row"><span>🎬 Produksi</span><b>${esc(prod)}</b></div>
       <div class="sc-detail-row"><span>📅 Tayang</span><b>${esc(it.airDate ? scFmtLong(it.airDate) : 'Belum dijadwalkan')}</b></div>
+      <div class="sc-detail-row"><span>📌 Status</span><b>${scAirStatusText(it)}</b></div>
       <div class="sc-detail-row"><span>📊 Dihitung di total</span><b>${esc(scCountMonthText(it))}</b></div>
       ${scYtRow(it)}`;
     foot.innerHTML = `<button type="button" class="btn-sm" onclick="scCloseModal()">Tutup</button>`;
@@ -4186,6 +4198,7 @@ function scOpenModal(id = null, date = '', cat = '') {
         <input id="scfYt" type="url" class="form-inp" value="${esc(v.ytUrl || '')}" placeholder="https://www.youtube.com/watch?v=…" />
         ${v.ytUrl ? `<div class="sc-yt-hint">${v.ytAuto ? '🤖 Ditautkan otomatis' + (v.ytChannel ? ` (${esc(v.ytChannel)})` : '') : '✍️ Diisi manual' + (v.ytChannel ? ` (${esc(v.ytChannel)})` : '')}${v.ytTitle ? ': ' + esc(v.ytTitle) : ''} · <a href="${esc(v.ytUrl)}" target="_blank" rel="noopener">buka ↗</a></div>` : ''}
       </div>
+      ${it ? `<div class="sc-detail-row"><span>📌 Status</span><b>${scAirStatusText(it)}</b></div>` : ''}
       <div class="sc-detail-row"><span>📊 Dihitung di total</span><b id="scfCountMonth"></b></div>`;
     const upd = () => setTxt('scfCountMonth', scCountMonthText({ airDate: $('scfAir').value, prodDate: $('scfProd').value }));
     ['scfAir', 'scfProd'].forEach(id => $(id).addEventListener('input', upd));
@@ -4329,8 +4342,9 @@ async function scSendWa() {
     const endKey = it.prodDateEnd || it.prodDate;
     return endKey && endKey <= todayStr;
   };
-  const sudahProd = [...items].filter(it => prodDone(it)).sort(sortFn);
-  const belumProd = [...items].filter(it => !prodDone(it)).sort(sortFn);
+  const sudahYt   = [...items].filter(it => it.ytUrl).sort(sortFn);   // sudah ada di YouTube = sudah tayang
+  const sudahProd = [...items].filter(it => !it.ytUrl && prodDone(it)).sort(sortFn);
+  const belumProd = [...items].filter(it => !it.ytUrl && !prodDone(it)).sort(sortFn);
 
   const buildGroupBlock = (list, showProd) => {
     const groups = {};
@@ -4346,6 +4360,7 @@ async function scSendWa() {
         if (showProd && (it.prodDate || it.prodDateEnd))
           line += ` 🎬 Prod: ${it.prodTime || it.prodTimeEnd ? scProdText(it, fmtD) : fmtRange(it.prodDate, it.prodDateEnd)}`;
         line += ` — 📅 Tayang: ${fmtD(it.airDate)}`;
+        if (it.ytUrl) line += `\n     ▶️ ${it.ytUrl}`;
         return line;
       }).join('\n');
       return `*${cat}*\n${rows}`;
@@ -4353,6 +4368,7 @@ async function scSendWa() {
   };
 
   const parts = [];
+  if (sudahYt.length)   parts.push(`▶️ *Sudah Tayang* (${sudahYt.length} item)\n\n${buildGroupBlock(sudahYt, false)}`);
   if (sudahProd.length) parts.push(`✅ *Tinggal Menunggu Tayang* (${sudahProd.length} item)\n\n${buildGroupBlock(sudahProd, false)}`);
   if (belumProd.length) parts.push(`🎬 *Belum Produksi* (${belumProd.length} item)\n\n${buildGroupBlock(belumProd, true)}`);
 
