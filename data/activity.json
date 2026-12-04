@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx8ed1b9ps84q",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Pelawak Tarzan Srimulat\" — Gimana Kabarnya",
+    "timestamp": "2026-12-04T03:01:19.461Z"
+  },
+  {
     "id": "mx8eb04jm2qmh",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"\"Buy More, Get More\": Cara Pembagian Keuntungan Koperasi\" (tema: Belajar Koperasi #1) untuk akun 33 Official dijadwalkan 10 Okt 2026",
     "timestamp": "2026-10-08T12:28:38.127Z"
-  },
-  {
-    "id": "muzihpaloez9a",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Prinsip Utama Koperasi: Beda Koperasi vs Perusahaan Biasa (PT)\" (tema: Belajar Koperasi #1) untuk akun 33 Official dijadwalkan 09 Okt 2026",
-    "timestamp": "2026-10-08T12:27:35.373Z"
   }
 ]
