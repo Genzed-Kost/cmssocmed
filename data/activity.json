@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx8efhj6rurqe",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Serikat Partai Buruh Margianata\" — Productive Hangout",
+    "timestamp": "2026-12-04T03:03:13.794Z"
+  },
+  {
     "id": "mx8eeqavef9ld",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan Instagram — Sep 2026",
     "timestamp": "2026-10-12T09:28:17.616Z"
-  },
-  {
-    "id": "mv51rtdd4daaq",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-10-12T09:26:10.801Z"
   }
 ]
