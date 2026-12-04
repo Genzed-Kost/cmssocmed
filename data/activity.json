@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx8rym6duc2g6",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "pindah jadwal Stock Contents",
+    "target": "\"Serikat Partai Buruh Margianata\" — tayang ke Sabtu, 19 Desember 2026",
+    "timestamp": "2026-12-04T09:22:01.285Z"
+  },
+  {
     "id": "mx8rycn2fs2i2",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan Facebook — Okt 2026",
     "timestamp": "2026-10-12T09:30:37.352Z"
-  },
-  {
-    "id": "mv51wyq44z958",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan Facebook — Sep 2026",
-    "timestamp": "2026-10-12T09:30:11.021Z"
   }
 ]
