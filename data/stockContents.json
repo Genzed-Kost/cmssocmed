@@ -578,7 +578,12 @@
     "prodDateEnd": "",
     "airDate": "2026-12-01",
     "prodTime": "",
-    "prodTimeEnd": ""
+    "prodTimeEnd": "",
+    "ytUrl": "https://youtu.be/Efdp1E5YysA",
+    "ytTitle": "",
+    "ytChannel": "",
+    "ytAuto": false,
+    "ytSkip": false
   },
   {
     "id": "sc_1794817940838",
