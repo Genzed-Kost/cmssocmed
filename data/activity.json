@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx8ryotnuu39t",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "jadwalkan tayang Stock Contents",
+    "target": "\"Menko Zulkifli Hasan\" — Productive Hangout Sabtu, 12 Desember 2026",
+    "timestamp": "2026-12-04T09:22:04.715Z"
+  },
+  {
     "id": "mx8rym6duc2g6",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan TikTok — Sep 2026",
     "timestamp": "2026-10-12T09:32:35.133Z"
-  },
-  {
-    "id": "mv51xj1krzi4l",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan Facebook — Okt 2026",
-    "timestamp": "2026-10-12T09:30:37.352Z"
   }
 ]
