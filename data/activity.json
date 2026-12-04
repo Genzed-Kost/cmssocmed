@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx8ee5h9pu02s",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Sandwich Generation - Dr. Moh. Faiz Maulana, M.Si.\" — Konsultasi Hukum Keluarga",
+    "timestamp": "2026-12-04T03:02:11.517Z"
+  },
+  {
     "id": "mx8edshnwoaeq",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Integrasi Layanan Publik UMKM & Penguatan GovTech Era Prabowo\" menjadi Published",
     "timestamp": "2026-10-09T11:23:02.714Z"
-  },
-  {
-    "id": "mv0p3jzyw0ula",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Prinsip Utama Koperasi: Beda Koperasi vs Perusahaan Biasa (PT)\" menjadi Published",
-    "timestamp": "2026-10-09T08:20:18.814Z"
   }
 ]
