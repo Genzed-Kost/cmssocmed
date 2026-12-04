@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx8eeqavef9ld",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Pembahasan Bulying Agus Setiawan\" — Productive Hangout",
+    "timestamp": "2026-12-04T03:02:38.503Z"
+  },
+  {
     "id": "mx8ee5h9pu02s",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Admin",
     "timestamp": "2026-10-12T09:26:10.801Z"
-  },
-  {
-    "id": "mv0vmjsq5tho4",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Integrasi Layanan Publik UMKM & Penguatan GovTech Era Prabowo\" menjadi Published",
-    "timestamp": "2026-10-09T11:23:02.714Z"
   }
 ]
