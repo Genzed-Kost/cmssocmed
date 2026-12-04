@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx8edkpaq6ik7",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "lengkapi judul video YouTube",
+    "target": "1 Stock Content",
+    "timestamp": "2026-12-04T03:01:44.590Z"
+  },
+  {
     "id": "mx8edjljhqz7i",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Koperasi Punya Siapa? Bukan Punya Pemerintah!\" (tema: Belajar Koperasi #1) untuk akun 33 Official dijadwalkan 14 Okt 2026",
     "timestamp": "2026-10-08T12:36:10.069Z"
-  },
-  {
-    "id": "muzirbr69hv6g",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Koperasi Simpan Pinjam: Bank Sendiri Milik Bersama\" (tema: Belajar Koperasi #1) untuk akun 33 Official dijadwalkan 13 Okt 2026",
-    "timestamp": "2026-10-08T12:35:04.386Z"
   }
 ]
