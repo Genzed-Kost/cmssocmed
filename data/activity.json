@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx8edshnwoaeq",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Sandwich Generation - Dr. Moh. Faiz Maulana, M.Si.\" — Konsultasi Hukum Keluarga",
+    "timestamp": "2026-12-04T03:01:54.683Z"
+  },
+  {
     "id": "mx8edkpaq6ik7",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Prinsip Utama Koperasi: Beda Koperasi vs Perusahaan Biasa (PT)\" menjadi Published",
     "timestamp": "2026-10-09T08:20:18.814Z"
-  },
-  {
-    "id": "muzisqfpzemo8",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Koperasi Punya Siapa? Bukan Punya Pemerintah!\" (tema: Belajar Koperasi #1) untuk akun 33 Official dijadwalkan 14 Okt 2026",
-    "timestamp": "2026-10-08T12:36:10.069Z"
   }
 ]
