@@ -1,5 +1,21 @@
 [
   {
+    "id": "mx8rzmk5ezjuo",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "lengkapi judul video YouTube",
+    "target": "1 Stock Content",
+    "timestamp": "2026-12-04T09:22:48.437Z"
+  },
+  {
+    "id": "mx8rzl4edfoy5",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Podcast Wakil Ketua Asosiasi Halal\" — Podcast PH",
+    "timestamp": "2026-12-04T09:22:46.574Z"
+  },
+  {
     "id": "mx8ryotnuu39t",
     "user": "Admin",
     "role": "Admin",
@@ -3982,21 +3998,5 @@
     "action": "ubah status",
     "target": "\"\"Buy More, Get More\": Cara Pembagian Keuntungan Koperasi\" menjadi Published",
     "timestamp": "2026-10-12T12:43:25.041Z"
-  },
-  {
-    "id": "mv521f3vfn7ma",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan TikTok — Okt 2026",
-    "timestamp": "2026-10-12T09:33:38.875Z"
-  },
-  {
-    "id": "mv5201x9q6cdn",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan TikTok — Sep 2026",
-    "timestamp": "2026-10-12T09:32:35.133Z"
   }
 ]
