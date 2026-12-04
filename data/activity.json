@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx8eb04jm2qmh",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Sejarah Makam Pangeran Wijaya Kusuma\"",
+    "timestamp": "2026-12-04T02:59:44.611Z"
+  },
+  {
     "id": "mx7tb7bl4ipbm",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Prinsip Utama Koperasi: Beda Koperasi vs Perusahaan Biasa (PT)\" (tema: Belajar Koperasi #1) untuk akun 33 Official dijadwalkan 09 Okt 2026",
     "timestamp": "2026-10-08T12:27:35.373Z"
-  },
-  {
-    "id": "muzhrf3rzd3ld",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Kebijakan Diskon 50% Biaya Layanan E-Commerce Bagi UMKM Lokal\" menjadi Published",
-    "timestamp": "2026-10-08T12:07:09.111Z"
   }
 ]
