@@ -392,7 +392,11 @@
     "prodTime": "12:00",
     "prodDateEnd": "",
     "prodTimeEnd": "",
-    "airDate": "2026-12-04"
+    "airDate": "2026-12-04",
+    "ytUrl": "https://www.youtube.com/watch?v=h6lYWQpYhrs",
+    "ytTitle": "Menelusuri Jejak Sejarah di Makam Keramat Pangeran Wijaya Kusuma",
+    "ytChannel": "Jaga Asa",
+    "ytAuto": true
   },
   {
     "id": "sc_1794820695644",
