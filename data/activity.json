@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx8edjljhqz7i",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Podcast Dirbio PLN\" — Situation Room",
+    "timestamp": "2026-12-04T03:01:43.159Z"
+  },
+  {
     "id": "mx8ed2nz496r1",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Koperasi Simpan Pinjam: Bank Sendiri Milik Bersama\" (tema: Belajar Koperasi #1) untuk akun 33 Official dijadwalkan 13 Okt 2026",
     "timestamp": "2026-10-08T12:35:04.386Z"
-  },
-  {
-    "id": "muzin6u29g5k2",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Fungsi Koperasi Menyokong Usaha Anggota (Asas Subsidiaritas)\" (tema: Belajar Koperasi #1) untuk akun 33 Official dijadwalkan 12 Okt 2026",
-    "timestamp": "2026-10-08T12:31:51.386Z"
   }
 ]
