@@ -1,5 +1,13 @@
 [
   {
+    "id": "mx8rycn2fs2i2",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Menko Zulkifli Hasan\" — Productive Hangout",
+    "timestamp": "2026-12-04T09:21:48.926Z"
+  },
+  {
     "id": "mx8ry5qd6a2dk",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan Facebook — Sep 2026",
     "timestamp": "2026-10-12T09:30:11.021Z"
-  },
-  {
-    "id": "mv51v0j0cdvpy",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan Instagram — Okt 2026",
-    "timestamp": "2026-10-12T09:28:40.044Z"
   }
 ]
