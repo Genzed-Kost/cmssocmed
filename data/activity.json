@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxadhtjabmduf",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Pembahasan Bulying Agus Setiawan\" — Productive Hangout",
+    "timestamp": "2026-12-05T12:12:35.398Z"
+  },
+  {
     "id": "mx8rzmk5ezjuo",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Fungsi Koperasi Menyokong Usaha Anggota (Asas Subsidiaritas)\" menjadi Published",
     "timestamp": "2026-10-12T12:43:31.396Z"
-  },
-  {
-    "id": "mv58tgq9zehin",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"\"Buy More, Get More\": Cara Pembagian Keuntungan Koperasi\" menjadi Published",
-    "timestamp": "2026-10-12T12:43:25.041Z"
   }
 ]
