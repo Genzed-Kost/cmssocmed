@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxadhv6tc5ub3",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "lengkapi judul video YouTube",
+    "target": "1 Stock Content",
+    "timestamp": "2026-12-05T12:12:37.541Z"
+  },
+  {
     "id": "mxadhtjabmduf",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Koperasi Simpan Pinjam: Bank Sendiri Milik Bersama\" menjadi Published",
     "timestamp": "2026-10-13T04:24:02.252Z"
-  },
-  {
-    "id": "mv58tlmsn5afl",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"Fungsi Koperasi Menyokong Usaha Anggota (Asas Subsidiaritas)\" menjadi Published",
-    "timestamp": "2026-10-12T12:43:31.396Z"
   }
 ]
