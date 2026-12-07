@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcthvboj17wz",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Instagram — 2-8 Nov '26",
+    "timestamp": "2026-12-07T05:16:03.924Z"
+  },
+  {
     "id": "mxctftc0srwkz",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Menerjemahkan Asta Cita Presiden Prabowo dalam Pembenahan Tata Kelola Lapas\" menjadi Published",
     "timestamp": "2026-10-13T14:58:15.547Z"
-  },
-  {
-    "id": "mv6r82u9h1lke",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Pengungkapan Upaya Iming-Iming 'Kerja Sama' Pasca-Sidak\" (tema: Podcast Anggota Ombudsman RI) untuk akun 33 Official dijadwalkan 17 Okt 2026",
-    "timestamp": "2026-10-13T14:06:26.145Z"
   }
 ]
