@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcuoofsqs8zt",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 14-20 Des '26",
+    "timestamp": "2026-12-07T05:49:21.208Z"
+  },
+  {
     "id": "mxcumu94ap3rl",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Diskriminasi Fasilitas Lapas: \"Keadilan Dikebiri di Dalam Penjara\"\" menjadi Published",
     "timestamp": "2026-10-16T13:16:12.928Z"
-  },
-  {
-    "id": "mvayriv6gflfz",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Urgensi Regulasi & Perlindungan Data Pekerja di Era AI\" menjadi Published",
-    "timestamp": "2026-10-16T12:48:35.394Z"
   }
 ]
