@@ -2784,21 +2784,6 @@
       },
       {
         "month": "2026-12",
-        "totalViews": 37809,
-        "totalEngagement": 1790,
-        "profileVisits": 41,
-        "followersEOM": 14605,
-        "followersGained": 18,
-        "jmlPost": 10,
-        "_fromWeekly": [
-          "totalViews",
-          "totalEngagement",
-          "profileVisits",
-          "followersEOM",
-          "followersGained",
-          "jmlPost"
-        ],
-        "_weeks": "1/5",
         "erPct": 4.73
       }
     ],
@@ -2986,17 +2971,6 @@
         "totalEngagement": 1790,
         "profileVisits": 41,
         "followersEOM": 14587,
-        "followersGained": 18,
-        "jmlPost": 10,
-        "erPct": 4.73
-      },
-      {
-        "week": "2026-W50",
-        "totalViews": 37809,
-        "totalReach": 23512,
-        "totalEngagement": 1790,
-        "profileVisits": 41,
-        "followersEOM": 14605,
         "followersGained": 18,
         "jmlPost": 10,
         "erPct": 4.73
