@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcuvgpj4z5m5",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 5-11 Okt '26",
+    "timestamp": "2026-12-07T05:54:37.783Z"
+  },
+  {
     "id": "mxcutr7tstg9i",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Wajah Birokrasi Hari Ini: \"Terlalu Asik Bikin Aturan & Kerja di Kotak Sendiri\"\" (tema: Podcast Menteri PAN RB) untuk akun 33 Official dijadwalkan 20 Okt 2026",
     "timestamp": "2026-10-20T12:16:20.502Z"
-  },
-  {
-    "id": "mvgnac44ts4qr",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Eksploitasi Data Digital Tanpa Kompensasi Finansial\" menjadi Published",
-    "timestamp": "2026-10-20T12:13:54.772Z"
   }
 ]
