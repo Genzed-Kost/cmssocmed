@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcutr7tstg9i",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 28 Sep-4 Okt '26",
+    "timestamp": "2026-12-07T05:53:18.089Z"
+  },
+  {
     "id": "mxcus5rfuqn99",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Eksploitasi Data Digital Tanpa Kompensasi Finansial\" menjadi Published",
     "timestamp": "2026-10-20T12:13:54.772Z"
-  },
-  {
-    "id": "mvfd4t0upzy74",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Pengungkapan Upaya Iming-Iming 'Kerja Sama' Pasca-Sidak\" menjadi Published",
-    "timestamp": "2026-10-19T14:41:54.414Z"
   }
 ]
