@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcv9q5rnm14a",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 9-15 Nov '26",
+    "timestamp": "2026-12-07T06:05:43.215Z"
+  },
+  {
     "id": "mxcv8pn9uq6ni",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "edit konten",
     "target": "\"Perintah Presiden Prabowo: \"Pemerintahan Digital Adalah Mutlak, Jangan Buat Rakyat Menunggu!\"\"",
     "timestamp": "2026-10-20T13:41:23.090Z"
-  },
-  {
-    "id": "mvgns3kzve5g7",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Perintah Presiden Prabowo: \"Pemerintahan Digital Adalah Mutlak, Jangan Buat Rakyat Menunggu!\"\" (tema: Podcast Menteri PAN RB) untuk akun 33 Official dijadwalkan 26 Okt 2026",
-    "timestamp": "2026-10-20T12:27:43.523Z"
   }
 ]
