@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcvf05q73zxg",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 30 Nov-6 Des '26",
+    "timestamp": "2026-12-07T06:09:49.454Z"
+  },
+  {
     "id": "mxcvdt06azwzs",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Hakikat Utama Koperasi vs Korporasi: Kekuasaan di Tangan Siapa?\" (tema: Belajar Koperasi #2) untuk akun 33 Official dijadwalkan 22 Okt 2026",
     "timestamp": "2026-10-21T11:44:33.598Z"
-  },
-  {
-    "id": "mvi1njbi0333g",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Pasal 33 UUD 1945: Koperasi Sebagai Pilar Ekonomi Pancasila\" (tema: Belajar Koperasi #2) untuk akun 33 Official dijadwalkan 21 Okt 2026",
-    "timestamp": "2026-10-21T11:43:51.438Z"
   }
 ]
