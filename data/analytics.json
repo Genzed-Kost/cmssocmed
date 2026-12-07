@@ -2582,7 +2582,7 @@
         "totalShares": 0,
         "totalSaves": 19,
         "totalEngagement": 525,
-        "erPct": 110.29,
+        "erPct": 5.38,
         "avgViews": 750,
         "peakViews": 5082,
         "avgEng": 40,
@@ -2602,7 +2602,7 @@
         "totalShares": 9,
         "totalSaves": 8,
         "totalEngagement": 1057,
-        "erPct": 32.29,
+        "erPct": 18.67,
         "avgViews": 471,
         "peakViews": 1854,
         "avgEng": 88,
@@ -2617,7 +2617,8 @@
         "totalViews": 23551,
         "totalReach": 37925,
         "followersGained": -387,
-        "totalEngagement": 3772
+        "totalEngagement": 3772,
+        "erPct": 16.02
       },
       {
         "month": "2025-09",
@@ -2626,7 +2627,8 @@
         "totalViews": 139969,
         "totalReach": 52813,
         "followersGained": -9,
-        "totalEngagement": 13418
+        "totalEngagement": 13418,
+        "erPct": 9.59
       },
       {
         "month": "2025-10",
@@ -2635,7 +2637,8 @@
         "totalViews": 263846,
         "totalReach": 143048,
         "followersGained": -226,
-        "totalEngagement": 18841
+        "totalEngagement": 18841,
+        "erPct": 7.14
       },
       {
         "month": "2025-11",
@@ -2644,7 +2647,8 @@
         "totalViews": 353540,
         "totalReach": 212934,
         "followersGained": 827,
-        "totalEngagement": 22470
+        "totalEngagement": 22470,
+        "erPct": 6.36
       },
       {
         "month": "2025-12",
@@ -2653,7 +2657,8 @@
         "totalViews": 347428,
         "totalReach": 2124749,
         "followersGained": 844,
-        "totalEngagement": 34487
+        "totalEngagement": 34487,
+        "erPct": 9.93
       },
       {
         "month": "2026-01",
@@ -2664,7 +2669,8 @@
         "followersGained": 478,
         "totalEngagement": 19172,
         "carouselViews": 0,
-        "imageViews": 0
+        "imageViews": 0,
+        "erPct": 6.34
       },
       {
         "month": "2026-02",
@@ -2674,7 +2680,8 @@
         "totalReach": 502923,
         "followersGained": 375,
         "totalEngagement": 15912,
-        "imageViews": 0
+        "imageViews": 0,
+        "erPct": 1.67
       },
       {
         "month": "2026-03",
@@ -2685,7 +2692,8 @@
         "followersGained": 449,
         "totalEngagement": 4936,
         "carouselViews": 0,
-        "imageViews": 0
+        "imageViews": 0,
+        "erPct": 3.68
       },
       {
         "month": "2026-04",
@@ -2695,7 +2703,7 @@
         "totalReach": 396328,
         "followersGained": 308,
         "totalEngagement": 11096,
-        "erPct": 0,
+        "erPct": 1.93,
         "imageViews": 0
       },
       {
@@ -2706,7 +2714,7 @@
         "totalReach": 2695072,
         "followersGained": 864,
         "totalEngagement": 220892,
-        "erPct": 0,
+        "erPct": 4.94,
         "imageViews": 0
       },
       {
@@ -2717,7 +2725,8 @@
         "totalReach": 242731,
         "followersGained": 185,
         "totalEngagement": 22388,
-        "imageViews": 0
+        "imageViews": 0,
+        "erPct": 6.18
       },
       {
         "month": "2026-07",
@@ -2726,16 +2735,19 @@
         "followersGained": 373,
         "totalEngagement": 23212,
         "imageViews": 0,
-        "jmlPost": 47,
+        "jmlPost": 62,
         "_fromWeekly": [
-          "jmlPost"
+          "jmlPost",
+          "profileVisits"
         ],
-        "_weeks": "3/5"
+        "_weeks": "4/5",
+        "erPct": 1.36,
+        "profileVisits": 97
       }
     ],
     "_meta": {
       "instagram": {
-        "updatedAt": "2026-08-03T09:46:05.855Z",
+        "updatedAt": "2026-12-07T05:38:17.829Z",
         "updatedBy": "Admin"
       },
       "tiktok": {
@@ -2755,68 +2767,83 @@
         "totalViews": 145260,
         "totalReach": 103253,
         "followersGained": 59,
-        "totalEngagement": 8645
+        "totalEngagement": 8645,
+        "erPct": 5.95
       },
       {
         "week": "2026-W24",
-        "followersEOM": 13832,
+        "followersEOM": 13840,
         "jmlPost": 15,
         "totalViews": 83127,
         "totalReach": 56546,
         "followersGained": 23,
         "totalEngagement": 4719,
-        "erPct": 0,
+        "erPct": 5.68,
         "imageViews": 0
       },
       {
         "week": "2026-W25",
-        "followersEOM": 13840,
+        "followersEOM": 13889,
         "jmlPost": 8,
         "totalViews": 72734,
         "totalReach": 48093,
         "followersGained": 49,
-        "erPct": 0,
         "imageViews": 0
       },
       {
         "week": "2026-W26",
-        "followersEOM": 13805,
+        "followersEOM": 13934,
         "jmlPost": 11,
         "totalViews": 63425,
         "totalReach": 42784,
         "followersGained": 45,
         "totalEngagement": 4462,
-        "imageViews": 0
+        "imageViews": 0,
+        "erPct": 7.04
       },
       {
         "week": "2026-W27",
-        "followersEOM": 13837,
+        "followersEOM": 13966,
         "jmlPost": 10,
         "totalViews": 40043,
         "totalReach": 21905,
         "followersGained": 32,
         "totalEngagement": 2353,
-        "imageViews": 0
+        "imageViews": 0,
+        "erPct": 5.88
       },
       {
         "week": "2026-W28",
-        "followersEOM": 13892,
+        "followersEOM": 14029,
         "jmlPost": 17,
         "totalViews": 389904,
         "totalReach": 48319,
         "followersGained": 63,
         "totalEngagement": 4468,
-        "imageViews": 0
+        "imageViews": 0,
+        "erPct": 1.15
       },
       {
         "week": "2026-W29",
-        "followersEOM": 13925,
+        "followersEOM": 14110,
         "jmlPost": 20,
         "totalViews": 492887,
         "totalReach": 41909,
         "followersGained": 81,
         "totalEngagement": 4464,
-        "imageViews": 0
+        "imageViews": 0,
+        "erPct": 0.91
+      },
+      {
+        "week": "2026-W30",
+        "totalViews": 212404,
+        "totalReach": 41453,
+        "totalEngagement": 4657,
+        "profileVisits": 97,
+        "followersEOM": 14202,
+        "followersGained": 92,
+        "jmlPost": 15,
+        "erPct": 2.19
       }
     ],
     "tiktok": [
@@ -2826,7 +2853,8 @@
         "profileViews": 259,
         "followersEOM": 458,
         "followersGained": 458,
-        "totalEngagement": 229
+        "totalEngagement": 229,
+        "erPct": 1.97
       },
       {
         "month": "2025-07",
@@ -2834,7 +2862,8 @@
         "profileViews": 3455,
         "followersEOM": 4274,
         "followersGained": 3918,
-        "totalEngagement": 32956
+        "totalEngagement": 32956,
+        "erPct": 3.07
       },
       {
         "month": "2025-08",
@@ -2842,7 +2871,8 @@
         "profileViews": 5346,
         "followersEOM": 5012,
         "followersGained": 737,
-        "totalEngagement": 29190
+        "totalEngagement": 29190,
+        "erPct": 2.49
       },
       {
         "month": "2025-09",
@@ -2850,7 +2880,8 @@
         "profileViews": 5100,
         "followersEOM": 5556,
         "followersGained": 544,
-        "totalEngagement": 34200
+        "totalEngagement": 34200,
+        "erPct": 3.5
       },
       {
         "month": "2025-10",
@@ -2858,7 +2889,8 @@
         "profileViews": 3074,
         "followersEOM": 6969,
         "followersGained": 1400,
-        "totalEngagement": 55971
+        "totalEngagement": 55971,
+        "erPct": 3.85
       },
       {
         "month": "2025-11",
@@ -2866,7 +2898,8 @@
         "profileViews": 2500,
         "followersEOM": 7193,
         "followersGained": 224,
-        "totalEngagement": 18100
+        "totalEngagement": 18100,
+        "erPct": 2.77
       },
       {
         "month": "2025-12",
@@ -2874,7 +2907,8 @@
         "profileViews": 1200,
         "followersEOM": 7575,
         "followersGained": 382,
-        "totalEngagement": 10466
+        "totalEngagement": 10466,
+        "erPct": 2.59
       },
       {
         "month": "2026-01",
@@ -2882,7 +2916,8 @@
         "profileViews": 596,
         "followersEOM": 7600,
         "followersGained": 25,
-        "totalEngagement": 2236
+        "totalEngagement": 2236,
+        "erPct": 1.58
       },
       {
         "month": "2026-02",
@@ -2890,7 +2925,8 @@
         "profileViews": 296,
         "followersEOM": 7606,
         "followersGained": 6,
-        "totalEngagement": 2839
+        "totalEngagement": 2839,
+        "erPct": 2.39
       },
       {
         "month": "2026-03",
@@ -2898,7 +2934,8 @@
         "profileViews": 208,
         "followersEOM": 7584,
         "followersGained": -22,
-        "totalEngagement": 1631
+        "totalEngagement": 1631,
+        "erPct": 2.07
       },
       {
         "month": "2026-04",
@@ -2906,7 +2943,8 @@
         "profileViews": 315,
         "followersEOM": 7581,
         "followersGained": -3,
-        "totalEngagement": 3501
+        "totalEngagement": 3501,
+        "erPct": 2.52
       },
       {
         "month": "2026-05",
@@ -2914,7 +2952,8 @@
         "profileViews": 757,
         "followersEOM": 7593,
         "followersGained": 12,
-        "totalEngagement": 8615
+        "totalEngagement": 8615,
+        "erPct": 2.49
       },
       {
         "month": "2026-06",
@@ -2934,7 +2973,8 @@
           "totalComments",
           "totalShares"
         ],
-        "_weeks": "4/4"
+        "_weeks": "4/4",
+        "erPct": 2.21
       },
       {
         "month": "2026-07",
@@ -2953,7 +2993,8 @@
           "totalComments",
           "totalShares"
         ],
-        "_weeks": "5/5"
+        "_weeks": "5/5",
+        "erPct": 1.84
       }
     ],
     "tiktok_w": [
@@ -2963,7 +3004,8 @@
         "profileViews": 79,
         "followersEOM": 7594,
         "followersGained": 1,
-        "totalEngagement": 818
+        "totalEngagement": 818,
+        "erPct": 2.29
       },
       {
         "week": "2026-W24",
@@ -2971,7 +3013,8 @@
         "profileViews": 73,
         "followersEOM": 7591,
         "followersGained": -2,
-        "totalEngagement": 549
+        "totalEngagement": 549,
+        "erPct": 1.97
       },
       {
         "week": "2026-W25",
@@ -2979,7 +3022,8 @@
         "profileViews": 102,
         "followersEOM": 7597,
         "followersGained": 6,
-        "totalEngagement": 697
+        "totalEngagement": 697,
+        "erPct": 2.46
       },
       {
         "week": "2026-W26",
@@ -2991,7 +3035,8 @@
         "totalLikes": 528,
         "totalComments": 7,
         "totalShares": 13,
-        "totalEngagement": 548
+        "totalEngagement": 548,
+        "erPct": 1.91
       },
       {
         "week": "2026-W27",
@@ -3003,7 +3048,8 @@
         "totalLikes": 655,
         "totalComments": 22,
         "totalShares": 72,
-        "totalEngagement": 749
+        "totalEngagement": 749,
+        "erPct": 2.28
       },
       {
         "week": "2026-W28",
@@ -3015,7 +3061,8 @@
         "totalLikes": 876,
         "totalComments": 13,
         "totalShares": 43,
-        "totalEngagement": 932
+        "totalEngagement": 932,
+        "erPct": 1.58
       },
       {
         "week": "2026-W29",
@@ -3027,7 +3074,8 @@
         "totalLikes": 1008,
         "totalComments": 28,
         "totalShares": 226,
-        "totalEngagement": 1262
+        "totalEngagement": 1262,
+        "erPct": 2.27
       },
       {
         "week": "2026-W30",
@@ -3037,7 +3085,8 @@
         "totalLikes": 447,
         "totalComments": 5,
         "totalShares": 38,
-        "totalEngagement": 491
+        "totalEngagement": 491,
+        "erPct": 1.39
       },
       {
         "week": "2026-W31",
@@ -3048,7 +3097,8 @@
         "totalLikes": 582,
         "totalComments": 4,
         "totalShares": 37,
-        "totalEngagement": 623
+        "totalEngagement": 623,
+        "erPct": 1.45
       }
     ],
     "facebook": [
@@ -3058,7 +3108,8 @@
         "followersGained": 9,
         "totalPost": 21,
         "totalViews": 194,
-        "totalEngagement": 32
+        "totalEngagement": 32,
+        "erPct": 16.49
       },
       {
         "month": "2025-07",
@@ -3066,7 +3117,8 @@
         "followersGained": 29,
         "totalPost": 81,
         "totalViews": 7109,
-        "totalEngagement": 2551
+        "totalEngagement": 2551,
+        "erPct": 35.88
       },
       {
         "month": "2025-08",
@@ -3074,7 +3126,8 @@
         "followersGained": 57,
         "totalPost": 99,
         "totalViews": 24368,
-        "totalEngagement": 6790
+        "totalEngagement": 6790,
+        "erPct": 27.86
       },
       {
         "month": "2025-09",
@@ -3082,7 +3135,8 @@
         "followersGained": 36,
         "totalPost": 81,
         "totalViews": 41877,
-        "totalEngagement": 8622
+        "totalEngagement": 8622,
+        "erPct": 20.59
       },
       {
         "month": "2025-10",
@@ -3090,7 +3144,8 @@
         "followersGained": 53,
         "totalPost": 61,
         "totalViews": 88043,
-        "totalEngagement": 6503
+        "totalEngagement": 6503,
+        "erPct": 7.39
       },
       {
         "month": "2025-11",
@@ -3098,7 +3153,8 @@
         "followersGained": 141,
         "totalPost": 64,
         "totalViews": 96771,
-        "totalEngagement": 10227
+        "totalEngagement": 10227,
+        "erPct": 10.57
       },
       {
         "month": "2025-12",
@@ -3106,14 +3162,16 @@
         "followersGained": 56,
         "totalPost": 70,
         "totalViews": 52429,
-        "totalEngagement": 7852
+        "totalEngagement": 7852,
+        "erPct": 14.98
       },
       {
         "month": "2026-01",
         "pageFollowers": 417,
         "followersGained": 36,
         "totalViews": 151776,
-        "totalEngagement": 1462
+        "totalEngagement": 1462,
+        "erPct": 0.96
       },
       {
         "month": "2026-02",
@@ -3121,7 +3179,8 @@
         "followersGained": 10,
         "totalPost": 2,
         "totalViews": 844774,
-        "totalEngagement": 7
+        "totalEngagement": 7,
+        "erPct": 0
       },
       {
         "month": "2026-03",
@@ -3129,7 +3188,8 @@
         "followersGained": 12,
         "totalPost": 22,
         "totalViews": 90722,
-        "totalEngagement": 16
+        "totalEngagement": 16,
+        "erPct": 0.02
       },
       {
         "month": "2026-04",
@@ -3137,7 +3197,8 @@
         "followersGained": 6,
         "totalPost": 26,
         "totalViews": 446302,
-        "totalEngagement": 38
+        "totalEngagement": 38,
+        "erPct": 0.01
       },
       {
         "month": "2026-05",
@@ -3145,21 +3206,24 @@
         "followersGained": 1785,
         "totalPost": 60,
         "totalViews": 638316,
-        "totalEngagement": 12178
+        "totalEngagement": 12178,
+        "erPct": 1.91
       },
       {
         "month": "2026-06",
         "pageFollowers": 2301,
         "followersGained": 70,
         "totalViews": 307271,
-        "totalEngagement": 4040
+        "totalEngagement": 4040,
+        "erPct": 1.31
       },
       {
         "month": "2026-07",
         "pageFollowers": 2680,
         "followersGained": 395,
         "totalViews": 1531712,
-        "totalEngagement": 11619
+        "totalEngagement": 11619,
+        "erPct": 0.76
       }
     ],
     "facebook_w": [
@@ -3169,7 +3233,8 @@
         "followersGained": 23,
         "totalPost": 26,
         "totalViews": 88985,
-        "totalEngagement": 592
+        "totalEngagement": 592,
+        "erPct": 0.67
       },
       {
         "week": "2026-W24",
@@ -3177,7 +3242,8 @@
         "followersGained": 27,
         "totalPost": 3,
         "totalViews": 110296,
-        "totalEngagement": 3063
+        "totalEngagement": 3063,
+        "erPct": 2.78
       },
       {
         "week": "2026-W25",
@@ -3185,41 +3251,47 @@
         "followersGained": 2,
         "totalPost": 5,
         "totalViews": 7225,
-        "totalEngagement": 21
+        "totalEngagement": 21,
+        "erPct": 0.29
       },
       {
         "week": "2026-W26",
-        "pageFollowers": 2285,
+        "pageFollowers": 2301,
         "followersGained": 19,
         "totalPost": 4,
         "totalViews": 100826,
-        "totalEngagement": 364
+        "totalEngagement": 364,
+        "erPct": 0.36
       },
       {
         "week": "2026-W27",
-        "pageFollowers": 2303,
+        "pageFollowers": 2305,
         "followersGained": 4,
         "totalPost": 4,
         "totalViews": 19193,
-        "totalEngagement": 110
+        "totalEngagement": 110,
+        "erPct": 0.57
       },
       {
         "week": "2026-W28",
-        "pageFollowers": 2471,
+        "pageFollowers": 2483,
         "followersGained": 178,
         "totalPost": 10,
         "totalViews": 555756,
-        "totalEngagement": 4421
+        "totalEngagement": 4421,
+        "erPct": 0.8
       },
       {
         "week": "2026-W29",
-        "pageFollowers": 2613,
+        "pageFollowers": 2618,
         "followersGained": 135,
         "totalPost": 9,
         "totalViews": 590740,
-        "totalEngagement": 3923
+        "totalEngagement": 3923,
+        "erPct": 0.66
       }
-    ]
+    ],
+    "youtube": []
   },
   "jaga-asa": {
     "youtube": [
