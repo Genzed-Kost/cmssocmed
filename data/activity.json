@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxculsflr0440",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 7-13 Sep '26",
+    "timestamp": "2026-12-07T05:47:06.417Z"
+  },
+  {
     "id": "mxcuk2nu3k7d2",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-10-16T12:19:50.046Z"
-  },
-  {
-    "id": "mvaxqevr25yto",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-10-16T12:19:43.959Z"
   }
 ]
