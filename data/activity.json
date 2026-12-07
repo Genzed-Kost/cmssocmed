@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxct16rzl62c7",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Instagram — 21-27 Sep '26",
+    "timestamp": "2026-12-07T05:03:05.615Z"
+  },
+  {
     "id": "mxcsg1fl43cbv",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Pengungkapan Kluster Mewah & Pengakuan Napi yang Membayar Fasilitas\" (tema: Podcast Anggota Ombudsman RI) untuk akun 33 Official dijadwalkan 14 Okt 2026",
     "timestamp": "2026-10-13T14:03:14.627Z"
-  },
-  {
-    "id": "mv6r097lbtiyw",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-10-13T14:00:21.153Z"
   }
 ]
