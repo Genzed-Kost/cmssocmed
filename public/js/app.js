@@ -2104,7 +2104,7 @@ function renderDashboard() {
   const h = new Date().getHours();
   const salam = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
   const nama = (typeof currentUser === 'function' && currentUser()) || '';
-  setTxt('dashGreet', `${salam}${nama && nama !== '—' ? ', ' + nama : ''} 👋`);
+  setTxt('dashGreet', `${salam}${nama && nama !== '—' ? ', ' + nama : ''}`);
   const todayY = scYmd(new Date());
   const todayCnt = (state.contents || []).filter(c => c.publishDate === todayY).length;
   const scToday  = (state.stockContents || []).filter(it => it.airDate === todayY ||
@@ -3650,6 +3650,15 @@ function scPrograms() {
 function scProgramNames() { return scPrograms().map(p => p.name); }
 /* Hari tayang rutin per program (0 = Minggu … 6 = Sabtu). Disimpan di settings.programs[].airDays;
    bila belum diatur Admin, pakai jadwal bawaan berikut. */
+/* Ikon garis (gaya Octicons) untuk Stock Contents */
+const SC_ICO = {
+  air:  '<svg class="gh-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  prod: '<svg class="gh-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-4v12l-6-4z"/></svg>',
+  slot: '<svg class="gh-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M17 2l-5 5-5-5"/></svg>',
+  ok:   '<svg class="gh-ico gh-ok" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>',
+  wait: '<svg class="gh-ico gh-wait" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  none: '<svg class="gh-ico gh-none" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/></svg>',
+};
 const SC_DOW = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const SC_DEFAULT_AIRDAYS = {
   'Podcast PH': [2], 'Productive Hangout': [6], 'Situation Room': [3], 'Liputan PH': [4],
@@ -3924,10 +3933,10 @@ function scChipHtml(ev, canEdit) {
   if (ev.kind === 'slot') {
     const past = ev.date < scYmd(new Date());
     return `<div class="sc-chip sc-chip-slot${past ? ' sc-slot-past' : ''}" style="--c:${scColor(ev.cat)}" data-slot="${esc(ev.cat)}" data-date="${ev.date}"
-      title="${esc(`Jadwal tayang ${ev.cat} (${SC_DOW[new Date(ev.date + 'T00:00:00').getDay()]})`)} — ${canEdit ? 'klik untuk memilih konten' : 'konten belum dipilih'}">📺 ${esc(ev.cat)}${canEdit ? ' <small>· pilih konten</small>' : ''}</div>`;
+      title="${esc(`Jadwal tayang ${ev.cat} (${SC_DOW[new Date(ev.date + 'T00:00:00').getDay()]})`)} — ${canEdit ? 'klik untuk memilih konten' : 'konten belum dipilih'}">${SC_ICO.slot} ${esc(ev.cat)}${canEdit ? ' <small>· pilih konten</small>' : ''}</div>`;
   }
   const it = ev.it, col = scColor(it.category);
-  const label = ev.kind === 'air' ? '📅' : '🎬';
+  const label = ev.kind === 'air' ? SC_ICO.air : SC_ICO.prod;
   // Jam produksi: hari pertama = jam mulai (dan jam selesai bila 1 hari), hari terakhir = jam selesai
   let time = '';
   if (ev.kind === 'prod') {
@@ -3961,7 +3970,7 @@ function scCountMonthText(it) {
   const [y, m] = ym.split('-').map(Number);
   return `${SC_MONTHS[m - 1]} ${y}` + (it.airDate ? ' (bulan tayang)' : ' (bulan produksi, belum ada tanggal tayang)');
 }
-/* Rincian: ✅ sudah tayang · ⏳ menunggu tayang · ❔ belum dijadwalkan */
+/* Rincian: sudah tayang · menunggu tayang · belum dijadwalkan */
 function scMonthStats(ym) {
   const list  = scItemsInMonth(ym);
   const aired   = list.filter(it => scAirStatus(it) === 'aired').length;
@@ -3969,9 +3978,9 @@ function scMonthStats(ym) {
   return { total: list.length, aired, waiting, nodate: list.length - aired - waiting };
 }
 function scStatsHtml(st) {
-  return `<span class="sc-total-part" title="Tayang di YouTube (link sudah terisi)">✅ ${st.aired}</span>
-    <span class="sc-total-part" title="Menunggu tayang (terjadwal, link YouTube belum ada)">⏳ ${st.waiting}</span>
-    <span class="sc-total-part" title="Belum ada tanggal tayang">❔ ${st.nodate}</span>`;
+  return `<span class="sc-total-part" title="Tayang di YouTube (link sudah terisi)">${SC_ICO.ok} ${st.aired}</span>
+    <span class="sc-total-part" title="Menunggu tayang (terjadwal, link YouTube belum ada)">${SC_ICO.wait} ${st.waiting}</span>
+    <span class="sc-total-part" title="Belum ada tanggal tayang">${SC_ICO.none} ${st.nodate}</span>`;
 }
 
 /* Total per bulan = bulan yang sedang dilihat di kalender */
@@ -3982,7 +3991,7 @@ function scRenderTotal() {
   const st = scMonthStats(scYmd(m).slice(0, 7));
   el.innerHTML = `Total ${SC_MONTHS[m.getMonth()]} ${m.getFullYear()}: <strong>${st.total}</strong> item
     ${scStatsHtml(st)}
-    <span class="sc-total-legend">✅ sudah tayang · ⏳ menunggu tayang · ❔ belum dijadwalkan</span>`;
+    <span class="sc-total-legend">${SC_ICO.ok} sudah tayang · ${SC_ICO.wait} menunggu tayang · ${SC_ICO.none} belum dijadwalkan</span>`;
 }
 
 function renderStockCalendar() {
@@ -3999,7 +4008,7 @@ function renderStockCalendar() {
     ? (touch
         ? 'Ketuk tanggal untuk menambah · ketuk item untuk mengubah.'
         : 'Klik tanggal untuk menambah · klik item untuk mengubah · seret item ke tanggal lain untuk memindahkan jadwal.')
-    : 'Klik item untuk melihat detail. 📅 = tanggal tayang · 🎬 = jadwal produksi.');
+    : 'Klik item untuk melihat detail. Ikon kalender = tanggal tayang · ikon kamera = jadwal produksi.');
 
   // Legenda kategori
   const legend = $('scLegend');
@@ -4083,7 +4092,7 @@ function renderStockCalendar() {
     ? unsched.map(it => `<div class="sc-chip sc-chip-air sc-chip-unsched" style="--c:${scColor(it.category)}" data-id="${esc(it.id)}" data-kind="air"
         ${canEdit ? 'draggable="true"' : ''} title="${esc(it.category || 'Tanpa kelompok')}">
         <b>${esc(it.category || 'Tanpa kelompok')}</b> · ${esc(it.title || '(tanpa judul)')}
-        ${it.prodDate ? `<small> · 🎬 ${esc(scProdText(it, d => d))}</small>` : ''}</div>`).join('')
+        ${it.prodDate ? `<small> · ${SC_ICO.prod} ${esc(scProdText(it, d => d))}</small>` : ''}</div>`).join('')
     : `<span class="sc-unsched-empty">Semua stok sudah punya tanggal tayang ✓</span>`;
   if (ul && canEdit) ul.insertAdjacentHTML('beforeend',
     `<span class="sc-unsched-empty">${unsched.length ? 'Seret item ke kalender untuk menjadwalkan tayang.' : ''}</span>`);

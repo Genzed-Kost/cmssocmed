@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css?v=20261127g" />
+  <link rel="stylesheet" href="css/ui-github.css?v=20261204a" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -143,7 +144,7 @@
         <!-- Sapaan -->
         <div class="dash-hero">
           <div class="dash-hero-text">
-            <div class="dash-hero-greet" id="dashGreet">Selamat datang 👋</div>
+            <div class="dash-hero-greet" id="dashGreet">Selamat datang</div>
             <div class="dash-hero-sub" id="dashHeroSub"></div>
           </div>
         </div>
@@ -155,14 +156,14 @@
           <div class="period-sel-wrap">
             <svg class="period-sel-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             <select id="dashPeriodSel" class="inp-sm period-sel">
-            <option value="month">📅 Bulan Ini</option>
+            <option value="month">Bulan Ini</option>
             <option value="week">Minggu Ini</option>
             <option value="last7">7 Hari Terakhir</option>
             <option value="last30">30 Hari Terakhir</option>
             <option value="lastmonth">Bulan Lalu</option>
             <option value="year">Tahun Ini</option>
             <option value="all">Semua Waktu</option>
-            <option value="custom">⚙ Kustom…</option>
+            <option value="custom">Kustom…</option>
           </select>
           </div>
           <div id="dashCustomRange" class="period-custom-range hidden">
@@ -172,7 +173,7 @@
           </div>
           <!-- Running Ticker — fills middle space between filter and button -->
           <div id="dashTicker" class="dash-ticker hidden">
-            <span class="dash-ticker-label">📢</span>
+            <span class="dash-ticker-label"><svg class="gh-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 003.4 0"/></svg></span>
             <div class="dash-ticker-track"><div class="dash-ticker-inner" id="dashTickerInner"></div></div>
           </div>
           <button class="btn-sm blue" id="btnDashNewPost" onclick="navigate('newpost');renderNewPostForm()">
@@ -247,7 +248,7 @@
           <!-- Jadwal Konten Terdekat -->
           <div class="card card-wide">
             <div class="card-head">
-              <span class="card-title">📅 Jadwal Konten Terdekat</span>
+              <span class="card-title">Jadwal Konten Terdekat</span>
               <a href="#planner" class="link-sm">Lihat semua →</a>
             </div>
             <div id="dashNearList">
@@ -297,7 +298,7 @@
               <option value="last30">30 Hari Terakhir</option>
               <option value="lastmonth">Bulan Lalu</option>
               <option value="year">Tahun Ini</option>
-              <option value="custom">⚙ Kustom…</option>
+              <option value="custom">Kustom…</option>
             </select>
             <div id="planCustomRange" class="period-custom-range hidden">
               <input type="date" id="planDateFrom" class="inp-sm" style="width:120px" title="Dari tanggal" />
@@ -405,7 +406,7 @@
               <option value="week">7 Hari Terakhir</option>
               <option value="month">Bulan Ini</option>
               <option value="lastmonth">Bulan Lalu</option>
-              <option value="custom">⚙ Kustom…</option>
+              <option value="custom">Kustom…</option>
             </select>
             <div id="actCustomRange" class="period-custom-range hidden">
               <input type="date" id="actDateFrom" class="inp-sm" title="Dari tanggal" />
@@ -647,7 +648,7 @@
                 <option value="1">Bulan Ini</option>
                 <option value="year">Tahun Ini</option>
                 <option value="all">Semua Data</option>
-                <option value="custom">⚙ Kustom…</option>
+                <option value="custom">Kustom…</option>
               </select>
             </div>
             <div class="stat-action-group">
@@ -758,7 +759,7 @@
               <select id="scWaUser" class="inp-sm" style="min-width:130px">
                 <option value="">— Pilih User —</option>
               </select>
-              <button class="btn-sm" style="background:#25d366;color:#fff;border-color:#25d366" onclick="scSendWa()" title="Kirim semua stok ke WA">
+              <button class="btn-sm gh-wa" style="background:#25d366;color:#fff;border-color:#25d366" onclick="scSendWa()" title="Kirim semua stok ke WA">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.564 4.14 1.544 5.876L0 24l6.336-1.524A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.028-1.384l-.36-.214-3.732.898.938-3.63-.235-.373A9.818 9.818 0 0112 2.182c5.424 0 9.818 4.394 9.818 9.818 0 5.424-4.394 9.818-9.818 9.818z"/></svg>
                 Kirim WA
               </button>
@@ -781,8 +782,8 @@
             <h3 id="scCalTitle" class="sc-cal-title">—</h3>
             <div id="scFilter" class="sc-filter" role="group" aria-label="Filter kalender">
               <button type="button" data-f="all" onclick="scSetFilter('all')">Semua</button>
-              <button type="button" data-f="air" onclick="scSetFilter('air')">📅 Tayang</button>
-              <button type="button" data-f="prod" onclick="scSetFilter('prod')">🎬 Produksi</button>
+              <button type="button" data-f="air" onclick="scSetFilter('air')"><svg class="gh-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Tayang</button>
+              <button type="button" data-f="prod" onclick="scSetFilter('prod')"><svg class="gh-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-4v12l-6-4z"/></svg> Produksi</button>
             </div>
             <div id="scLegend" class="sc-legend"></div>
           </div>
@@ -792,7 +793,7 @@
           </div>
           <div id="scCalGrid" class="sc-cal-grid"></div>
           <div class="sc-unsched">
-            <div class="sc-unsched-title">⏳ Belum ada tanggal tayang <span id="scUnschedCount"></span></div>
+            <div class="sc-unsched-title"><svg class="gh-ico gh-wait" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Belum ada tanggal tayang <span id="scUnschedCount"></span></div>
             <div id="scUnschedList" class="sc-unsched-list"></div>
           </div>
         </div>
@@ -1675,7 +1676,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="js/github-db.js?v=20261118"></script>
 <script src="js/version.js?v=2.6.5k"></script>
-<script src="js/app.js?v=20261127h"></script>
+<script src="js/app.js?v=20261204a"></script>
 <script src="js/chat.js?v=20261116d"></script>
 </body>
 </html>

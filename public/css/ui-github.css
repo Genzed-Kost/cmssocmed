@@ -1,0 +1,154 @@
+/* ══ TRIAL: tampilan ala GitHub (Primer) — hanya Dashboard & Stock Contents ══
+   Prinsip: latar putih, garis 1px abu (#d0d7de) menggantikan bayangan,
+   satu warna aksen (biru #0969da), radius 6px, tanpa gradien, ikon garis.
+   Untuk membatalkan trial: hapus file ini + <link> ui-github.css di index.html. */
+
+#page-dashboard, #page-stockcontents {
+  --gh-fg: #1f2328;
+  --gh-muted: #59636e;
+  --gh-border: #d0d7de;
+  --gh-border-muted: #d8dee4;
+  --gh-subtle: #f6f8fa;
+  --gh-accent: #0969da;
+  --gh-accent-subtle: #ddf4ff;
+  --gh-success: #1a7f37;
+  --gh-attention: #9a6700;
+  --gh-radius: 6px;
+  background: #fff;
+  color: var(--gh-fg);
+}
+
+/* ── Kartu: garis tipis, tanpa bayangan ─────────────────────────────── */
+#page-dashboard .card,
+#page-dashboard .stat-card,
+#page-dashboard .dash-month-bar,
+#page-stockcontents .sc-cal-wrap {
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius);
+  box-shadow: none;
+}
+#page-dashboard .card:hover { box-shadow: none; }
+#page-dashboard .card { padding: 16px; }
+#page-dashboard .card-head { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--gh-border-muted); }
+#page-dashboard .card-title { font-size: .875rem; font-weight: 600; color: var(--gh-fg); letter-spacing: 0; }
+#page-dashboard .anlp-title { font-size: .875rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--gh-fg); }
+#page-dashboard .link-sm { color: var(--gh-accent); font-weight: 500; }
+#page-dashboard .link-sm:hover { text-decoration: underline; }
+#page-dashboard .dash-grid { gap: 16px; }
+
+/* ── Sapaan: teks biasa (bukan banner gradien) ──────────────────────── */
+#page-dashboard .dash-hero {
+  background: none; box-shadow: none; color: var(--gh-fg);
+  padding: 4px 0 12px; margin-bottom: 16px; border-radius: 0;
+  border-bottom: 1px solid var(--gh-border-muted);
+}
+#page-dashboard .dash-hero-greet { font-size: 1.25rem; font-weight: 600; letter-spacing: 0; }
+#page-dashboard .dash-hero-sub { font-size: .8125rem; color: var(--gh-muted); opacity: 1; }
+
+/* ── Bar periode ────────────────────────────────────────────────────── */
+#page-dashboard .dash-month-bar { padding: 8px 12px; background: var(--gh-subtle); }
+#page-dashboard .period-sel,
+#page-dashboard .kpi-period-red {
+  background: var(--gh-subtle) !important; color: var(--gh-fg) !important;
+  border: 1px solid var(--gh-border) !important; border-radius: var(--gh-radius); font-weight: 500;
+}
+#page-dashboard .dash-ticker {
+  background: #fff; border: 1px solid var(--gh-border); border-radius: var(--gh-radius);
+}
+#page-dashboard .dash-ticker::before { background: linear-gradient(to right, #fff, transparent); }
+#page-dashboard .dash-ticker::after  { background: linear-gradient(to left,  #fff, transparent); }
+#page-dashboard .dash-ticker-label { color: var(--gh-muted); display: inline-flex; align-items: center; }
+#page-dashboard .dash-ticker-item .ticker-label { color: var(--gh-fg); }
+#page-dashboard .dash-ticker-item .ticker-meta  { color: var(--gh-muted); }
+
+/* ── Statistik: satu strip netral, angka hitam, aksen tunggal ──────── */
+#page-dashboard #dashStatRow {
+  border: 1px solid var(--gh-border); border-radius: var(--gh-radius); box-shadow: none;
+}
+#page-dashboard #dashStatRow .stat-card + .stat-card { border-left: 1px solid var(--gh-border); }
+#page-dashboard #dashStatRow .stat-card { --sc: var(--gh-accent); }
+#page-dashboard #dashStatRow .stat-icon {
+  width: 32px; height: 32px; border-radius: var(--gh-radius);
+  background: var(--gh-subtle); color: var(--gh-muted); border: 1px solid var(--gh-border-muted);
+}
+#page-dashboard #dashStatRow .stat-label {
+  font-size: .75rem; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--gh-muted);
+}
+#page-dashboard #dashStatRow .stat-value { font-weight: 600; color: var(--gh-fg); letter-spacing: 0; }
+#page-dashboard .stat-sub { color: var(--gh-muted); font-size: .75rem; }
+#page-dashboard .stat-pct { color: var(--gh-fg); font-weight: 600; }
+#page-dashboard .stat-progress { background: var(--gh-border-muted); border-radius: 99px; }
+#page-dashboard .stat-progress i { background: var(--gh-accent); }
+#page-dashboard #dashStatRow .stat-c-green .stat-progress i { background: var(--gh-success); }
+
+/* KPI bar: warna polos */
+#page-dashboard .kpi-bar-wrap { background: var(--gh-border-muted); }
+#page-dashboard .kpi-bar { background: var(--gh-accent); }
+#page-dashboard .kpi-bar.green  { background: var(--gh-success); }
+#page-dashboard .kpi-bar.yellow { background: #bf8700; }
+#page-dashboard .kpi-item { border-radius: var(--gh-radius); }
+#page-dashboard .kpi-item:hover { background: var(--gh-subtle); }
+
+/* Kartu konten terdekat */
+#page-dashboard .dash-content-card { border-radius: var(--gh-radius); border-color: var(--gh-border); }
+#page-dashboard .dash-content-card:hover { transform: none; box-shadow: none; border-color: var(--gh-accent); }
+#page-dashboard .dash-section-title { font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+/* ── Tombol ala Primer ──────────────────────────────────────────────── */
+#page-dashboard .btn-sm,
+#page-stockcontents .btn-sm {
+  border-radius: var(--gh-radius); background: var(--gh-subtle); color: var(--gh-fg);
+  border: 1px solid rgba(31,35,40,.15); box-shadow: 0 1px 0 rgba(31,35,40,.04); font-weight: 500;
+}
+#page-dashboard .btn-sm:hover,
+#page-stockcontents .btn-sm:hover { background: #eff2f5; border-color: rgba(31,35,40,.15); }
+#page-dashboard .btn-sm.blue,
+#page-stockcontents .btn-sm.blue {
+  background: #1f883d; border-color: rgba(31,35,40,.15); color: #fff; box-shadow: none;
+}
+#page-dashboard .btn-sm.blue:hover,
+#page-stockcontents .btn-sm.blue:hover { background: #1c8139; }
+#page-stockcontents .btn-sm.gh-wa { background: var(--gh-subtle) !important; color: var(--gh-fg) !important; border-color: rgba(31,35,40,.15) !important; }
+#page-stockcontents .btn-sm.gh-wa svg { color: #1a7f37; }
+#page-dashboard .inp-sm,
+#page-stockcontents .inp-sm { border-radius: var(--gh-radius); border-color: var(--gh-border); }
+
+/* ── Stock Contents ─────────────────────────────────────────────────── */
+#page-stockcontents .sc-cal-wrap { padding: 12px 16px; }
+#page-stockcontents .sc-cal-title { font-size: 1rem; font-weight: 600; }
+#page-stockcontents .sc-total { color: var(--gh-muted); font-size: .8125rem; }
+#page-stockcontents .sc-total-part { font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+#page-stockcontents .sc-total-legend { color: var(--gh-muted); }
+.gh-ico { display: inline-block; vertical-align: -2px; flex-shrink: 0; }
+.gh-ok   { color: var(--gh-success, #1a7f37); }
+.gh-wait { color: var(--gh-attention, #9a6700); }
+.gh-none { color: var(--gh-muted, #59636e); }
+
+/* Segmented control */
+#page-stockcontents .sc-filter {
+  padding: 0; gap: 0; border: 1px solid var(--gh-border); border-radius: var(--gh-radius);
+  background: var(--gh-subtle); overflow: hidden;
+}
+#page-stockcontents .sc-filter button {
+  border-radius: 0; padding: 5px 12px; font-weight: 500; color: var(--gh-fg);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+#page-stockcontents .sc-filter button + button { border-left: 1px solid var(--gh-border); }
+#page-stockcontents .sc-filter button:hover { background: #eff2f5; }
+#page-stockcontents .sc-filter button.active {
+  background: #fff; color: var(--gh-fg); font-weight: 600; box-shadow: inset 0 -2px 0 #fd8c73;
+}
+
+/* Kalender */
+#page-stockcontents .sc-cal-grid { border-color: var(--gh-border); border-radius: var(--gh-radius); overflow: hidden; border-right: 1px solid var(--gh-border); border-bottom: 1px solid var(--gh-border); }
+#page-stockcontents .sc-day { border-color: var(--gh-border-muted); }
+#page-stockcontents .sc-cal-dow span { font-size: .75rem; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--gh-muted); }
+#page-stockcontents .sc-day-num { font-weight: 500; font-size: .75rem; }
+#page-stockcontents .sc-day-today { background: #f6fbff; }
+#page-stockcontents .sc-day-today .sc-day-num { background: var(--gh-accent); border-radius: 99px; font-weight: 600; }
+#page-stockcontents .sc-day-out { background: var(--gh-subtle); }
+#page-stockcontents .sc-chip { border-radius: 4px; }
+#page-stockcontents .sc-chip:hover { box-shadow: none; filter: brightness(1.05); }
+#page-stockcontents .sc-cal-hint { color: var(--gh-muted); font-size: .75rem; }
+#page-stockcontents .sc-unsched-title { font-size: .875rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+#page-stockcontents .sc-chip .gh-ico { vertical-align: -1px; margin-right: 2px; }
