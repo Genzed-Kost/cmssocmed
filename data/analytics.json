@@ -1240,12 +1240,12 @@
       {
         "month": "2026-09",
         "totalReach": 87217,
-        "totalViews": 768459,
-        "totalEngagement": 23099,
-        "profileVisits": 731,
-        "followersEOM": 65280,
-        "followersGained": 2535,
-        "jmlPost": 110,
+        "totalViews": 1149494,
+        "totalEngagement": 27928,
+        "profileVisits": 1009,
+        "followersEOM": 65960,
+        "followersGained": 3215,
+        "jmlPost": 146,
         "_fromWeekly": [
           "totalViews",
           "totalEngagement",
@@ -1254,8 +1254,8 @@
           "followersGained",
           "jmlPost"
         ],
-        "_weeks": "2/4",
-        "erPct": 3.01
+        "_weeks": "3/4",
+        "erPct": 2.43
       },
       {
         "month": "2026-10",
@@ -1267,7 +1267,7 @@
     ],
     "_meta": {
       "instagram": {
-        "updatedAt": "2026-11-20T07:09:04.786Z",
+        "updatedAt": "2026-12-07T04:46:36.591Z",
         "updatedBy": "Admin"
       },
       "facebook": {
@@ -1429,6 +1429,17 @@
         "followersGained": 1493,
         "jmlPost": 55,
         "erPct": 1.51
+      },
+      {
+        "week": "2026-W38",
+        "totalViews": 381035,
+        "totalReach": 18638,
+        "totalEngagement": 4829,
+        "profileVisits": 278,
+        "followersEOM": 65960,
+        "followersGained": 680,
+        "jmlPost": 36,
+        "erPct": 1.27
       }
     ],
     "facebook_w": [
