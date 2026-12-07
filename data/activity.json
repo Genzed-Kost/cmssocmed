@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcudmhwdbglo",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 3-9 Agt '26",
+    "timestamp": "2026-12-07T05:40:45.476Z"
+  },
+  {
     "id": "mxcuc6lawhd4i",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Temuan Fasilitas Mewah: Ruang Gym, Simulator Golf, hingga Deretan Mobil Mewah\" menjadi Published",
     "timestamp": "2026-10-15T09:58:12.390Z"
-  },
-  {
-    "id": "mv9cnm5tjxqc9",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "edit konten",
-    "target": "\"Temuan Fasilitas Mewah: Ruang Gym, Simulator Golf, hingga Deretan Mobil Mewah\"",
-    "timestamp": "2026-10-15T09:41:55.313Z"
   }
 ]
