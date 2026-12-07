@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcvdt06azwzs",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 23-29 Nov '26",
+    "timestamp": "2026-12-07T06:08:53.526Z"
+  },
+  {
     "id": "mxcvbxzfx0uqj",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Pasal 33 UUD 1945: Koperasi Sebagai Pilar Ekonomi Pancasila\" (tema: Belajar Koperasi #2) untuk akun 33 Official dijadwalkan 21 Okt 2026",
     "timestamp": "2026-10-21T11:43:51.438Z"
-  },
-  {
-    "id": "mvi1h46thcjaq",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Wajah Birokrasi Hari Ini: \"Terlalu Asik Bikin Aturan & Kerja di Kotak Sendiri\"\" menjadi Published",
-    "timestamp": "2026-10-21T11:38:51.893Z"
   }
 ]
