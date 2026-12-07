@@ -2784,12 +2784,12 @@
       },
       {
         "month": "2026-12",
-        "totalViews": 75618,
-        "totalEngagement": 3580,
-        "profileVisits": 82,
-        "followersEOM": 14605,
-        "followersGained": 36,
-        "jmlPost": 20,
+        "totalViews": 37809,
+        "totalEngagement": 1790,
+        "profileVisits": 41,
+        "followersEOM": 14587,
+        "followersGained": 18,
+        "jmlPost": 10,
         "_fromWeekly": [
           "totalViews",
           "totalEngagement",
@@ -2798,7 +2798,7 @@
           "followersGained",
           "jmlPost"
         ],
-        "_weeks": "2/5",
+        "_weeks": "1/5",
         "erPct": 4.73
       }
     ],
@@ -2986,17 +2986,6 @@
         "totalEngagement": 1790,
         "profileVisits": 41,
         "followersEOM": 14587,
-        "followersGained": 18,
-        "jmlPost": 10,
-        "erPct": 4.73
-      },
-      {
-        "week": "2026-W51",
-        "totalViews": 37809,
-        "totalReach": 23512,
-        "totalEngagement": 1790,
-        "profileVisits": 41,
-        "followersEOM": 14605,
         "followersGained": 18,
         "jmlPost": 10,
         "erPct": 4.73
