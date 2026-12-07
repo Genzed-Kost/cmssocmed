@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxctftc0srwkz",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Instagram — 26 Okt-1 Nov '26",
+    "timestamp": "2026-12-07T05:14:28.032Z"
+  },
+  {
     "id": "mxctdp72hs2n2",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Pengungkapan Upaya Iming-Iming 'Kerja Sama' Pasca-Sidak\" (tema: Podcast Anggota Ombudsman RI) untuk akun 33 Official dijadwalkan 17 Okt 2026",
     "timestamp": "2026-10-13T14:06:26.145Z"
-  },
-  {
-    "id": "mv6r70zd3l8lc",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Diskriminasi Fasilitas Lapas: \"Keadilan Dikebiri di Dalam Penjara\"\" (tema: Podcast Anggota Ombudsman RI) untuk akun 33 Official dijadwalkan 16 Okt 2026",
-    "timestamp": "2026-10-13T14:05:37.081Z"
   }
 ]
