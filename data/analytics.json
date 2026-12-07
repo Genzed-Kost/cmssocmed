@@ -2735,19 +2735,19 @@
         "followersGained": 373,
         "totalEngagement": 23212,
         "imageViews": 0,
-        "jmlPost": 62,
+        "jmlPost": 72,
         "_fromWeekly": [
           "jmlPost",
           "profileVisits"
         ],
-        "_weeks": "4/5",
+        "_weeks": "5/5",
         "erPct": 1.36,
-        "profileVisits": 97
+        "profileVisits": 299
       }
     ],
     "_meta": {
       "instagram": {
-        "updatedAt": "2026-12-07T05:38:17.829Z",
+        "updatedAt": "2026-12-07T05:39:36.013Z",
         "updatedBy": "Admin"
       },
       "tiktok": {
@@ -2844,6 +2844,17 @@
         "followersGained": 92,
         "jmlPost": 15,
         "erPct": 2.19
+      },
+      {
+        "week": "2026-W31",
+        "totalViews": 693351,
+        "totalReach": 339016,
+        "totalEngagement": 11170,
+        "profileVisits": 202,
+        "followersEOM": 14327,
+        "followersGained": 125,
+        "jmlPost": 10,
+        "erPct": 1.61
       }
     ],
     "tiktok": [
