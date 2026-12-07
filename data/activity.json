@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcuk2nu3k7d2",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 31 Agt-6 Sep '26",
+    "timestamp": "2026-12-07T05:45:46.362Z"
+  },
+  {
     "id": "mxcuigc1x3l8s",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-10-16T12:19:43.959Z"
-  },
-  {
-    "id": "mvaxq9o0cqvdi",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "tambah konten",
-    "target": "berjudul \"Eksploitasi Data Digital Tanpa Kompensasi Finansial\" (tema: Podcast Jurnalis AI) untuk akun 33 Official dijadwalkan 19 Okt 2026",
-    "timestamp": "2026-10-16T12:19:37.200Z"
   }
 ]
