@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxct2ywy0xxxs",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Instagram — 28 Sep-4 Okt '26",
+    "timestamp": "2026-12-07T05:04:28.738Z"
+  },
+  {
     "id": "mxct16rzl62c7",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Menerjemahkan Asta Cita Presiden Prabowo dalam Pembenahan Tata Kelola Lapas\" (tema: Podcast Anggota Ombudsman RI) untuk akun 33 Official dijadwalkan 13 Okt 2026",
     "timestamp": "2026-10-13T14:04:04.777Z"
-  },
-  {
-    "id": "mv6r3z2btqed4",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Pengungkapan Kluster Mewah & Pengakuan Napi yang Membayar Fasilitas\" (tema: Podcast Anggota Ombudsman RI) untuk akun 33 Official dijadwalkan 14 Okt 2026",
-    "timestamp": "2026-10-13T14:03:14.627Z"
   }
 ]
