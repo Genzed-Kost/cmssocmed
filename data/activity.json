@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcuh4oiykl0m",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 17-23 Agt '26",
+    "timestamp": "2026-12-07T05:43:29.010Z"
+  },
+  {
     "id": "mxcufvwylpxyv",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Sektor Kreatif Paling Terdampak Replacement AI\" (tema: Podcast Jurnalis AI) untuk akun 33 Official dijadwalkan 17 Okt 2026",
     "timestamp": "2026-10-16T12:18:17.633Z"
-  },
-  {
-    "id": "mvaxmmfnjcln1",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "tambah konten",
-    "target": "berjudul \"Urgensi Regulasi & Perlindungan Data Pekerja di Era AI\" (tema: Podcast Jurnalis AI) untuk akun 33 Official dijadwalkan 16 Okt 2026",
-    "timestamp": "2026-10-16T12:16:47.123Z"
   }
 ]
