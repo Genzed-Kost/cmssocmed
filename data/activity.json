@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcv7nlfby58z",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 26 Okt-1 Nov '26",
+    "timestamp": "2026-12-07T06:04:06.579Z"
+  },
+  {
     "id": "mxcuxv6zlpvph",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Pemangkasan Birokrasi Pencairan Bansos: Dari 200 Hari Menjadi 1 Jam\" (tema: Podcast Menteri PAN RB) untuk akun 33 Official dijadwalkan 23 Okt 2026",
     "timestamp": "2026-10-20T12:25:50.182Z"
-  },
-  {
-    "id": "mvgnogetc9qa7",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Pangkas 27.000 Aplikasi Pemerintah Menjadi Platform \"INA Digital\"\" (tema: Podcast Menteri PAN RB) untuk akun 33 Official dijadwalkan 22 Okt 2026",
-    "timestamp": "2026-10-20T12:24:53.525Z"
   }
 ]
