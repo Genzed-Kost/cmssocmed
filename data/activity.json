@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcuptb622utf",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus statistik",
+    "target": "33 Official instagram — 2026-W50",
+    "timestamp": "2026-12-07T05:50:14.178Z"
+  },
+  {
     "id": "mxcuplc7kcx3s",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Sektor Kreatif Paling Terdampak Replacement AI\" menjadi Published",
     "timestamp": "2026-10-19T14:36:28.823Z"
-  },
-  {
-    "id": "mvfcxm12nxdwu",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-10-19T14:36:18.758Z"
   }
 ]
