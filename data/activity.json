@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxd0mh6ev3gg1",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "refresh berita Info Presiden",
+    "target": "20 berita, 15 baru (sumber: Server)",
+    "timestamp": "2026-12-07T08:35:36.182Z"
+  },
+  {
     "id": "mxcvf05q73zxg",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Rapat Anggota vs RUPS: Prinsip \"One Person, One Vote\"\" (tema: Belajar Koperasi #2) untuk akun 33 Official dijadwalkan 23 Okt 2026",
     "timestamp": "2026-10-21T11:45:14.512Z"
-  },
-  {
-    "id": "mvi1ofum8nked",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Hakikat Utama Koperasi vs Korporasi: Kekuasaan di Tangan Siapa?\" (tema: Belajar Koperasi #2) untuk akun 33 Official dijadwalkan 22 Okt 2026",
-    "timestamp": "2026-10-21T11:44:33.598Z"
   }
 ]
