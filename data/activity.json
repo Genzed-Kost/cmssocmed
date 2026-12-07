@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxctkw89apv4r",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Instagram — 16-22 Nov '26",
+    "timestamp": "2026-12-07T05:18:25.065Z"
+  },
+  {
     "id": "mxctj5equ982r",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Pengungkapan Kluster Mewah & Pengakuan Napi yang Membayar Fasilitas\" menjadi Published",
     "timestamp": "2026-10-14T15:33:59.422Z"
-  },
-  {
-    "id": "mv893yvebm7bv",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Koperasi Punya Siapa? Bukan Punya Pemerintah!\" menjadi Published",
-    "timestamp": "2026-10-14T15:14:53.642Z"
   }
 ]
