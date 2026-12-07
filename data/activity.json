@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcufvwylpxyv",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 10-16 Agt '26",
+    "timestamp": "2026-12-07T05:42:30.994Z"
+  },
+  {
     "id": "mxcudmhwdbglo",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Urgensi Regulasi & Perlindungan Data Pekerja di Era AI\" (tema: Podcast Jurnalis AI) untuk akun 33 Official dijadwalkan 16 Okt 2026",
     "timestamp": "2026-10-16T12:16:47.123Z"
-  },
-  {
-    "id": "mv9d8k2uf3n7t",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"Temuan Fasilitas Mewah: Ruang Gym, Simulator Golf, hingga Deretan Mobil Mewah\" menjadi Published",
-    "timestamp": "2026-10-15T09:58:12.390Z"
   }
 ]
