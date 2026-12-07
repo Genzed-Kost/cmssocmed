@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxctj5equ982r",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Instagram — 9-15 Nov '26",
+    "timestamp": "2026-12-07T05:17:03.650Z"
+  },
+  {
     "id": "mxcthvboj17wz",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Koperasi Punya Siapa? Bukan Punya Pemerintah!\" menjadi Published",
     "timestamp": "2026-10-14T15:14:53.642Z"
-  },
-  {
-    "id": "mv6t2q2j8tjah",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Menerjemahkan Asta Cita Presiden Prabowo dalam Pembenahan Tata Kelola Lapas\" menjadi Published",
-    "timestamp": "2026-10-13T14:58:15.547Z"
   }
 ]
