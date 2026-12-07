@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxctc06259lsg",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Instagram — 12-18 Okt '26",
+    "timestamp": "2026-12-07T05:11:30.266Z"
+  },
+  {
     "id": "mxct8olp1k9yx",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Temuan Fasilitas Mewah: Ruang Gym, Simulator Golf, hingga Deretan Mobil Mewah\" (tema: Podcast Anggota Ombudsman RI) untuk akun 33 Official dijadwalkan 15 Okt 2026",
     "timestamp": "2026-10-13T14:04:53.283Z"
-  },
-  {
-    "id": "mv6r5yhrkna5y",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Temuan Fasilitas Mewah: Ruang Gym, Simulator Golf, hingga Deretan Mobil Mewah\" (tema: Podcast Anggota Ombudsman RI) untuk akun 33 Official dijadwalkan 15 Okt 2026",
-    "timestamp": "2026-10-13T14:04:47.199Z"
   }
 ]
