@@ -18,25 +18,6 @@
   color: var(--gh-fg);
 }
 
-/* ── Tema kuning khusus Dashboard ───────────────────────────────────── */
-#page-dashboard {
-  --gh-border: #ecd27a;
-  --gh-border-muted: #f3e2a6;
-  --gh-subtle: #fff6d1;
-  --gh-accent: #e0a800;        /* kuning untuk bar & garis */
-  --gh-accent-subtle: #fff1b8;
-  --gh-accent-text: #8a6200;   /* kuning tua untuk teks/link agar terbaca */
-  background: #fffbea;
-  min-height: calc(100vh - var(--topbar-h, 56px));
-}
-#page-dashboard .card,
-#page-dashboard .stat-card,
-#page-dashboard #dashStatRow,
-#page-dashboard .dash-ticker { background: #fff; }
-#page-dashboard .card-head { border-bottom-color: var(--gh-border); }
-#page-dashboard .dash-hero { border-bottom: 2px solid var(--gh-accent); }
-#page-dashboard #dashStatRow .stat-icon { background: var(--gh-accent-subtle); color: var(--gh-accent-text); }
-
 /* ── Kartu: garis tipis, tanpa bayangan ─────────────────────────────── */
 #page-dashboard .card,
 #page-dashboard .stat-card,
@@ -51,7 +32,7 @@
 #page-dashboard .card-head { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--gh-border-muted); }
 #page-dashboard .card-title { font-size: .875rem; font-weight: 600; color: var(--gh-fg); letter-spacing: 0; }
 #page-dashboard .anlp-title { font-size: .875rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--gh-fg); }
-#page-dashboard .link-sm { color: var(--gh-accent-text, var(--gh-accent)); font-weight: 500; }
+#page-dashboard .link-sm { color: var(--gh-accent); font-weight: 500; }
 #page-dashboard .link-sm:hover { text-decoration: underline; }
 #page-dashboard .dash-grid { gap: 16px; }
 
