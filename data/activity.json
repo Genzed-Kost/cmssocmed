@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcup80dj5p1r",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus statistik",
+    "target": "33 Official instagram — 2026-W51",
+    "timestamp": "2026-12-07T05:49:46.573Z"
+  },
+  {
     "id": "mxcuoofsqs8zt",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-10-17T07:36:33.856Z"
-  },
-  {
-    "id": "mvazr1ts4hqr2",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Diskriminasi Fasilitas Lapas: \"Keadilan Dikebiri di Dalam Penjara\"\" menjadi Published",
-    "timestamp": "2026-10-16T13:16:12.928Z"
   }
 ]
