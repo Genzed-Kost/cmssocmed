@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxcvbxzfx0uqj",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — 16-22 Nov '26",
+    "timestamp": "2026-12-07T06:07:26.667Z"
+  },
+  {
     "id": "mxcv9q5rnm14a",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Wajah Birokrasi Hari Ini: \"Terlalu Asik Bikin Aturan & Kerja di Kotak Sendiri\"\" menjadi Published",
     "timestamp": "2026-10-21T11:38:51.893Z"
-  },
-  {
-    "id": "mvgqetqqmziv0",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "edit konten",
-    "target": "\"Perintah Presiden Prabowo: \"Pemerintahan Digital Adalah Mutlak, Jangan Buat Rakyat Menunggu!\"\"",
-    "timestamp": "2026-10-20T13:41:23.090Z"
   }
 ]
