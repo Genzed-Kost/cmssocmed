@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxctlwcv0xurp",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Instagram — 23-29 Nov '26",
+    "timestamp": "2026-12-07T05:19:11.887Z"
+  },
+  {
     "id": "mxctkw89apv4r",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-10-15T09:41:21.087Z"
-  },
-  {
-    "id": "mv89siymds204",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Pengungkapan Kluster Mewah & Pengakuan Napi yang Membayar Fasilitas\" menjadi Published",
-    "timestamp": "2026-10-14T15:33:59.422Z"
   }
 ]
