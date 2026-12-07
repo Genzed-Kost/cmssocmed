@@ -2765,12 +2765,12 @@
       },
       {
         "month": "2026-09",
-        "totalViews": 61129,
-        "totalEngagement": 2495,
-        "profileVisits": 56,
-        "followersEOM": 14555,
-        "followersGained": 20,
-        "jmlPost": 13,
+        "totalViews": 94925,
+        "totalEngagement": 3918,
+        "profileVisits": 107,
+        "followersEOM": 14569,
+        "followersGained": 34,
+        "jmlPost": 24,
         "_fromWeekly": [
           "totalViews",
           "totalEngagement",
@@ -2779,13 +2779,13 @@
           "followersGained",
           "jmlPost"
         ],
-        "_weeks": "1/4",
-        "erPct": 4.08
+        "_weeks": "2/4",
+        "erPct": 4.13
       }
     ],
     "_meta": {
       "instagram": {
-        "updatedAt": "2026-12-07T05:45:44.182Z",
+        "updatedAt": "2026-12-07T05:47:04.496Z",
         "updatedBy": "Admin"
       },
       "tiktok": {
@@ -2948,6 +2948,17 @@
         "followersGained": 20,
         "jmlPost": 13,
         "erPct": 4.08
+      },
+      {
+        "week": "2026-W37",
+        "totalViews": 33796,
+        "totalReach": 20495,
+        "totalEngagement": 1423,
+        "profileVisits": 51,
+        "followersEOM": 14569,
+        "followersGained": 14,
+        "jmlPost": 11,
+        "erPct": 4.21
       }
     ],
     "tiktok": [
