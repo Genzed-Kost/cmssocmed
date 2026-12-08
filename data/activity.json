@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxela5fyg7hrs",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "refresh berita Info Presiden",
+    "target": "17 berita, 12 baru (sumber: Server)",
+    "timestamp": "2026-12-08T11:01:39.214Z"
+  },
+  {
     "id": "mxd0mh6ev3gg1",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Beda Motif Ekonomi: Profit Oriented vs Benefit Oriented\" (tema: Belajar Koperasi #2) untuk akun 33 Official dijadwalkan 26 Okt 2026",
     "timestamp": "2026-10-21T11:48:07.209Z"
-  },
-  {
-    "id": "mvi1pbf4wh3es",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Rapat Anggota vs RUPS: Prinsip \"One Person, One Vote\"\" (tema: Belajar Koperasi #2) untuk akun 33 Official dijadwalkan 23 Okt 2026",
-    "timestamp": "2026-10-21T11:45:14.512Z"
   }
 ]
