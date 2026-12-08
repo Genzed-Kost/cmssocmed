@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxepn8t2f0dfw",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Wadubes Tiongkok Dr. Irene\"",
+    "timestamp": "2026-12-08T13:03:48.566Z"
+  },
+  {
     "id": "mxela5fyg7hrs",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Keunikan Koperasi: \"Beli Mie Sekaligus Jadi Pemilik Perusahaannya\"\" (tema: Belajar Koperasi #2) untuk akun 33 Official dijadwalkan 27 Okt 2026",
     "timestamp": "2026-10-21T11:48:51.173Z"
-  },
-  {
-    "id": "mvi1t0o9xr1uk",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Beda Motif Ekonomi: Profit Oriented vs Benefit Oriented\" (tema: Belajar Koperasi #2) untuk akun 33 Official dijadwalkan 26 Okt 2026",
-    "timestamp": "2026-10-21T11:48:07.209Z"
   }
 ]
