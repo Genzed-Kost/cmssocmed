@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxgvkxnv60ig8",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Jenis-Jenis Koperasi\"",
+    "timestamp": "2026-12-10T01:25:30.859Z"
+  },
+  {
     "id": "mxepn8t2f0dfw",
     "user": "Bot YouTube",
     "role": "Sistem",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Koperasi Desa Merah Putih: Menjaga Harga Layak Petani & Pupuk Murah\" (tema: Belajar Koperasi #2) untuk akun 33 Official dijadwalkan 24 Okt 2026",
     "timestamp": "2026-10-21T11:50:26.734Z"
-  },
-  {
-    "id": "mvi1tylhj45ez",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Keunikan Koperasi: \"Beli Mie Sekaligus Jadi Pemilik Perusahaannya\"\" (tema: Belajar Koperasi #2) untuk akun 33 Official dijadwalkan 27 Okt 2026",
-    "timestamp": "2026-10-21T11:48:51.173Z"
   }
 ]

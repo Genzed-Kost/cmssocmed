@@ -495,7 +495,11 @@
     "prodTime": "15:00",
     "prodDateEnd": "",
     "prodTimeEnd": "",
-    "airDate": "2026-12-09"
+    "airDate": "2026-12-09",
+    "ytUrl": "https://www.youtube.com/watch?v=vlw2rXXGhOo",
+    "ytTitle": "#BELAJARKOPERASI | DIMENSI KOPERASI",
+    "ytChannel": "Penjaga Harapan",
+    "ytAuto": true
   },
   {
     "id": "sc_1794820145955",
