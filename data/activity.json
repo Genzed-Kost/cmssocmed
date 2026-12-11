@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxiwxyp91qu9r",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-11T11:39:10.701Z"
+  },
+  {
     "id": "mxgvkxnv60ig8",
     "user": "Bot YouTube",
     "role": "Sistem",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Pasal 33 UUD 1945: Koperasi Sebagai Pilar Ekonomi Pancasila\" menjadi Published",
     "timestamp": "2026-10-21T13:48:56.251Z"
-  },
-  {
-    "id": "mvi1w0by785gd",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Koperasi Desa Merah Putih: Menjaga Harga Layak Petani & Pupuk Murah\" (tema: Belajar Koperasi #2) untuk akun 33 Official dijadwalkan 24 Okt 2026",
-    "timestamp": "2026-10-21T11:50:26.734Z"
   }
 ]
