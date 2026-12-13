@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxlfny6ulolkp",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Menyembuhkan Inner Child\"",
+    "timestamp": "2026-12-13T05:58:48.534Z"
+  },
+  {
     "id": "mxiwxyp91qu9r",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-10-22T04:32:18.899Z"
-  },
-  {
-    "id": "mvi64e2jjyhni",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Pasal 33 UUD 1945: Koperasi Sebagai Pilar Ekonomi Pancasila\" menjadi Published",
-    "timestamp": "2026-10-21T13:48:56.251Z"
   }
 ]
