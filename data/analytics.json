@@ -2945,7 +2945,7 @@
         "updatedBy": "Admin"
       },
       "facebook": {
-        "updatedAt": "2026-12-15T03:51:52.808Z",
+        "updatedAt": "2026-12-15T03:52:10.900Z",
         "updatedBy": "Admin"
       }
     },
@@ -3631,11 +3631,11 @@
       },
       {
         "month": "2026-08",
-        "totalViews": 262357,
-        "totalEngagement": 2553,
-        "profileVisits": 517,
-        "pageFollowers": 2788,
-        "followersGained": 92,
+        "totalViews": 368249,
+        "totalEngagement": 3330,
+        "profileVisits": 770,
+        "pageFollowers": 2808,
+        "followersGained": 112,
         "_fromWeekly": [
           "totalViews",
           "totalEngagement",
@@ -3643,15 +3643,15 @@
           "pageFollowers",
           "followersGained"
         ],
-        "_weeks": "2/4",
-        "erPct": 0.97
+        "_weeks": "3/4",
+        "erPct": 0.9
       },
       {
         "month": "2026-12",
         "totalViews": 105892,
         "totalEngagement": 777,
         "profileVisits": 253,
-        "pageFollowers": 2808,
+        "pageFollowers": 2828,
         "followersGained": 20,
         "_fromWeekly": [
           "totalViews",
@@ -3769,12 +3769,22 @@
         "erPct": 1.1
       },
       {
-        "week": "2026-W51",
+        "week": "2026-W34",
         "totalViews": 105892,
         "totalViewers": 60118,
         "totalEngagement": 777,
         "profileVisits": 253,
         "pageFollowers": 2808,
+        "followersGained": 20,
+        "erPct": 0.73
+      },
+      {
+        "week": "2026-W51",
+        "totalViews": 105892,
+        "totalViewers": 60118,
+        "totalEngagement": 777,
+        "profileVisits": 253,
+        "pageFollowers": 2828,
         "followersGained": 20,
         "erPct": 0.73
       }
