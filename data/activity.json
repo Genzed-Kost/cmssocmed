@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo55n74yxxxt",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan YouTube — 30 Nov-6 Des '26",
+    "timestamp": "2026-12-15T03:27:56.848Z"
+  },
+  {
     "id": "mxo55a8inlf8z",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Beda Motif Ekonomi: Profit Oriented vs Benefit Oriented\" menjadi Published",
     "timestamp": "2026-10-29T04:37:30.972Z"
-  },
-  {
-    "id": "mvt1d9hb7o56u",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-10-29T04:21:20.063Z"
   }
 ]
