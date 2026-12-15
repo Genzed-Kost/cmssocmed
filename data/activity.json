@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxoyx93qhlkw2",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-15T17:21:13.814Z"
+  },
+  {
     "id": "mxoylfmx2drf1",
     "user": "Umar",
     "role": "Publisher",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Salah Kelola Hutan Jadi Komoditas, Gambut Indonesia Makin Rentan Terbakar\" menjadi Published",
     "timestamp": "2026-11-09T08:53:12.764Z"
-  },
-  {
-    "id": "mw8r3lgq3zl2q",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Prabowo Dorong Transparansi dan Penegakan Hukum Pasar Modal\" menjadi Published",
-    "timestamp": "2026-11-09T04:18:11.690Z"
   }
 ]
