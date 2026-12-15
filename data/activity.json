@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo7iajvtk3f0",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-15T04:33:46.219Z"
+  },
+  {
     "id": "mxo6qvqgdb6nw",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Dana Pensiun Bisa Jadi Kekuatan untuk Menggerakkan Bursa Indonesia\" (tema: Podcast MSCI) untuk akun 33 Official dijadwalkan 09 Nov 2026",
     "timestamp": "2026-11-05T07:29:39.928Z"
-  },
-  {
-    "id": "mw3844irfn22b",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Prabowo Dorong Transparansi dan Penegakan Hukum Pasar Modal\" (tema: Podcast MSCI) untuk akun 33 Official dijadwalkan 06 Nov 2026",
-    "timestamp": "2026-11-05T07:27:52.803Z"
   }
 ]
