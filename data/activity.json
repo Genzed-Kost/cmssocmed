@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxocoxkg4g19v",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Podcast Juragan Kontrakan Betawi\"",
+    "timestamp": "2026-12-15T06:58:54.064Z"
+  },
+  {
     "id": "mxo7iajvtk3f0",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Prabowo Tegaskan Indonesia Tidak Takut Tekanan Asing\" menjadi Published",
     "timestamp": "2026-11-06T08:19:20.717Z"
-  },
-  {
-    "id": "mw386f6gno37o",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Dana Pensiun Bisa Jadi Kekuatan untuk Menggerakkan Bursa Indonesia\" (tema: Podcast MSCI) untuk akun 33 Official dijadwalkan 09 Nov 2026",
-    "timestamp": "2026-11-05T07:29:39.928Z"
   }
 ]
