@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo55a8inlf8z",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan YouTube — 30 Nov-6 Des '26",
+    "timestamp": "2026-12-15T03:27:40.050Z"
+  },
+  {
     "id": "mxo4xqjojaxcz",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-10-29T04:21:20.063Z"
-  },
-  {
-    "id": "mvscfh6mrvj7u",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Koperasi Desa Merah Putih: Menjaga Harga Layak Petani & Pupuk Murah\" menjadi Published",
-    "timestamp": "2026-10-28T16:43:12.958Z"
   }
 ]
