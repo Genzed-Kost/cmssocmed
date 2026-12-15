@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20261215a" />
+  <link rel="stylesheet" href="css/styles.css?v=20261216a" />
   <link rel="stylesheet" href="css/ui-github.css?v=20261204a" />
-  <link rel="stylesheet" href="css/ui-dashboard.css?v=20261215c" />
+  <link rel="stylesheet" href="css/ui-dashboard.css?v=20261216a" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -219,6 +219,24 @@
             <div class="dash-kpi-chart"><canvas id="kpiChart" aria-label="Grafik KPI harian per akun"></canvas></div>
             <div class="kpi-list" id="kpiList"></div>
           </div>
+        </div>
+
+        <!-- Clip Shorts: checklist video playlist YouTube -->
+        <div class="card shorts-card">
+          <div class="card-head shorts-head">
+            <span class="card-title">✂️ Clip Shorts YouTube</span>
+            <div class="shorts-tabs" id="shortsTabs"></div>
+            <div class="shorts-tools">
+              <input type="search" class="inp-sm shorts-search" placeholder="Cari judul…" oninput="setShortsSearch(this.value)" />
+              <select class="inp-sm" onchange="setShortsFilter(this.value)" title="Saring video">
+                <option value="todo">Belum di-clip</option>
+                <option value="done">Sudah di-clip</option>
+                <option value="all">Semua</option>
+              </select>
+              <button type="button" class="btn-sm" onclick="refreshShorts()" title="Muat ulang daftar video dari YouTube">↻</button>
+            </div>
+          </div>
+          <div id="shortsBody"><div class="shorts-empty">Memuat…</div></div>
         </div>
 
         <div class="dash-grid">
@@ -1489,7 +1507,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="js/github-db.js?v=20261215a"></script>
 <script src="js/version.js?v=2.6.5k"></script>
-<script src="js/app.js?v=20261215b"></script>
+<script src="js/app.js?v=20261216a"></script>
 <script src="js/chat.js?v=20261116d"></script>
 </body>
 </html>

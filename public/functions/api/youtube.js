@@ -9,6 +9,10 @@
  *
  * GET /api/youtube?video=<videoId> → { ok, title, channel } judul & channel satu video
  * (oEmbed YouTube) — dipakai untuk link YouTube yang diisi manual. Cache 7 hari.
+ *
+ * GET /api/youtube?playlist=<playlistId> → { ok, title, videos:[{id,title,thumb,duration,url}] }
+ * semua video sebuah playlist (halaman playlist + lanjutan/continuation), urutan seperti
+ * di YouTube. Dipakai checklist "clip Shorts" di Dashboard. Cache 30 menit (?fresh=1 untuk melewati).
  * Salinan identik ada di public/functions/api/youtube.js (lihat catatan di news.js).
  */
 const HEADERS = {
@@ -85,6 +89,85 @@ function pageVideos(data) {
   return out.map(v => ({ ...v, publishedApprox: approxDate(v.publishedText), url: `https://www.youtube.com/watch?v=${v.id}` }));
 }
 
+/* ── Playlist ──────────────────────────────────────────────────────────── */
+function playlistItems(data) {
+  const out = [], seen = new Set();
+  let cont = '';
+  const walk = o => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) { o.forEach(walk); return; }
+    const lv = o.lockupViewModel;
+    if (lv?.contentId && lv.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO' && !seen.has(lv.contentId)) {
+      seen.add(lv.contentId);
+      const md = lv.metadata?.lockupMetadataViewModel;
+      let duration = '';
+      const findBadge = x => {
+        if (!x || typeof x !== 'object' || duration) return;
+        if (x.thumbnailBadgeViewModel?.text) { duration = x.thumbnailBadgeViewModel.text; return; }
+        for (const k in x) findBadge(x[k]);
+      };
+      findBadge(lv.contentImage);
+      out.push({ id: lv.contentId, title: txt(md?.title), duration: duration.replace(/\./g, ':') });
+    }
+    const pv = o.playlistVideoRenderer;   // format lama
+    if (pv?.videoId && !seen.has(pv.videoId)) {
+      seen.add(pv.videoId);
+      out.push({ id: pv.videoId, title: txt(pv.title), duration: txt(pv.lengthText) });
+    }
+    const tok = o.continuationCommand?.token;
+    if (tok && !cont) cont = tok;
+    for (const k in o) if (k !== 'lockupViewModel' && k !== 'playlistVideoRenderer') walk(o[k]);
+  };
+  walk(data);
+  return { items: out, cont };
+}
+
+async function playlistInfo(id, fresh) {
+  if (!/^[\w-]{10,64}$/.test(id)) return new Response(JSON.stringify({ ok: false, error: 'id playlist tidak valid' }), { status: 400, headers: HEADERS });
+  const cache = caches.default;
+  const key = new Request(`https://yt-cache.local/playlist/${id}`);
+  if (!fresh) {
+    const hit = await cache.match(key);
+    if (hit) return new Response(hit.body, { headers: HEADERS });
+  }
+  try {
+    const res = await fetch(`https://www.youtube.com/playlist?list=${id}`, { headers: YT_HEADERS });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const html = await res.text();
+    const first = playlistItems(initialData(html));
+    if (!first.items.length) throw new Error('playlist kosong / tidak bisa dibaca');
+    const title = (html.match(/<meta property="og:title" content="([^"]*)"/) || html.match(/<title>([^<]*?)(?: - YouTube)?<\/title>/) || [])[1] || '';
+    const apiKey = (html.match(/"INNERTUBE_API_KEY":"([^"]+)"/) || [])[1];
+    const clientVersion = (html.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/) || [])[1] || '2.20241201.00.00';
+    const seen = new Set(first.items.map(v => v.id));
+    const videos = [...first.items];
+    // Lanjutan (playlist > ±100 video): maksimal 20 halaman tambahan
+    let cont = first.cont;
+    for (let page = 0; cont && apiKey && page < 20; page++) {
+      const r = await fetch(`https://www.youtube.com/youtubei/v1/browse?key=${apiKey}&prettyPrint=false`, {
+        method: 'POST',
+        headers: { ...YT_HEADERS, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion, hl: 'id', gl: 'ID' } }, continuation: cont }),
+      });
+      if (!r.ok) break;
+      const more = playlistItems(await r.json());
+      const fresh = more.items.filter(v => !seen.has(v.id));
+      if (!fresh.length) break;
+      fresh.forEach(v => { seen.add(v.id); videos.push(v); });
+      cont = more.cont;
+    }
+    const body = JSON.stringify({
+      ok: true, id, title: decodeXml(title), fetchedAt: new Date().toISOString(),
+      videos: videos.map((v, i) => ({ ...v, index: i + 1, url: `https://www.youtube.com/watch?v=${v.id}`,
+        thumb: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg` })),
+    });
+    await cache.put(key, new Response(body, { headers: { ...HEADERS, 'Cache-Control': 'public, max-age=1800' } }));
+    return new Response(body, { headers: HEADERS });
+  } catch (e) {
+    return new Response(JSON.stringify({ ok: false, error: e.message, videos: [] }), { status: 502, headers: HEADERS });
+  }
+}
+
 /* Judul & channel satu video lewat oEmbed */
 async function videoInfo(id) {
   if (!/^[\w-]{11}$/.test(id)) return new Response(JSON.stringify({ ok: false, error: 'id tidak valid' }), { status: 400, headers: HEADERS });
@@ -109,6 +192,8 @@ export async function onRequestGet({ request }) {
   const u = new URL(request.url);
   const vid = (u.searchParams.get('video') || '').trim();
   if (vid) return videoInfo(vid);
+  const pl = (u.searchParams.get('playlist') || '').trim();
+  if (pl) return playlistInfo(pl, u.searchParams.has('fresh'));
   const handle = (u.searchParams.get('handle') || 'PenjagaHarapan').replace(/[^\w.-]/g, '').slice(0, 60);
   const cache = caches.default;
   const key = new Request(`https://yt-cache.local/${handle.toLowerCase()}`);

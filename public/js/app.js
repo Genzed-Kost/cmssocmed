@@ -1054,7 +1054,8 @@ function saveDataCache() {
       analytics:  state.analytics,
       bankKonten:    state.bankKonten,
       assets:        state.assets,
-      stockContents: state.stockContents
+      stockContents: state.stockContents,
+      shortsClips:   state.shortsClips
     }));
   } catch { /* storage full — ignore */ }
 }
@@ -1140,6 +1141,7 @@ async function loadAllData(force = false) {
         state.bankKonten    = cached.bankKonten || [];
         state.assets        = Array.isArray(cached.assets)        ? cached.assets        : [];
         state.stockContents = Array.isArray(cached.stockContents) ? cached.stockContents : [];
+        state.shortsClips   = _asObj(cached.shortsClips);
         // SHAs sengaja tidak di-cache — db.writeData() akan auto-fetch SHA saat write
         state.shas = {};
         _applyTopContentDefaults();
@@ -1158,7 +1160,7 @@ async function loadAllData(force = false) {
   const syncIcon = $('btnGitSync');
   if (syncIcon) syncIcon.classList.add('spinning');
   try {
-    const [cR, aR, tR, sR, anlR, bkR, asR, scR] = await Promise.all([
+    const [cR, aR, tR, sR, anlR, bkR, asR, scR, clR] = await Promise.all([
       window.db.read('contents'),
       window.db.read('activity'),
       window.db.read('todos'),
@@ -1166,7 +1168,8 @@ async function loadAllData(force = false) {
       window.db.read('analytics'),
       window.db.read('contentBank'),
       window.db.read('assets'),
-      window.db.read('stockContents')
+      window.db.read('stockContents'),
+      window.db.read('shortsClips').catch(() => null)
     ]);
     state.contents      = Array.isArray(cR?.data)  ? cR.data  : [];
     state.activity      = Array.isArray(aR?.data)  ? aR.data  : [];
@@ -1174,6 +1177,7 @@ async function loadAllData(force = false) {
     state.bankKonten    = Array.isArray(bkR?.data) ? bkR.data : [];
     state.assets        = Array.isArray(asR?.data) ? asR.data : [];
     state.stockContents = Array.isArray(scR?.data) ? scR.data : [];
+    state.shortsClips   = _asObj(clR?.data);
     state.settings      = sR?.data   || { kpi: {}, users: [], analyticsUrls: {} };
     _applyTopContentDefaults();
     _syncApiKeysFromSettings();   // sync API keys dari GitHub settings → localStorage
@@ -1186,7 +1190,8 @@ async function loadAllData(force = false) {
       analytics:     anlR?.sha,
       bankKonten:    bkR?.sha,
       assets:        asR?.sha,
-      stockContents: scR?.sha
+      stockContents: scR?.sha,
+      shortsClips:   clR?.sha
     };
     // Check Bank Konten reminders after data loaded (jam 8 pagi on publish date)
     checkBankKontenReminders();
@@ -1964,6 +1969,7 @@ function renderDashboard() {
   renderDashNearContent();
   renderAnalyticsCompact();
   renderDashTicker();
+  renderShortsClips();
 }
 
 /* Grafik donat "Konten Bulan Ini": Selesai · On Progress · Sisa target */
@@ -2108,6 +2114,135 @@ function refreshKpiList() {
   const kpiSel = $('kpiPeriodSel');
   if (kpiSel) kpiSel.title = label;
   renderKpiList(filtered);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CLIP SHORTS — checklist video playlist YouTube yang sudah dijadikan Shorts
+   Video diambil dari /api/youtube?playlist=… ; tanda centang disimpan di
+   data/shortsClips.json → { [videoId]: { by, at, title, pl } }.
+   ══════════════════════════════════════════════════════════════════════════ */
+const SHORTS_PLAYLISTS = [
+  { id: 'PLcQfEnGQEyyVYsNxMvavuptlisFXJ1uOI', name: 'Penjaga Harapan' },
+  { id: 'PLcQfEnGQEyyXKUguO8E0z9ZENMh_dxGF1', name: 'Productive Hangout' },
+];
+const SHORTS_CACHE_KEY = 'cmsph_shorts_pl_v1';
+const SHORTS_CACHE_TTL = 30 * 60 * 1000;
+function _asObj(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+
+const shortsUi = { pl: SHORTS_PLAYLISTS[0].id, filter: 'todo', q: '', lists: {}, loading: false, error: '' };
+
+async function loadShortsPlaylists(force = false) {
+  if (shortsUi.loading) return;
+  if (!force) {
+    try {
+      const c = JSON.parse(localStorage.getItem(SHORTS_CACHE_KEY) || 'null');
+      if (c && Date.now() - c.ts < SHORTS_CACHE_TTL && c.lists) { shortsUi.lists = c.lists; return; }
+    } catch {}
+  }
+  shortsUi.loading = true; shortsUi.error = '';
+  renderShortsClips();
+  try {
+    const res = await Promise.all(SHORTS_PLAYLISTS.map(p =>
+      fetch(`/api/youtube?playlist=${p.id}${force ? '&fresh=1' : ''}`, { headers: { Accept: 'application/json' } })
+        .then(async r => {
+          if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('Daftar video hanya tersedia di situs live (butuh server)');
+          const j = await r.json();
+          if (!j.ok) throw new Error(j.error || 'Gagal memuat playlist');
+          return [p.id, { title: j.title || p.name, videos: j.videos || [], fetchedAt: j.fetchedAt }];
+        })));
+    shortsUi.lists = Object.fromEntries(res);
+    try { localStorage.setItem(SHORTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), lists: shortsUi.lists })); } catch {}
+  } catch (e) {
+    shortsUi.error = e.message;
+  } finally {
+    shortsUi.loading = false;
+  }
+}
+
+function renderShortsClips() {
+  const box = $('shortsBody');
+  if (!box) return;
+  const clips = _asObj(state.shortsClips);
+  if (!Object.keys(shortsUi.lists).length && !shortsUi.loading && !shortsUi.error) {
+    loadShortsPlaylists().then(renderShortsClips);
+  }
+  // Tab playlist + hitungan
+  $('shortsTabs').innerHTML = SHORTS_PLAYLISTS.map(p => {
+    const vids = shortsUi.lists[p.id]?.videos || [];
+    const done = vids.filter(v => clips[v.id]).length;
+    return `<button type="button" class="shorts-tab${p.id === shortsUi.pl ? ' active' : ''}" onclick="setShortsPl('${p.id}')">
+      ${esc(p.name)} <span class="shorts-count">${vids.length ? `${done}/${vids.length}` : '–'}</span></button>`;
+  }).join('');
+
+  const list = shortsUi.lists[shortsUi.pl];
+  if (shortsUi.loading && !list) { box.innerHTML = '<div class="shorts-empty">Memuat video playlist…</div>'; return; }
+  if (shortsUi.error && !list) {
+    box.innerHTML = `<div class="shorts-empty">⚠️ ${esc(shortsUi.error)}</div>`; return;
+  }
+  const vids = list?.videos || [];
+  const done = vids.filter(v => clips[v.id]).length;
+  const pct  = vids.length ? Math.round(done / vids.length * 100) : 0;
+  const q = shortsUi.q.toLowerCase();
+  const shown = vids.filter(v =>
+    (shortsUi.filter === 'all' || (shortsUi.filter === 'done') === !!clips[v.id]) &&
+    (!q || (v.title || '').toLowerCase().includes(q)));
+  const fmt = iso => iso ? new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : '';
+  box.innerHTML = `
+    <div class="shorts-progress" title="${done} dari ${vids.length} video sudah dijadikan clip Shorts">
+      <div class="shorts-progress-bar"><i style="width:${pct}%"></i></div>
+      <span><b>${done}</b>/${vids.length} sudah di-clip · ${pct}%</span>
+    </div>
+    ${shown.length ? `<ul class="shorts-list">${shown.map(v => {
+      const c = clips[v.id];
+      return `<li class="shorts-item${c ? ' on' : ''}">
+        <a class="shorts-thumb" href="${esc(v.url)}" target="_blank" rel="noopener" title="Buka di YouTube">
+          <img src="${esc(v.thumb)}" alt="" loading="lazy" />${v.duration ? `<span>${esc(v.duration)}</span>` : ''}</a>
+        <div class="shorts-info">
+          <a class="shorts-title" href="${esc(v.url)}" target="_blank" rel="noopener" title="${esc(v.title)}">${esc(v.title || v.id)}</a>
+          <small>#${v.index}${c ? ` · ✂️ ${esc(c.by || '')}${c.at ? ', ' + fmt(c.at) : ''}` : ''}</small>
+        </div>
+        <label class="shorts-check" title="Tandai sudah dijadikan clip Shorts">
+          <input type="checkbox" ${c ? 'checked' : ''} ${isLoggedIn() ? '' : 'disabled'} onchange="toggleShortsClip('${esc(v.id)}', this)" />
+          <span>Sudah di-clip</span>
+        </label>
+      </li>`;
+    }).join('')}</ul>` : `<div class="shorts-empty">${vids.length ? (shortsUi.filter === 'todo' ? '🎉 Semua video sudah di-clip' : 'Tidak ada video yang cocok') : 'Playlist kosong'}</div>`}`;
+}
+function setShortsPl(id)      { shortsUi.pl = id; renderShortsClips(); }
+function setShortsFilter(f)   { shortsUi.filter = f; renderShortsClips(); }
+function setShortsSearch(q)   { shortsUi.q = q || ''; renderShortsClips(); }
+async function refreshShorts() { await loadShortsPlaylists(true); renderShortsClips(); }
+
+async function toggleShortsClip(videoId, el) {
+  if (!isLoggedIn()) return;
+  const on = !!el.checked;
+  const vids = Object.values(shortsUi.lists).flatMap(l => l.videos || []);
+  const v = vids.find(x => x.id === videoId) || { id: videoId, title: '' };
+  const plId = Object.keys(shortsUi.lists).find(k => shortsUi.lists[k].videos?.some(x => x.id === videoId)) || '';
+  el.disabled = true;
+  // Baca versi terbaru dulu agar centang orang lain tidak tertimpa; ulang sekali bila bentrok
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const cur = await window.db.read('shortsClips');
+      const data = _asObj(cur?.data);
+      if (on) data[videoId] = { by: currentUser(), at: new Date().toISOString(), title: v.title || '', pl: plId };
+      else delete data[videoId];
+      state.shas.shortsClips = await window.db.writeData('shortsClips', data,
+        `Shorts: ${on ? 'tandai' : 'batal tandai'} "${(v.title || videoId).slice(0, 80)}"`);
+      state.shortsClips = data;
+      saveDataCache();
+      actLog(on ? 'tandai clip Shorts' : 'batal tandai clip Shorts', `"${v.title || videoId}"`);
+      break;
+    } catch (e) {
+      const conflict = /409|sha|does not match/i.test(e.message);
+      if (attempt === 0 && conflict) { delete window.db._cache['data/shortsClips.json']; continue; }
+      el.checked = !on;
+      toast('Gagal simpan: ' + e.message, 'error');
+      break;
+    }
+  }
+  el.disabled = false;
+  renderShortsClips();
 }
 
 const DASH_NEAR_MAX = 4;   // maksimal kartu per kolom (Upcoming / Published)
@@ -3788,34 +3923,8 @@ function scYtRow(it) {
   if (!it?.ytUrl) return '';
   return `<div class="sc-detail-row sc-yt-row" title="${esc(scYtStatusTip(it))}"><span>▶️ YouTube${it.ytChannel ? ` <small>· ${esc(it.ytChannel)}</small>` : ''}</span>
     <a href="${esc(it.ytUrl)}" target="_blank" rel="noopener" title="${esc(it.ytUrl)}">${esc(it.ytTitle || it.ytUrl)}</a>
-    ${it.ytAuto ? '<em class="sc-yt-auto">otomatis</em>' : ''}</div>${scClipToggle(it)}`;
+    ${it.ytAuto ? '<em class="sc-yt-auto">otomatis</em>' : ''}</div>`;
 }
-/* Centang "sudah dijadikan clip Shorts" — hanya untuk item yang sudah punya link YouTube.
-   Semua user yang login bisa mencentang (tim clipper), langsung tersimpan. */
-function scClipToggle(it) {
-  if (!it?.ytUrl || !it.id) return '';
-  const who = it.ytClipped && it.ytClippedBy ? ` <small>· ${esc(it.ytClippedBy)}</small>` : '';
-  return `<label class="sc-clip-row${it.ytClipped ? ' on' : ''}" title="Centang bila video YouTube ini sudah dijadikan clip Shorts">
-    <input type="checkbox" ${it.ytClipped ? 'checked' : ''} onchange="scToggleClip('${esc(it.id)}', this)" />
-    <span>✂️ Sudah dijadikan clip Shorts${who}</span></label>`;
-}
-async function scToggleClip(id, el) {
-  const it = (state.stockContents || []).find(x => x.id === id);
-  if (!it || !it.ytUrl) return;
-  const on = !!el.checked;
-  const before = { ytClipped: it.ytClipped, ytClippedBy: it.ytClippedBy, ytClippedAt: it.ytClippedAt };
-  Object.assign(it, on
-    ? { ytClipped: true, ytClippedBy: currentUser(), ytClippedAt: new Date().toISOString() }
-    : { ytClipped: false, ytClippedBy: '', ytClippedAt: '' });
-  el.disabled = true;
-  await scPersist(`Stock: ${on ? 'tandai' : 'batal tandai'} clip Shorts "${it.title}"`,
-    () => { Object.assign(it, before); el.checked = !on; },
-    on ? `"${it.title || 'item'}" ditandai sudah di-clip Shorts ✓` : `Tanda clip Shorts "${it.title || 'item'}" dibatalkan`,
-    [on ? 'tandai clip Shorts' : 'batal tandai clip Shorts', `"${it.title || 'item'}"`]);
-  el.disabled = false;
-  el.closest('.sc-clip-row')?.classList.toggle('on', !!it.ytClipped);
-}
-
 /* ── Stock Contents: tampilan KALENDER ─────────────────────────────────────
    - Semua user: lihat jadwal tayang (📅) & produksi (🎬) per tanggal.
    - Admin: klik tanggal kosong → tambah; klik item → ubah/hapus;
@@ -3895,7 +4004,7 @@ function scChipHtml(ev, canEdit) {
       : 'Produksi ' + scProdText(it));
   // Admin tetap bisa memindah tanggal tayang walau sudah jatuh waktunya / sudah ada link YouTube
   return `<div class="sc-chip sc-chip-${ev.kind}" style="--c:${col}" data-id="${esc(it.id)}" data-kind="${ev.kind}"
-    ${canEdit ? 'draggable="true"' : ''} title="${esc(tip)}">${label} ${timeHtml}${esc(it.title || '(tanpa judul)')}${extra}${ev.kind === 'air' && it.ytUrl ? `<span class="sc-chip-yt ${scIsDark(col) ? 'sc-yt-on-dark' : 'sc-yt-on-light'}" aria-label="Tayang di YouTube">▶</span>` : ''}${ev.kind === 'air' && it.ytUrl && it.ytClipped ? `<span class="sc-chip-clip" title="Sudah dijadikan clip Shorts" aria-label="Sudah di-clip Shorts">✂</span>` : ''}</div>`;
+    ${canEdit ? 'draggable="true"' : ''} title="${esc(tip)}">${label} ${timeHtml}${esc(it.title || '(tanpa judul)')}${extra}${ev.kind === 'air' && it.ytUrl ? `<span class="sc-chip-yt ${scIsDark(col) ? 'sc-yt-on-dark' : 'sc-yt-on-light'}" aria-label="Tayang di YouTube">▶</span>` : ''}</div>`;
 }
 
 /* Item yang punya jadwal (tayang atau produksi) di bulan ym "YYYY-MM". */
@@ -3918,14 +4027,12 @@ function scMonthStats(ym) {
   const list  = scItemsInMonth(ym);
   const aired   = list.filter(it => scAirStatus(it) === 'aired').length;
   const waiting = list.filter(it => scAirStatus(it) === 'waiting').length;
-  const clipped = list.filter(it => it.ytUrl && it.ytClipped).length;
-  return { total: list.length, aired, waiting, nodate: list.length - aired - waiting, clipped };
+  return { total: list.length, aired, waiting, nodate: list.length - aired - waiting };
 }
 function scStatsHtml(st) {
   return `<span class="sc-total-part" title="Tayang di YouTube (link sudah terisi)">${SC_ICO.ok} ${st.aired}</span>
     <span class="sc-total-part" title="Menunggu tayang (terjadwal, link YouTube belum ada)">${SC_ICO.wait} ${st.waiting}</span>
-    <span class="sc-total-part" title="Belum ada tanggal tayang">${SC_ICO.none} ${st.nodate}</span>
-    <span class="sc-total-part" title="Video YouTube yang sudah dijadikan clip Shorts">✂️ ${st.clipped ?? 0}/${st.aired}</span>`;
+    <span class="sc-total-part" title="Belum ada tanggal tayang">${SC_ICO.none} ${st.nodate}</span>`;
 }
 
 /* Total per bulan = bulan yang sedang dilihat di kalender */
@@ -4178,7 +4285,6 @@ function scOpenModal(id = null, date = '', cat = '') {
         <label class="form-label" for="scfYt">▶️ Link YouTube <span style="font-weight:400;color:var(--muted)">(otomatis setelah tayang — bisa diubah manual)</span></label>
         <input id="scfYt" type="url" class="form-inp" value="${esc(v.ytUrl || '')}" placeholder="https://www.youtube.com/watch?v=…" />
         ${v.ytUrl ? `<div class="sc-yt-hint" title="${esc(scYtStatusTip(v))}">${v.ytAuto ? '🤖 Ditautkan otomatis' + (v.ytChannel ? ` (${esc(v.ytChannel)})` : '') : '✍️ Diisi manual' + (v.ytChannel ? ` (${esc(v.ytChannel)})` : '')}${v.ytTitle ? ': ' + esc(v.ytTitle) : ''} · <a href="${esc(v.ytUrl)}" target="_blank" rel="noopener">buka ↗</a></div>` : ''}
-        ${it ? scClipToggle(it) : ''}
       </div>
       <div class="sc-detail-row"><span>📊 Dihitung di total</span><b id="scfCountMonth"></b></div>`;
     const upd = () => setTxt('scfCountMonth', scCountMonthText({ airDate: $('scfAir').value, prodDate: $('scfProd').value }));
@@ -10179,6 +10285,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.pickTop3Month        = pickTop3Month;
   window.generateShareLink       = generateShareLink;
   window.saveTeamTokenFromForm   = saveTeamTokenFromForm;
+window.setShortsPl = setShortsPl; window.setShortsFilter = setShortsFilter; window.setShortsSearch = setShortsSearch;
+window.refreshShorts = refreshShorts; window.toggleShortsClip = toggleShortsClip;
   window.deleteTeamToken         = deleteTeamToken;
   window.updateTeamTokenStatus   = updateTeamTokenStatus;
 

@@ -4091,12 +4091,6 @@ ul { list-style: none; }
 /* Ikon ▶ mengikuti latar: latar gelap → ikon terang, latar terang → ikon gelap */
 .sc-chip-yt.sc-yt-on-dark  { color: #fff; }
 .sc-chip-yt.sc-yt-on-light { color: #0b0b0b; }
-/* Centang "sudah dijadikan clip Shorts" */
-.sc-clip-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border: 1px dashed var(--bd-dk); border-radius: 10px; font-size: .8rem; font-weight: 600; color: var(--text); cursor: pointer; user-select: none; }
-.sc-clip-row input { width: 16px; height: 16px; accent-color: #dc2626; cursor: pointer; flex-shrink: 0; }
-.sc-clip-row small { font-weight: 500; color: var(--muted); }
-.sc-clip-row.on { border-style: solid; border-color: #fecaca; background: #fef2f2; }
-.sc-chip-clip { font-size: .72em; margin-left: 3px; }
 
 /* Info Presiden: bagian berita (presiden / teknologi global) */
 .news-sec-title { display: flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 10px 0 4px; border-bottom: 1px solid var(--bd); }
