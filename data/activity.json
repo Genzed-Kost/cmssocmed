@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxovv2ienbqw9",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-15T15:55:33.110Z"
+  },
+  {
     "id": "mxocoxkg4g19v",
     "user": "Bot YouTube",
     "role": "Sistem",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Perusahaan Tidak Siap Hadapi Kebakaran, Pengawasan Harus Diperketat!\" menjadi Published",
     "timestamp": "2026-11-06T09:10:10.778Z"
-  },
-  {
-    "id": "mw4pe5u5k3jwu",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Prabowo Tegaskan Indonesia Tidak Takut Tekanan Asing\" menjadi Published",
-    "timestamp": "2026-11-06T08:19:20.717Z"
   }
 ]
