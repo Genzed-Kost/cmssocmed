@@ -3648,19 +3648,6 @@
       },
       {
         "month": "2026-12",
-        "totalViews": 105892,
-        "totalEngagement": 777,
-        "profileVisits": 253,
-        "pageFollowers": 2828,
-        "followersGained": 20,
-        "_fromWeekly": [
-          "totalViews",
-          "totalEngagement",
-          "profileVisits",
-          "pageFollowers",
-          "followersGained"
-        ],
-        "_weeks": "1/5",
         "erPct": 0.73
       }
     ],
@@ -3775,16 +3762,6 @@
         "totalEngagement": 777,
         "profileVisits": 253,
         "pageFollowers": 2808,
-        "followersGained": 20,
-        "erPct": 0.73
-      },
-      {
-        "week": "2026-W51",
-        "totalViews": 105892,
-        "totalViewers": 60118,
-        "totalEngagement": 777,
-        "profileVisits": 253,
-        "pageFollowers": 2828,
         "followersGained": 20,
         "erPct": 0.73
       }
