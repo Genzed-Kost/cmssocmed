@@ -2945,7 +2945,7 @@
         "updatedBy": "Admin"
       },
       "facebook": {
-        "updatedAt": "2026-12-15T04:08:50.156Z",
+        "updatedAt": "2026-12-15T04:09:24.875Z",
         "updatedBy": "Admin"
       }
     },
@@ -3698,7 +3698,21 @@
         "erPct": 0.36
       },
       {
-        "month": "2026-12"
+        "month": "2026-12",
+        "totalViews": 2992,
+        "totalEngagement": 16,
+        "profileVisits": 8,
+        "pageFollowers": 2838,
+        "followersGained": 4,
+        "_fromWeekly": [
+          "totalViews",
+          "totalEngagement",
+          "profileVisits",
+          "pageFollowers",
+          "followersGained"
+        ],
+        "_weeks": "1/5",
+        "erPct": 0.53
       }
     ],
     "facebook_w": [
@@ -3953,6 +3967,16 @@
         "pageFollowers": 2834,
         "followersGained": 8,
         "erPct": 0.4
+      },
+      {
+        "week": "2026-W49",
+        "totalViews": 2992,
+        "totalViewers": 2591,
+        "totalEngagement": 16,
+        "profileVisits": 8,
+        "pageFollowers": 2838,
+        "followersGained": 4,
+        "erPct": 0.53
       }
     ],
     "youtube": []
