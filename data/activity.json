@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo4inf6g9y3l",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus konten",
+    "target": "500 Ribu Lulusan SMK Ditargetkan Bisa Bekerja!",
+    "timestamp": "2026-12-15T03:10:04.050Z"
+  },
+  {
     "id": "mxo4ijb9dxafv",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Pangkas 27.000 Aplikasi Pemerintah Menjadi Platform \"INA Digital\"\" menjadi Published",
     "timestamp": "2026-10-23T10:36:07.221Z"
-  },
-  {
-    "id": "mvkmwir810v1n",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Hakikat Utama Koperasi vs Korporasi: Kekuasaan di Tangan Siapa?\" menjadi Published",
-    "timestamp": "2026-10-23T07:14:14.900Z"
   }
 ]
