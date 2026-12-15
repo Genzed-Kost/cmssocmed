@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo4tsxkmi0b2",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan YouTube — 16-22 Nov '26",
+    "timestamp": "2026-12-15T03:18:44.408Z"
+  },
+  {
     "id": "mxo4r21smrhxd",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Pemangkasan Birokrasi Pencairan Bansos: Dari 200 Hari Menjadi 1 Jam\" menjadi Published",
     "timestamp": "2026-10-26T15:42:01.087Z"
-  },
-  {
-    "id": "mvpeh5157quzr",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Rapat Anggota vs RUPS: Prinsip \"One Person, One Vote\"\" menjadi Published",
-    "timestamp": "2026-10-26T15:17:11.225Z"
   }
 ]
