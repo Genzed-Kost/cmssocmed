@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxp09f72dc83c",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-15T17:58:41.198Z"
+  },
+  {
     "id": "mxozzceli2axu",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "Kirim WA Stock Contents",
     "target": "ke Umar — 6 item",
     "timestamp": "2026-11-09T16:38:49.633Z"
-  },
-  {
-    "id": "mw9hk1zxsczib",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "Kirim WA Stock Contents",
-    "target": "ke Umar — 6 item",
-    "timestamp": "2026-11-09T16:38:49.629Z"
   }
 ]
