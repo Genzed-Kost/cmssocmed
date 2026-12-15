@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo68n7lfudra",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 5-11 Okt '26",
+    "timestamp": "2026-12-15T03:58:16.449Z"
+  },
+  {
     "id": "mxo67u4lw2gy2",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Jangan Tunggu Hutan Terbakar! Pemerintah Harus Bergerak Sebelum Api Datang\" (tema: Podcast Sitroom) untuk akun 33 Official dijadwalkan 03 Nov 2026",
     "timestamp": "2026-11-03T05:29:19.708Z"
-  },
-  {
-    "id": "mw08wagly320j",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "edit konten",
-    "target": "\"Target Sampah Indonesia Tuntas 2028, Lebih Cepat dari Rencana!\"",
-    "timestamp": "2026-11-03T05:26:28.341Z"
   }
 ]
