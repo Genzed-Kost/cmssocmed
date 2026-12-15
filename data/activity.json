@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo6qvqgdb6nw",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "logout",
+    "target": "keluar dari sistem",
+    "timestamp": "2026-12-15T04:12:27.304Z"
+  },
+  {
     "id": "mxo6nr3mrpfux",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Prabowo Dorong Transparansi dan Penegakan Hukum Pasar Modal\" (tema: Podcast MSCI) untuk akun 33 Official dijadwalkan 06 Nov 2026",
     "timestamp": "2026-11-05T07:27:52.803Z"
-  },
-  {
-    "id": "mw37vxo900uk4",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Prabowo Tegaskan Indonesia Tidak Takut Tekanan Asing\" (tema: Podcast MSCI) untuk akun 33 Official dijadwalkan 05 Nov 2026",
-    "timestamp": "2026-11-05T07:21:30.681Z"
   }
 ]
