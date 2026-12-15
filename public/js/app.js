@@ -8416,52 +8416,73 @@ function _ytHandleOf(acctId) {
 const _wibYm = iso => new Date(Date.parse(iso) + 7 * 36e5).toISOString().slice(0, 7);
 const _fmtViews = n => new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0);
 
-/* Shorts: daftar dari YouTube urut terbaru → tidak perlu cek tanggal satu per satu.
-   Cari batas (akhir bulan, batas "masih baru", awal bulan) dengan pencarian bertahap
-   (≤15 titik per panggilan ?details=), lalu cek tayangan pasti hanya untuk kandidat atas & bawah. */
-async function _shortsOfMonth(items, month, getJson, setBtn) {
+/* Ambil konten satu bulan dari daftar channel (urut terbaru → terlama) dengan sesedikit mungkin
+   permintaan ke YouTube (agar tidak kena batas HTTP 429):
+   - batas (akhir bulan, batas "masih baru", awal bulan) dicari bertahap, ≤9 titik per panggilan;
+   - video panjang punya perkiraan tanggal ("3 minggu lalu" → pubLo..pubHi) sehingga hanya
+     video di perbatasan yang perlu dicek; Shorts tidak punya tanggal sama sekali;
+   - tayangan pasti hanya untuk kandidat atas & bawah. */
+async function _monthSlice(items, month, getJson, setBtn, label) {
   const [y, mo] = month.split('-').map(Number);
   const tEnd = Date.UTC(y, mo, 1) - 7 * 36e5, tStart = Date.UTC(y, mo - 1, 1) - 7 * 36e5;
   const tFresh = Date.now() - TOP3_FRESH_DAYS * 864e5;
   const n = items.length, date = new Map(), det = new Map();
+  let failed = 0, lastErr = '';
   items.forEach((v, i) => { if (v.exact && v.published) date.set(i, Date.parse(v.published)); });
   const fetchIds = async ids => {
     ids = [...new Set(ids)].filter(id => !det.has(id)).slice(0, 15);
     if (!ids.length) return;
     const d = await getJson(`/api/youtube?details=${ids.join(',')}`);
-    d.videos.forEach(x => det.set(x.id, x));
+    d.videos.forEach(x => { det.set(x.id, x); if (!x.published) { failed++; lastErr = x.error || lastErr; } });
     ids.forEach(id => { if (!det.has(id)) det.set(id, {}); });
   };
-  // Batas: indeks pertama yang tanggalnya < T (daftar menurun)
+  // Sisi item i terhadap waktu T: -1 = lebih baru/sama (≥T), 1 = lebih lama (<T), 0 = belum tahu
+  const side = (i, T) => {
+    const t = date.get(i);
+    if (t != null && !isNaN(t)) return t < T ? 1 : -1;
+    const v = items[i];
+    if (v.pubHi != null && v.pubHi < T) return 1;
+    if (v.pubLo != null && v.pubLo >= T) return -1;
+    return 0;
+  };
   const S = [tEnd, tFresh, tStart].map(T => ({ T, lo: -1, hi: n }));
   const tighten = () => S.forEach(s => {
-    for (const [i, t] of date) {
-      if (isNaN(t)) continue;
-      if (t < s.T) { if (i < s.hi) s.hi = i; } else if (i > s.lo) s.lo = i;
+    for (let i = 0; i < n; i++) {
+      const sd = side(i, s.T);
+      if (sd === 1 && i < s.hi) s.hi = i;
+      else if (sd === -1 && i > s.lo) s.lo = i;
     }
   });
-  for (let round = 0; round < 8; round++) {
+  for (let round = 0; round < 10; round++) {
     tighten();
     const open = S.filter(s => s.hi - s.lo > 1);
     if (!open.length) break;
-    const per = Math.max(1, Math.floor(15 / open.length));
-    const pts = [];
-    open.forEach(s => { const w = s.hi - s.lo; for (let k = 1; k <= per; k++) { const i = s.lo + Math.round(w * k / (per + 1)); if (i > s.lo && i < s.hi && !date.has(i)) pts.push(i); } });
-    if (!pts.length) break;
-    setBtn(`Mencari batas tanggal Shorts… (${round + 1})`);
-    await fetchIds(pts.map(i => items[i].id));
+    const per = Math.max(1, Math.floor(9 / open.length));
+    const pts = new Set();
+    open.forEach(s => {
+      const cand = []; for (let i = s.lo + 1; i < s.hi; i++) if (!date.has(i) && side(i, s.T) === 0) cand.push(i);
+      for (let k = 1; k <= per && cand.length; k++) pts.add(cand[Math.min(cand.length - 1, Math.floor(cand.length * k / (per + 1)))]);
+    });
+    if (!pts.size) break;
+    setBtn(`Mencari batas tanggal ${label}… (${round + 1})`);
+    await fetchIds([...pts].map(i => items[i].id));
     pts.forEach(i => { const x = det.get(items[i].id); date.set(i, x?.published ? Date.parse(x.published) : NaN); });
+    if ([...pts].every(i => isNaN(date.get(i)))) break;   // semua ditolak → jangan terus membebani YouTube
   }
   tighten();
+  // Batas bulan belum pasti karena YouTube menolak permintaan → lebih baik gagal daripada mengisi data salah bulan
+  if (S.some(s => s.hi - s.lo > 1)) {
+    throw new Error(`YouTube sedang membatasi permintaan${lastErr ? ' (' + lastErr + ')' : ''}. Coba lagi beberapa menit lagi.`);
+  }
+  const unsure = false;
   const [eIdx, fIdx, sIdx] = S.map(s => s.hi);
-  // Daftar habis sebelum mencapai awal bulan → hasil sebagian
-  const partial = sIdx === n && n > 0 && !(date.get(n - 1) < tStart);
+  const partial = sIdx === n && n > 0 && !(date.get(n - 1) < tStart) && !(items[n - 1].pubHi < tStart);
   let inMonth = items.slice(eIdx, sIdx).map((v, k) => ({ ...v, inMonth: true, fresh: eIdx + k < fIdx }));
   const byViews = [...inMonth].sort((a, b) => b.views - a.views);
-  const cand = [...byViews.slice(0, 6), ...byViews.filter(v => !v.fresh).slice(-8)].filter(v => !v.exact).map(v => v.id);
-  if (cand.length) { setBtn('Memeriksa tayangan Shorts…'); await fetchIds(cand); }
+  const cand = [...byViews.slice(0, 5), ...byViews.filter(v => !v.fresh).slice(-6)].filter(v => !v.exact).map(v => v.id);
+  if (cand.length) { setBtn(`Memeriksa tayangan ${label}…`); await fetchIds(cand); }
   inMonth = inMonth.map(v => { const x = det.get(v.id); return x?.published ? { ...v, published: x.published, views: x.views || v.views } : v; });
-  return { items: inMonth, partial };
+  return { items: inMonth, partial, unsure };
 }
 
 async function autoFillTop3(acctId, month) {
@@ -8483,31 +8504,22 @@ async function autoFillTop3(acctId, month) {
     const src = $('top3AutoSrc')?.value || 'all';
     state.top3AutoSrc = src;
     const tabs = src === 'all' ? ['videos', 'shorts'] : [src];
-    const [y, mo] = month.split('-').map(Number);
-    const monthStart = Date.UTC(y, mo - 1, 1) - 7 * 36e5;
-    const step = 15;
-    const vids = [], det = new Map();
-    let partial = false;
+    const vids = [], det = new Map(), found = {};
+    let partial = false, unsure = false, tabErr = '';
+    const failedTabs = [];
     for (const tab of tabs) {
       setBtn(`Mencari ${tab === 'shorts' ? 'Shorts' : 'video'}…`);
-      const ch = await getJson(`/api/youtube?channel=${encodeURIComponent(handle)}&month=${month}&tab=${tab}`);
+      let ch;
+      try { ch = await getJson(`/api/youtube?channel=${encodeURIComponent(handle)}&month=${month}&tab=${tab}`); }
+      catch (e) { if (tabs.length === 1) throw e; failedTabs.push(tab === 'shorts' ? 'Shorts' : 'video'); tabErr = e.message; continue; }
       const got = (ch.videos || []).filter(v => !vids.some(x => x.id === v.id));
-      if (ch.kind === 'shorts') {
-        const r = await _shortsOfMonth(got, month, getJson, setBtn);
-        vids.push(...r.items);
-        if (r.partial) partial = true;
-        continue;
-      }
-      vids.push(...got);
-      // Lengkapi tanggal & tayangan pasti untuk yang belum pasti
-      const need = got.filter(v => !v.exact);
-      for (let i = 0; i < need.length; i += step) {
-        setBtn(`Memeriksa ${tab === 'shorts' ? 'Shorts' : 'video'} ${Math.min(i + step, need.length)}/${need.length}…`);
-        const d = await getJson(`/api/youtube?details=${need.slice(i, i + step).map(v => v.id).join(',')}`);
-        d.videos.forEach(x => det.set(x.id, x));
-        // Shorts urut terbaru → berhenti bila sudah melewati awal bulan
-        if (tab === 'shorts' && d.videos.some(x => x.published && Date.parse(x.published) < monthStart)) break;
-      }
+      let r;
+      try { r = await _monthSlice(got, month, getJson, setBtn, ch.kind === 'shorts' ? 'Shorts' : 'video'); }
+      catch (e) { if (tabs.length === 1) throw e; failedTabs.push(tab === 'shorts' ? 'Shorts' : 'video'); tabErr = e.message; continue; }
+      vids.push(...r.items);
+      if (r.partial) partial = true;
+      if (r.unsure) unsure = true;
+      found[ch.kind === 'shorts' ? 'shorts' : 'video'] = r.items.length;
     }
     const list = vids.map(v => {
       const d = det.get(v.id);
@@ -8515,7 +8527,9 @@ async function autoFillTop3(acctId, month) {
     }).filter(v => v.inMonth || (v.published && _wibYm(v.published) === month))
       .sort((a, b) => b.views - a.views);
 
+    if (failedTabs.length === tabs.length) throw new Error(tabErr);
     const srcLbl = { all: 'video/Shorts', videos: 'video', shorts: 'Shorts' }[src];
+    if (!list.length && failedTabs.length) throw new Error(tabErr);
     if (!list.length) { toast(`Tidak ada ${srcLbl} YouTube ${getAcctName(acctId)} yang terbit di ${fmtMonth(month)}`, 'warn', 5000); return; }
 
     const toSlot = v => ({ title: v.title, link: v.url, views: _fmtViews(v.views), format: v.format || 'video' });
@@ -8533,7 +8547,10 @@ async function autoFillTop3(acctId, month) {
     const nS = list.filter(v => v.format === 'shorts').length;
     toast(`${list.length} konten ${fmtMonth(month)} ditemukan${src === 'all' ? ` (${list.length - nS} video, ${nS} Shorts)` : ''} — Top 3 terisi. Periksa lalu klik "Simpan Top Content".` +
       (skipped && list.length > 3 && bad.length < 3 ? ` (video < ${TOP3_FRESH_DAYS} hari tidak masuk "Perlu Perhatian")` : '') +
-      (partial ? ' ⚠️ Shorts bulan ini terlalu banyak/lama — hanya sebagian yang terbaca.' : ''), partial ? 'warn' : 'success', 8000);
+      (partial ? ' ⚠️ Konten bulan ini terlalu banyak/lama — hanya sebagian yang terbaca.' : '') +
+      (unsure ? ' ⚠️ YouTube membatasi sebagian permintaan — tanggal beberapa video diperkirakan.' : '') +
+      (failedTabs.length ? ` ⚠️ ${failedTabs.join(' & ')} gagal diambil (${tabErr}) — hanya ${failedTabs.includes('Shorts') ? 'video' : 'Shorts'} yang dipakai.` : ''),
+      partial || unsure || failedTabs.length ? 'warn' : 'success', 10000);
   } catch (e) {
     toast('Gagal: ' + e.message, 'error', 6000);
   } finally {

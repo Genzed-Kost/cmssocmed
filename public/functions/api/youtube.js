@@ -234,6 +234,32 @@ function parseRssStats(xml) {
   }).filter(Boolean);
 }
 
+/* Tanggal terbit & tayangan pasti satu video. Pakai API pemutar (respons ±14 KB) agar
+   ringan & jarang kena batas (HTTP 429); halaman tonton hanya cadangan. */
+async function videoMeta(id) {
+  let err = '';
+  try {
+    const r = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+      method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/json', 'Accept-Language': 'id-ID,id;q=0.9' },
+      body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion: '2.20241201.00.00', hl: 'id', gl: 'ID' } }, videoId: id }),
+    });
+    if (r.ok) {
+      const t = await r.text();
+      const published = (t.match(/"publishDate":"([^"]+)"/) || t.match(/"uploadDate":"([^"]+)"/) || [])[1] || '';
+      const views = +((t.match(/"viewCount":"(\d+)"/) || [])[1] || 0);
+      if (published) return { id, published, views };
+    } else err = `HTTP ${r.status}`;
+  } catch (e) { err = e.message; }
+  try {
+    const r = await fetch(`https://www.youtube.com/watch?v=${id}`, { headers: YT_HEADERS });
+    if (!r.ok) return { id, error: err || `HTTP ${r.status}` };
+    const html = await r.text();
+    const published = (html.match(/"publishDate":"([^"]+)"/) || html.match(/"uploadDate":"([^"]+)"/) || [])[1] || '';
+    const views = +((html.match(/"viewCount":"(\d+)"/) || [])[1] || 0);
+    return published ? { id, published, views } : { id, error: err || 'tanggal tidak terbaca' };
+  } catch (e) { return { id, error: err || e.message }; }
+}
+
 async function channelMonth(handle, month, fresh, tab = '') {
   if (tab !== 'shorts') tab = tab === 'videos' ? 'videos' : '';
   if (!/^[\w.-]{2,60}$/.test(handle) || !/^\d{4}-\d{2}$/.test(month)) {
@@ -273,13 +299,7 @@ async function channelMonth(handle, month, fresh, tab = '') {
     // tontonnya (maks 25 halaman ≈ 1.200 Shorts). Klien mencari batas bulan lewat ?details=.
     const isShorts = kind === 'shorts';
     const maxPages = isShorts ? 25 : 12;
-    const watchDate = async id => {
-      try {
-        const r = await fetch(`https://www.youtube.com/watch?v=${id}`, { headers: YT_HEADERS });
-        const d = (r.ok ? (await r.text()).match(/"publishDate":"([^"]+)"/) : null)?.[1];
-        return d ? Date.parse(d) : 0;
-      } catch { return 0; }
-    };
+    const watchDate = async id => { const m = await videoMeta(id); return m.published ? Date.parse(m.published) : 0; };
     let reachedStart = false;
     if (isShorts && all.length) { const t = await watchDate(all.at(-1).id); reachedStart = !!t && t < mStart; }
     for (let page = 0; cont && apiKey && !reachedStart && (isShorts || oldestHi() >= mStart) && page < maxPages; page++) {
@@ -313,7 +333,8 @@ async function channelMonth(handle, month, fresh, tab = '') {
       }
       const rg = relRange(v.publishedText, now);
       if (!rg || (rg.hi >= mStart && rg.lo < mEnd)) {
-        videos.push({ id: v.id, title: v.title, viewsText: v.viewsText, views: parseViews(v.viewsText), publishedText: v.publishedText, exact: false });
+        videos.push({ id: v.id, title: v.title, viewsText: v.viewsText, views: parseViews(v.viewsText), publishedText: v.publishedText, exact: false,
+          ...(rg ? { pubLo: rg.lo, pubHi: rg.hi } : {}) });
       }
     }
     const body = JSON.stringify({ ok: true, handle, channelId, month, kind, scanned: all.length, fetchedAt: new Date().toISOString(),
@@ -337,16 +358,10 @@ async function videoDetails(ids) {
       const key = new Request(`https://yt-cache.local/details/${id}`);
       const hit = await cache.match(key);
       if (hit) return hit.json();
-      try {
-        const r = await fetch(`https://www.youtube.com/watch?v=${id}`, { headers: YT_HEADERS });
-        if (!r.ok) return { id, error: `HTTP ${r.status}` };
-        const html = await r.text();
-        const published = (html.match(/"publishDate":"([^"]+)"/) || html.match(/"uploadDate":"([^"]+)"/) || [])[1] || '';
-        const views = +((html.match(/"viewCount":"(\d+)"/) || [])[1] || 0);
-        const d = { id, published, views };
-        if (published) await cache.put(key, new Response(JSON.stringify(d), { headers: { ...HEADERS, 'Cache-Control': 'public, max-age=1800' } }));
-        return d;
-      } catch (e) { return { id, error: e.message }; }
+      const d = await videoMeta(id);
+      // Tanggal tetap; tayangan boleh sedikit basi → simpan 3 jam
+      if (d.published) await cache.put(key, new Response(JSON.stringify(d), { headers: { ...HEADERS, 'Cache-Control': 'public, max-age=10800' } }));
+      return d;
     }));
     out.push(...part);
   }
