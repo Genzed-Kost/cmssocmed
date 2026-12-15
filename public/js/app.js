@@ -716,13 +716,12 @@ function showConfirm(msg, onYes, { icon = '⚠️', yesLabel = 'Hapus', danger =
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   FIRST-RUN WIZARD
+   TOKEN SETUP (perangkat baru)
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Token Setup — onboarding device baru untuk repo private ─────────────── */
 function showTokenSetup() {
   $('loginPage')?.classList.add('hidden');
-  $('wizardModal')?.classList.add('hidden');
   $('tokenSetupModal')?.classList.remove('hidden');
   $('setupToken') && ($('setupToken').value = '');
 }
@@ -768,114 +767,6 @@ async function connectWithTeamToken() {
   }
 }
 
-function showWizard(mode) {
-  $('tokenSetupModal')?.classList.add('hidden');
-  $('wizardModal').classList.remove('hidden');
-  if (mode === 'new') showWizardStep(1);
-  else showWizardStep('Connect');
-}
-
-function showWizardStep(n) {
-  $$('.wizard-step').forEach(s => s.classList.add('hidden'));
-  $('ws' + n)?.classList.remove('hidden');
-
-  const isConnect = n === 'Connect';
-  const stepsWrap = $('wizardStepsWrap');
-  if (stepsWrap) stepsWrap.classList.toggle('hidden', isConnect);
-
-  if (!isConnect) {
-    [1, 2, 3].forEach(i => {
-      const dot  = $('sd' + i);
-      const line = $('sl' + i);
-      if (dot) {
-        dot.classList.toggle('active', i === n);
-        dot.classList.toggle('done',   i < n);
-      }
-      if (line) line.classList.toggle('done', i < n);
-    });
-  }
-}
-
-async function wizardStep1Next() {
-  const name = gv('setupAdminName') || 'Admin';
-  const pw   = gv('setupAdminPw');
-  const pw2  = gv('setupAdminPw2');
-  if (!pw)       { toast('Password harus diisi', 'error'); return; }
-  if (pw !== pw2){ toast('Password tidak cocok', 'error'); return; }
-  const btn = $('btnWs1Next');
-  btn.textContent = 'Menyimpan…'; btn.disabled = true;
-  try {
-    const hash = await hashPw(pw);
-    saveAuth({ adminName: name, adminHash: hash });
-    showWizardStep(2);
-  } finally {
-    btn.textContent = 'Lanjut →'; btn.disabled = false;
-  }
-}
-
-async function wizardCreateRepo() {
-  const owner = gv('setupOwner');
-  const repo  = gv('setupRepo');
-  const pat   = gv('setupPat');
-  const branch = gv('setupBranch') || 'main';
-  if (!owner || !repo || !pat) { toast('Isi semua kolom yang diperlukan', 'error'); return; }
-
-  // Temporarily save config so db can use it
-  window.db.saveConfig({ owner, repo, branch, pat });
-
-  const btn = $('btnCreateRepo');
-  btn.textContent = 'Membuat repo…'; btn.disabled = true;
-  try {
-    const info = await window.db.createRepo(repo, 'CMS Penjaga Harapan — data repository');
-    // createRepo updates config with confirmed values
-    sv('setupOwner',  info.owner.login);
-    sv('setupRepo',   info.name);
-    sv('setupBranch', info.default_branch || 'main');
-    btn.textContent = '✓ Repo Dibuat!';
-    toast(`Storage "${info.full_name}" berhasil dibuat 🎉`, 'success');
-  } catch (e) {
-    toast('Gagal inisialisasi storage: ' + e.message, 'error');
-    btn.textContent = 'Buat Repo Otomatis'; btn.disabled = false;
-  }
-}
-
-async function wizardStep2Finish() {
-  const owner  = gv('setupOwner');
-  const repo   = gv('setupRepo');
-  const branch = gv('setupBranch') || 'main';
-  const pat    = gv('setupPat');
-  if (!owner || !repo || !pat) { toast('Isi semua kolom yang diperlukan', 'error'); return; }
-
-  window.db.saveConfig({ owner, repo, branch, pat });
-
-  const btn = $('btnWizardFinish');
-  btn.textContent = 'Menginisialisasi…'; btn.disabled = true;
-  try {
-    await window.db.testConnection();
-    await window.db.initDataFiles();
-    // Persist admin credentials to GitHub so other devices can connect
-    const auth = getAuth();
-    const existingSettings = await window.db.readData('settings') || { kpi:{}, users:[], analyticsUrls:{} };
-    existingSettings.adminName = auth.adminName;
-    existingSettings.adminHash = auth.adminHash;
-    await window.db.writeData('settings', existingSettings, 'Init: persist admin credentials');
-    // Auto-login as admin
-    setSess({ role: 'admin', name: auth.adminName });
-    showWizardStep(3);
-    toast('Server terhubung!', 'success');
-  } catch (e) {
-    toast('Gagal: ' + e.message, 'error');
-    btn.textContent = 'Simpan & Selesai'; btn.disabled = false;
-  }
-}
-
-function wizardDone() {
-  $('wizardModal').classList.add('hidden');
-  applyAuthState();
-  handleHash();
-  setTimeout(loadAllData, 150);
-}
-
 /* ── Cek ?invite= param di URL (dipanggil saat app startup) ─────────────── */
 /**
  * Jika URL mengandung ?invite=<id>, tampilkan PIN dialog.
@@ -890,39 +781,6 @@ function checkInviteParam() {
   // URL dibersihkan setelah invite berhasil dikonsumsi
   showInvitePinModal(inviteId);
   return true;
-}
-
-/* ── Connect existing device (no re-setup needed on second/third device) ── */
-async function connectExistingDevice() {
-  const cfg = {
-    owner:  gv('connectOwner').trim(),
-    repo:   gv('connectRepo').trim(),
-    branch: gv('connectBranch').trim() || 'main',
-    pat:    gv('connectPat').trim()
-  };
-  if (!cfg.owner || !cfg.repo || !cfg.pat) { toast('Isi semua kolom yang diperlukan', 'error'); return; }
-  const btn = $('btnConnectDevice');
-  btn.textContent = 'Menghubungkan…'; btn.disabled = true;
-  window.db.saveConfig(cfg);
-  try {
-    await window.db.testConnection();
-    const settings = await window.db.readData('settings');
-    if (!settings?.adminHash) {
-      toast('Instalasi belum menyimpan kredensial. Minta Admin membuka CMS & sync ulang terlebih dahulu.', 'warn');
-      btn.textContent = 'Hubungkan →'; btn.disabled = false;
-      return;
-    }
-    // Restore admin credentials from GitHub settings
-    saveAuth({ adminName: settings.adminName || 'Admin', adminHash: settings.adminHash });
-    // Cache public user list (with passwordHash for login verification)
-    if (settings.users?.length) setPubUsers(settings.users);
-    $('wizardModal').classList.add('hidden');
-    showLogin();
-    toast('Perangkat berhasil dihubungkan! Silakan login.', 'success');
-  } catch (e) {
-    toast('Gagal: ' + e.message, 'error');
-    btn.textContent = 'Hubungkan →'; btn.disabled = false;
-  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -9855,20 +9713,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('hashchange', handleHash);
 
 
-  /* ── Wizard ─────────────────────────────────────────────────── */
-  $('btnWs1Next')?.addEventListener('click', wizardStep1Next);
-  $('setupAdminPw2')?.addEventListener('keydown', e => { if (e.key==='Enter') wizardStep1Next(); });
-  $('btnWs2Back')?.addEventListener('click', () => showWizardStep(1));
-  $('btnCreateRepo')?.addEventListener('click', wizardCreateRepo);
-  $('btnWizardFinish')?.addEventListener('click', wizardStep2Finish);
-  $('btnWizardDone')?.addEventListener('click', wizardDone);
-  $('btnToggleSetupPat')?.addEventListener('click', () => { const i=$('setupPat'); i.type=i.type==='password'?'text':'password'; });
-  // Connect existing device
-  $('btnShowConnectDevice')?.addEventListener('click', () => showWizardStep('Connect'));
-  $('btnBackToWs1')?.addEventListener('click', () => showWizardStep(1));
-  $('btnConnectDevice')?.addEventListener('click', connectExistingDevice);
-  $('btnToggleConnectPat')?.addEventListener('click', () => { const i=$('connectPat'); i.type=i.type==='password'?'text':'password'; });
-
   /* ── Login ──────────────────────────────────────────────────── */
   $('loginUserSel')?.addEventListener('keydown', e => { if (e.key==='Enter') { e.preventDefault(); $('loginPw')?.focus(); } });
   $('btnDoLogin')?.addEventListener('click', doLogin);
@@ -10279,12 +10123,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       } else if (Array.isArray(_s) && !_s.length) {
         // 🔒 File tidak ditemukan (404) — repo kemungkinan PRIVATE atau belum ada file
-        // Tunjukkan form token setup (anggota tim masukkan token, admin klik link wizard)
+        // Tunjukkan form token setup (anggota tim masukkan token)
         showTokenSetup();
 
       } else {
-        // ⚙️ File ada tapi adminHash belum diisi — instalasi pertama admin
-        showWizard('new');
+        // File ada tapi adminHash belum diisi — tetap ke halaman login
+        showLogin();
       }
     } catch {
       // ❌ Error koneksi / rate limit
@@ -10304,8 +10148,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (window.db.isConfigured()) setTimeout(loadAllData, 100);
   }
 
-  /* ── Topbar "Setup GitHub" — klik untuk buka connect form ─── */
+  /* ── Topbar user — klik saat belum login membuka halaman login ─── */
   $('topbarUser')?.addEventListener('click', () => {
-    if (!isLoggedIn()) showWizard();
+    if (!isLoggedIn()) showLogin();
   });
 });
