@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo63s3tyriw4",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 7-13 Sep '26",
+    "timestamp": "2026-12-15T03:54:29.513Z"
+  },
+  {
     "id": "mxo62vsfmrzhi",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-03T03:48:18.744Z"
-  },
-  {
-    "id": "mvyykrj998a14",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Prabowo Disebut Sedang Melakukan Revolusi Ekonomi Indonesia\" menjadi Published",
-    "timestamp": "2026-11-02T07:49:48.261Z"
   }
 ]
