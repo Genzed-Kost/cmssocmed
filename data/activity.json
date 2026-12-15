@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxoyxky58inbr",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Podcast Lenong Betawi\"",
+    "timestamp": "2026-12-15T17:21:29.165Z"
+  },
+  {
     "id": "mxoyx93qhlkw2",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Dana Pensiun Bisa Jadi Kekuatan untuk Menggerakkan Bursa Indonesia\" menjadi Published",
     "timestamp": "2026-11-09T16:37:57.266Z"
-  },
-  {
-    "id": "mw90x9rwrr126",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Salah Kelola Hutan Jadi Komoditas, Gambut Indonesia Makin Rentan Terbakar\" menjadi Published",
-    "timestamp": "2026-11-09T08:53:12.764Z"
   }
 ]
