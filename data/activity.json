@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo62vsfmrzhi",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 31 Agt-6 Sep '26",
+    "timestamp": "2026-12-15T03:53:47.631Z"
+  },
+  {
     "id": "mxo620xln6hr0",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Prabowo Disebut Sedang Melakukan Revolusi Ekonomi Indonesia\" menjadi Published",
     "timestamp": "2026-11-02T07:49:48.261Z"
-  },
-  {
-    "id": "mvuqken1uda8n",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Prabowo Hidupkan Kembali Restorasi Gambut, Ini Tantangannya!\" (tema: Podcast Sitroom) untuk akun 33 Official dijadwalkan 30 Okt 2026",
-    "timestamp": "2026-10-30T08:54:29.917Z"
   }
 ]
