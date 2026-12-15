@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo6gn9bic2un",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 26 Okt-1 Nov '26",
+    "timestamp": "2026-12-15T04:04:29.759Z"
+  },
+  {
     "id": "mxo6fl63wgks6",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Salah Kelola Hutan Jadi Komoditas, Gambut Indonesia Makin Rentan Terbakar\" (tema: Podcast Sitroom) untuk akun 33 Official dijadwalkan 06 Nov 2026",
     "timestamp": "2026-11-03T05:31:29.973Z"
-  },
-  {
-    "id": "mw091odg290s8",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Perusahaan Tidak Siap Hadapi Kebakaran, Pengawasan Harus Diperketat!\" (tema: Podcast Sitroom) untuk akun 33 Official dijadwalkan 05 Nov 2026",
-    "timestamp": "2026-11-03T05:30:39.652Z"
   }
 ]
