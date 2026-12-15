@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo69hvjmlp87",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 12-18 Okt '26",
+    "timestamp": "2026-12-15T03:58:56.191Z"
+  },
+  {
     "id": "mxo68n7lfudra",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Risiko El Niño Sudah Diprediksi, Kenapa Kebakaran Masih Terjadi?\" (tema: Podcast Sitroom) untuk akun 33 Official dijadwalkan 04 Nov 2026",
     "timestamp": "2026-11-03T05:30:00.784Z"
-  },
-  {
-    "id": "mw08zyos19l13",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Jangan Tunggu Hutan Terbakar! Pemerintah Harus Bergerak Sebelum Api Datang\" (tema: Podcast Sitroom) untuk akun 33 Official dijadwalkan 03 Nov 2026",
-    "timestamp": "2026-11-03T05:29:19.708Z"
   }
 ]
