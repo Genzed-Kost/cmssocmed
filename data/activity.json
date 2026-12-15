@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxow9impwmpkn",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-15T16:06:47.185Z"
+  },
+  {
     "id": "mxovv2ienbqw9",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-09T04:10:17.955Z"
-  },
-  {
-    "id": "mw4r7ja2grykx",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Perusahaan Tidak Siap Hadapi Kebakaran, Pengawasan Harus Diperketat!\" menjadi Published",
-    "timestamp": "2026-11-06T09:10:10.778Z"
   }
 ]
