@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo4ijb9dxafv",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus konten",
+    "target": "Prabowo Ingin Indonesia Mandiri Pangan dan Energi!",
+    "timestamp": "2026-12-15T03:09:58.725Z"
+  },
+  {
     "id": "mxo4i984iihu6",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Hakikat Utama Koperasi vs Korporasi: Kekuasaan di Tangan Siapa?\" menjadi Published",
     "timestamp": "2026-10-23T07:14:14.900Z"
-  },
-  {
-    "id": "mvjbydytmip7o",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Solusi Anti-Ribet: Penghentian Pengisian Data Berulang untuk Urus Dokumen\" menjadi Published",
-    "timestamp": "2026-10-22T09:20:00.053Z"
   }
 ]
