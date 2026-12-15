@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo60u76qvdwg",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 17-23 Agt '26",
+    "timestamp": "2026-12-15T03:52:12.258Z"
+  },
+  {
     "id": "mxo60gzxsf90h",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Hutan Indonesia Punya Nilai Ekonomi, Masyarakat Adat Harus Diuntungkan\" (tema: Podcast Menteri LH) untuk akun 33 Official dijadwalkan 03 Nov 2026",
     "timestamp": "2026-10-29T06:59:53.741Z"
-  },
-  {
-    "id": "mvt701kx0iezk",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Tobat Ekologis! Wacana Car Free Day Sabtu dan Minggu\" (tema: Podcast Menteri LH) untuk akun 33 Official dijadwalkan 02 Nov 2026",
-    "timestamp": "2026-10-29T06:59:00.993Z"
   }
 ]
