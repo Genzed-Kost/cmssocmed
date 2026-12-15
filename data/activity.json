@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo6nr3mrpfux",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 7-13 Des '26",
+    "timestamp": "2026-12-15T04:10:01.330Z"
+  },
+  {
     "id": "mxo6n0kdtk1y2",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Prabowo Tegaskan Indonesia Tidak Takut Tekanan Asing\" (tema: Podcast MSCI) untuk akun 33 Official dijadwalkan 05 Nov 2026",
     "timestamp": "2026-11-05T07:21:30.681Z"
-  },
-  {
-    "id": "mw30r9evsa91z",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Hutan Indonesia Punya Nilai Ekonomi, Masyarakat Adat Harus Diuntungkan\" menjadi Published",
-    "timestamp": "2026-11-05T04:01:55.303Z"
   }
 ]
