@@ -97,17 +97,17 @@ function _checkLoginLockout() {
 }
 
 /**
- * Terapkan teamToken dari localStorage ke DB config SEBELUM request apapun dikirim.
- * Dipanggil di startup (sebelum auth flow) agar loadAllData() selalu authenticated.
- * Admin yang sudah punya PAT sendiri tidak terpengaruh.
+ * Token tim TIDAK lagi dipakai di browser — baca/tulis lewat server /api/db
+ * (token GitHub disimpan sebagai secret di Cloudflare). Fungsi ini membersihkan
+ * sisa token tim lama dari perangkat: cache-nya, dan PAT yang ternyata token tim.
+ * PAT pribadi Admin (diisi manual di API Setup) tidak disentuh.
  */
-function _applyTeamTokenFromCache() {
-  if (window.db.getConfig()?.pat) return;  // sudah ada PAT (admin) — skip
+function _purgeTeamTokenCache() {
   const cached = localStorage.getItem(TEAM_TOKEN_KEY);
-  if (cached) {
-    const cfg = window.db.getConfig() || {};
-    window.db.saveConfig({ ...cfg, pat: cached });
-  }
+  if (!cached) return;
+  const cfg = window.db.getConfig();
+  if (cfg?.pat && cfg.pat === cached) { delete cfg.pat; window.db.saveConfig(cfg); }
+  localStorage.removeItem(TEAM_TOKEN_KEY);
 }
 
 
@@ -744,15 +744,7 @@ async function connectWithTeamToken() {
       return;
     }
 
-    // Simpan token ke cache
-    localStorage.setItem(TEAM_TOKEN_KEY, token);
 
-    // Jika settings menyimpan teamToken yang berbeda (lebih terbatas), pakai itu
-    if (_s.teamToken && _s.teamToken !== token) {
-      const decoded = _decodeToken(_s.teamToken);
-      localStorage.setItem(TEAM_TOKEN_KEY, decoded);
-      window.db.saveConfig({ ...DEFAULT_REPO, pat: decoded });
-    }
 
     saveAuth({ adminName: _s.adminName || 'Admin', adminHash: _s.adminHash });
     setPubUsers(_s.users || []);
@@ -810,13 +802,6 @@ async function showLogin() {
       if (_s) {
         if (_s.adminHash && !getAuth()) {
           saveAuth({ adminName: _s.adminName || 'Admin', adminHash: _s.adminHash });
-        }
-        if (_s.teamToken) {
-          const decoded = _decodeToken(_s.teamToken);
-          localStorage.setItem(TEAM_TOKEN_KEY, decoded);
-          if (!window.db.getConfig()?.pat) {
-            window.db.saveConfig({ ...window.db.getConfig(), pat: decoded });
-          }
         }
         if (_s.users?.length) {
           // Merge: passwordHash dari state.settings (sudah termasuk reset lokal) lebih prioritas
@@ -933,6 +918,9 @@ async function doLogin() {
     }
 
     const loginName = isAdm ? adminName : getUserName(userObj);
+    // Sesi server penyimpanan: dibutuhkan untuk MENYIMPAN data (token GitHub ada di server)
+    btn.textContent = 'Menghubungkan…';
+    await _loginDbServer(loginName, pw);
     // Buka akses pesan antar user dengan password yang sama (di latar belakang)
     window.Chat?.loginWith(loginName, pw);
     $('loginPage').classList.add('hidden');
@@ -951,6 +939,21 @@ async function doLogin() {
     }, 200);
   } finally {
     btn.textContent = 'Masuk →'; btn.disabled = false;
+  }
+}
+
+/* Login ke server penyimpanan (/api/db). Gagal tidak memblokir masuk CMS —
+   data tetap bisa dilihat, tapi menyimpan butuh sesi ini. */
+async function _loginDbServer(name, pw) {
+  if (window.db.getConfig()?.pat) return;            // Admin dengan PAT pribadi: tulis langsung
+  try {
+    if (!(await window.db.serverReady())) {
+      toast('⚠️ Server penyimpanan belum aktif — data hanya bisa dilihat, belum bisa disimpan.', 'warn', 6000);
+      return;
+    }
+    await window.db.login(name, pw);
+  } catch (e) {
+    toast('⚠️ Login penyimpanan gagal: ' + e.message + ' — data belum bisa disimpan.', 'warn', 6000);
   }
 }
 
@@ -1019,6 +1022,7 @@ function doLogout() {
     : (getUserRole((state.settings?.users||[]).find(u=>getUserName(u)===name)||null)||'Creator');
   logActivity(name, 'logout', 'keluar dari sistem').catch(() => {});
   clearSess();
+  window.db.clearSession?.();
   window.Chat?.logout();
   $$('.page').forEach(s => s.classList.remove('active'));
   showLogin();
@@ -1084,21 +1088,8 @@ function _syncApiKeysFromSettings() {
     }
   }
 
-  // ── Sync teamToken: cache ke localStorage + apply jika belum ada PAT ───
-  // teamToken = fine-grained PAT terbatas, disimpan di settings.json.
-  // Di-cache di localStorage agar _applyTeamTokenFromCache() bisa terapkan
-  // SEBELUM request apapun dikirim pada kunjungan berikutnya.
-  const teamToken = state.settings?.teamToken;
-  if (teamToken) {
-    const decoded = _decodeToken(teamToken);
-    localStorage.setItem(TEAM_TOKEN_KEY, decoded);  // simpan cache (raw)
-    if (!window.db.getConfig()?.pat) {
-      const cfg = window.db.getConfig() || {};
-      window.db.saveConfig({ ...cfg, pat: decoded });
-    }
-  } else {
-    localStorage.removeItem(TEAM_TOKEN_KEY);
-  }
+  // teamToken di settings.json tidak dipakai lagi (token kini di server Cloudflare)
+  _purgeTeamTokenCache();
 
   // ── Auto-apply API keys dari settings.json → localStorage (jika belum ada) ──
   // Admin simpan sekali → semua device otomatis punya key tanpa input manual.
@@ -1948,15 +1939,13 @@ function renderDashboard() {
   setTxt('dStatProgress', progress);
   setTxt('dStatTeam',     teamCount);
 
-  // Persentase & progress bar kartu statistik
+  // Persentase & grafik donat
   const pct = (a, b) => b ? Math.min(100, Math.round(a / b * 100)) : 0;
   const total = monthContents.length;
-  const setBar = (id, v) => { const el = $(id); if (el) el.style.width = v + '%'; };
-  setTxt('dStatKontenPct',  monthlyTarget ? `· ${pct(total, monthlyTarget)}%` : '');
-  setBar('dStatKontenBar',  pct(total, monthlyTarget));
-  setTxt('dStatSelesaiPct', total ? `· ${pct(selesai, total)}%` : '');
-  setBar('dStatSelesaiBar', pct(selesai, total));
-  setBar('dStatProgressBar', pct(progress, total));
+  const sisa  = monthlyTarget ? Math.max(0, monthlyTarget - total) : 0;
+  setTxt('dStatKontenPct', monthlyTarget ? `${pct(total, monthlyTarget)}% tercapai` : '');
+  setTxt('dStatSisa', monthlyTarget ? sisa : '—');
+  renderDashDonut(selesai, progress, sisa);
 
   // Sapaan
   const h = new Date().getHours();
@@ -1977,10 +1966,81 @@ function renderDashboard() {
   renderDashTicker();
 }
 
+/* Grafik donat "Konten Bulan Ini": Selesai · On Progress · Sisa target */
+function renderDashDonut(selesai, progress, sisa) {
+  const cv = $('dashDonut');
+  if (!cv || typeof Chart === 'undefined') return;
+  const empty = !selesai && !progress && !sisa;
+  const data = empty ? [1] : [selesai, progress, sisa];
+  const colors = empty ? ['#e2e8f0'] : ['#16a34a', '#f59e0b', '#e2e8f0'];
+  const labels = empty ? ['Belum ada data'] : ['Selesai', 'On Progress', 'Sisa target'];
+  if (window._dashDonut) {
+    Object.assign(window._dashDonut.data, { labels });
+    Object.assign(window._dashDonut.data.datasets[0], { data, backgroundColor: colors });
+    window._dashDonut.options.plugins.tooltip.enabled = !empty;
+    window._dashDonut.update();
+    return;
+  }
+  window._dashDonut = new Chart(cv, {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 0, borderRadius: 4, spacing: empty ? 0 : 2 }] },
+    options: {
+      cutout: '74%', responsive: true, maintainAspectRatio: false, animation: { duration: 500 },
+      plugins: { legend: { display: false }, tooltip: { enabled: !empty } }
+    }
+  });
+}
+
+/* Grafik batang "KPI Harian": konten Published per akun vs target */
+function renderKpiChart(rows) {
+  const cv = $('kpiChart');
+  if (!cv || typeof Chart === 'undefined') return false;
+  const labels = rows.map(r => `${r.name}  ${r.actual}/${r.target}`);
+  const actual = rows.map(r => r.actual);
+  const target = rows.map(r => r.target);
+  const colors = rows.map(r => r.target && r.actual >= r.target ? '#16a34a' : '#1d4ed8');
+  const box = cv.parentElement;
+  if (box) box.style.height = Math.max(160, rows.length * 38 + 20) + 'px';
+  if (window._kpiChart) {
+    const c = window._kpiChart;
+    c.data.labels = labels;
+    Object.assign(c.data.datasets[0], { data: target });
+    Object.assign(c.data.datasets[1], { data: actual, backgroundColor: colors });
+    c.update();
+    return true;
+  }
+  window._kpiChart = new Chart(cv, {
+    type: 'bar',
+    data: { labels, datasets: [
+      { label: 'Target',    data: target, backgroundColor: '#e2e8f0', borderRadius: 99, borderSkipped: false, barThickness: 14, grouped: false, order: 2 },
+      { label: 'Published', data: actual, backgroundColor: colors,    borderRadius: 99, borderSkipped: false, barThickness: 14, grouped: false, order: 1 }
+    ] },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: { duration: 400 },
+      scales: {
+        x: { beginAtZero: true, ticks: { precision: 0, color: '#94a3b8', font: { size: 11 } }, grid: { color: '#f1f5f9' }, border: { display: false } },
+        y: { ticks: { color: '#0f172a', font: { size: 12, weight: '600' } }, grid: { display: false }, border: { display: false } }
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', font: { size: 11 } } },
+        tooltip: { callbacks: { title: items => rows[items[0].dataIndex]?.name || '' } }
+      }
+    }
+  });
+  return true;
+}
+
 function renderKpiList(monthContents) {
   const kpi  = state.settings?.kpi || {};
   const list = $('kpiList');
   if (!list) return;
+  const data = getAccounts().map(acct => ({
+    name: acct.name,
+    target: +(kpi[acct.id] || 0),
+    actual: monthContents.filter(c => c.account === acct.id && c.status === 'Published').length
+  }));
+  if (data.length && renderKpiChart(data)) { list.innerHTML = ''; return; }
+  if (!data.length) { $('kpiChart')?.parentElement?.style.setProperty('height', '0px'); }
   const rows = getAccounts().map(acct => {
     const target = +(kpi[acct.id] || 0);
     const actual = monthContents.filter(c => c.account === acct.id && c.status === 'Published').length;
@@ -3728,7 +3788,32 @@ function scYtRow(it) {
   if (!it?.ytUrl) return '';
   return `<div class="sc-detail-row sc-yt-row" title="${esc(scYtStatusTip(it))}"><span>▶️ YouTube${it.ytChannel ? ` <small>· ${esc(it.ytChannel)}</small>` : ''}</span>
     <a href="${esc(it.ytUrl)}" target="_blank" rel="noopener" title="${esc(it.ytUrl)}">${esc(it.ytTitle || it.ytUrl)}</a>
-    ${it.ytAuto ? '<em class="sc-yt-auto">otomatis</em>' : ''}</div>`;
+    ${it.ytAuto ? '<em class="sc-yt-auto">otomatis</em>' : ''}</div>${scClipToggle(it)}`;
+}
+/* Centang "sudah dijadikan clip Shorts" — hanya untuk item yang sudah punya link YouTube.
+   Semua user yang login bisa mencentang (tim clipper), langsung tersimpan. */
+function scClipToggle(it) {
+  if (!it?.ytUrl || !it.id) return '';
+  const who = it.ytClipped && it.ytClippedBy ? ` <small>· ${esc(it.ytClippedBy)}</small>` : '';
+  return `<label class="sc-clip-row${it.ytClipped ? ' on' : ''}" title="Centang bila video YouTube ini sudah dijadikan clip Shorts">
+    <input type="checkbox" ${it.ytClipped ? 'checked' : ''} onchange="scToggleClip('${esc(it.id)}', this)" />
+    <span>✂️ Sudah dijadikan clip Shorts${who}</span></label>`;
+}
+async function scToggleClip(id, el) {
+  const it = (state.stockContents || []).find(x => x.id === id);
+  if (!it || !it.ytUrl) return;
+  const on = !!el.checked;
+  const before = { ytClipped: it.ytClipped, ytClippedBy: it.ytClippedBy, ytClippedAt: it.ytClippedAt };
+  Object.assign(it, on
+    ? { ytClipped: true, ytClippedBy: currentUser(), ytClippedAt: new Date().toISOString() }
+    : { ytClipped: false, ytClippedBy: '', ytClippedAt: '' });
+  el.disabled = true;
+  await scPersist(`Stock: ${on ? 'tandai' : 'batal tandai'} clip Shorts "${it.title}"`,
+    () => { Object.assign(it, before); el.checked = !on; },
+    on ? `"${it.title || 'item'}" ditandai sudah di-clip Shorts ✓` : `Tanda clip Shorts "${it.title || 'item'}" dibatalkan`,
+    [on ? 'tandai clip Shorts' : 'batal tandai clip Shorts', `"${it.title || 'item'}"`]);
+  el.disabled = false;
+  el.closest('.sc-clip-row')?.classList.toggle('on', !!it.ytClipped);
 }
 
 /* ── Stock Contents: tampilan KALENDER ─────────────────────────────────────
@@ -3810,7 +3895,7 @@ function scChipHtml(ev, canEdit) {
       : 'Produksi ' + scProdText(it));
   // Admin tetap bisa memindah tanggal tayang walau sudah jatuh waktunya / sudah ada link YouTube
   return `<div class="sc-chip sc-chip-${ev.kind}" style="--c:${col}" data-id="${esc(it.id)}" data-kind="${ev.kind}"
-    ${canEdit ? 'draggable="true"' : ''} title="${esc(tip)}">${label} ${timeHtml}${esc(it.title || '(tanpa judul)')}${extra}${ev.kind === 'air' && it.ytUrl ? `<span class="sc-chip-yt ${scIsDark(col) ? 'sc-yt-on-dark' : 'sc-yt-on-light'}" aria-label="Tayang di YouTube">▶</span>` : ''}</div>`;
+    ${canEdit ? 'draggable="true"' : ''} title="${esc(tip)}">${label} ${timeHtml}${esc(it.title || '(tanpa judul)')}${extra}${ev.kind === 'air' && it.ytUrl ? `<span class="sc-chip-yt ${scIsDark(col) ? 'sc-yt-on-dark' : 'sc-yt-on-light'}" aria-label="Tayang di YouTube">▶</span>` : ''}${ev.kind === 'air' && it.ytUrl && it.ytClipped ? `<span class="sc-chip-clip" title="Sudah dijadikan clip Shorts" aria-label="Sudah di-clip Shorts">✂</span>` : ''}</div>`;
 }
 
 /* Item yang punya jadwal (tayang atau produksi) di bulan ym "YYYY-MM". */
@@ -3833,12 +3918,14 @@ function scMonthStats(ym) {
   const list  = scItemsInMonth(ym);
   const aired   = list.filter(it => scAirStatus(it) === 'aired').length;
   const waiting = list.filter(it => scAirStatus(it) === 'waiting').length;
-  return { total: list.length, aired, waiting, nodate: list.length - aired - waiting };
+  const clipped = list.filter(it => it.ytUrl && it.ytClipped).length;
+  return { total: list.length, aired, waiting, nodate: list.length - aired - waiting, clipped };
 }
 function scStatsHtml(st) {
   return `<span class="sc-total-part" title="Tayang di YouTube (link sudah terisi)">${SC_ICO.ok} ${st.aired}</span>
     <span class="sc-total-part" title="Menunggu tayang (terjadwal, link YouTube belum ada)">${SC_ICO.wait} ${st.waiting}</span>
-    <span class="sc-total-part" title="Belum ada tanggal tayang">${SC_ICO.none} ${st.nodate}</span>`;
+    <span class="sc-total-part" title="Belum ada tanggal tayang">${SC_ICO.none} ${st.nodate}</span>
+    <span class="sc-total-part" title="Video YouTube yang sudah dijadikan clip Shorts">✂️ ${st.clipped ?? 0}/${st.aired}</span>`;
 }
 
 /* Total per bulan = bulan yang sedang dilihat di kalender */
@@ -4091,6 +4178,7 @@ function scOpenModal(id = null, date = '', cat = '') {
         <label class="form-label" for="scfYt">▶️ Link YouTube <span style="font-weight:400;color:var(--muted)">(otomatis setelah tayang — bisa diubah manual)</span></label>
         <input id="scfYt" type="url" class="form-inp" value="${esc(v.ytUrl || '')}" placeholder="https://www.youtube.com/watch?v=…" />
         ${v.ytUrl ? `<div class="sc-yt-hint" title="${esc(scYtStatusTip(v))}">${v.ytAuto ? '🤖 Ditautkan otomatis' + (v.ytChannel ? ` (${esc(v.ytChannel)})` : '') : '✍️ Diisi manual' + (v.ytChannel ? ` (${esc(v.ytChannel)})` : '')}${v.ytTitle ? ': ' + esc(v.ytTitle) : ''} · <a href="${esc(v.ytUrl)}" target="_blank" rel="noopener">buka ↗</a></div>` : ''}
+        ${it ? scClipToggle(it) : ''}
       </div>
       <div class="sc-detail-row"><span>📊 Dihitung di total</span><b id="scfCountMonth"></b></div>`;
     const upd = () => setTxt('scfCountMonth', scCountMonthText({ airDate: $('scfAir').value, prodDate: $('scfProd').value }));
@@ -4778,12 +4866,17 @@ function updateTeamTokenStatus() {
   const el  = $('teamTokenStatus');
   const has = !!(state.settings?.teamToken);
   if (el) {
-    el.textContent = has ? 'Aktif' : 'Belum diisi';
-    el.className   = 'badge-status' + (has ? ' ok' : '');
+    el.textContent = has ? 'Token lama masih tersimpan' : 'Aman';
+    el.className   = 'badge-status' + (has ? '' : ' ok');
   }
+  const del = $('btnDeleteTeamToken');
+  if (del) del.style.display = has ? '' : 'none';
 }
 
 async function saveTeamTokenFromForm() {
+  // Token tim tidak lagi disimpan di repo (repo public = siapa pun bisa membacanya).
+  toast('Token GitHub sekarang disimpan sebagai secret GITHUB_TOKEN di Cloudflare, bukan di sini.', 'warn', 6000);
+  return;
   const token = gv('cfgTeamToken').trim();
   if (!token) { toast('Masukkan fine-grained PAT terlebih dahulu', 'error'); return; }
 
@@ -4809,7 +4902,7 @@ async function saveTeamTokenFromForm() {
 
 function deleteTeamToken() {
   showConfirm(
-    'Hapus Token Akses Tim? Perangkat baru harus setup manual.',
+    'Hapus token lama dari settings.json? Token sekarang disimpan di Cloudflare, jadi data ini tidak dipakai lagi.',
     async () => {
       const settings = state.settings || {};
       delete settings.teamToken;
@@ -10097,11 +10190,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.db.saveConfig(DEFAULT_REPO);  // tanpa PAT — hanya untuk baca repo public
   }
 
-  /* ── INIT: Terapkan teamToken dari cache SEBELUM request apapun ─────────
-     Ini mencegah rate-limit GitHub (60 req/jam untuk unauthenticated).
-     Admin yang punya PAT sendiri tidak terpengaruh (_applyTeamTokenFromCache
-     skip jika PAT sudah ada). ─────────────────────────────────────────── */
-  _applyTeamTokenFromCache();
+  /* ── INIT: Bersihkan sisa token tim lama dari perangkat ini ─────────────
+     Baca/tulis data sekarang lewat server /api/db (token di Cloudflare). */
+  _purgeTeamTokenCache();
 
   /* ── INIT: Auth flow ────────────────────────────────────────── */
   if (isFirstRun()) {
@@ -10110,13 +10201,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (_s?.adminHash) {
         // ✅ Instalasi ada & sudah setup — lanjut ke login
-        if (_s.teamToken) {
-          const decoded = _decodeToken(_s.teamToken);
-          localStorage.setItem(TEAM_TOKEN_KEY, decoded);
-          if (!window.db.getConfig()?.pat) {
-            window.db.saveConfig({ ...window.db.getConfig(), pat: decoded });
-          }
-        }
         saveAuth({ adminName: _s.adminName || 'Admin', adminHash: _s.adminHash });
         setPubUsers(_s.users || []);
         showLogin();

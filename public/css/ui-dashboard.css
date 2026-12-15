@@ -72,36 +72,41 @@ body:has(#page-dashboard.active) .topbar-user { border-color: rgba(255,255,255,.
 #page-dashboard .btn-sm.blue { background: var(--d-dark); border-color: var(--d-dark); color: #fff; padding-inline: 14px; }
 #page-dashboard .btn-sm.blue:hover { background: #1e293b; }
 
-/* ── Kartu statistik: terpisah, kartu pertama gelap ────────────────── */
-#page-dashboard #dashStatRow {
-  border: none; border-radius: 0; box-shadow: none; gap: 14px;
-  background: transparent; overflow: visible;
+/* ── Baris grafik: donat Konten Bulan Ini + batang KPI Harian ──────── */
+.dash-chart-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 14px; margin-bottom: 14px;
 }
-#page-dashboard #dashStatRow .stat-card,
-#page-dashboard #dashStatRow .stat-card + .stat-card {
-  padding: 16px 18px;
-  background: #fff; border: 1px solid var(--d-border); border-radius: var(--d-radius);
-  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+#page-dashboard .dash-chart-row .card { margin: 0; display: flex; flex-direction: column; }
+.dash-team-chip {
+  display: inline-flex; align-items: center; gap: 5px; margin-left: auto;
+  font-size: .74rem; color: var(--muted); background: #f1f5f9;
+  padding: 4px 10px; border-radius: 99px; white-space: nowrap;
 }
-#page-dashboard #dashStatRow .stat-icon {
-  width: 36px; height: 36px; border-radius: 10px; border: none;
-  background: color-mix(in srgb, var(--sc) 12%, #fff); color: var(--sc);
+.dash-team-chip b { color: var(--text); }
+.dash-donut-body { display: flex; align-items: center; gap: 22px; flex: 1; padding-top: 4px; }
+.dash-donut-wrap { position: relative; width: 190px; height: 190px; flex-shrink: 0; }
+.dash-donut-wrap canvas { width: 100% !important; height: 100% !important; }
+.dash-donut-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; pointer-events: none; text-align: center;
 }
-#page-dashboard #dashStatRow .stat-label { font-size: .78rem; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--d-muted); }
-#page-dashboard #dashStatRow .stat-value { font-weight: 800; letter-spacing: -.01em; }
-#page-dashboard .stat-sub { color: var(--d-muted); }
-#page-dashboard .stat-progress { border-radius: 99px; }
+.dash-donut-center b { font-size: 2.1rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--text); }
+.dash-donut-center span { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+.dash-donut-center em { font-style: normal; font-size: .72rem; font-weight: 700; color: var(--blue); margin-top: 2px; }
+.dash-donut-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
+.dash-donut-legend li { display: flex; align-items: center; gap: 8px; font-size: .82rem; color: var(--muted); }
+.dash-donut-legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
+.dash-donut-legend b { margin-left: auto; color: var(--text); font-size: .95rem; font-weight: 800; }
+.dash-kpi-chart { position: relative; height: 240px; transition: height .2s; }
 
-#page-dashboard #dashStatRow .stat-card:first-child {
-  background: var(--d-dark); border-color: var(--d-dark); box-shadow: 0 8px 20px rgba(15,23,42,.18);
+@media (max-width: 1100px) {
+  .dash-chart-row { grid-template-columns: minmax(0, 1fr); }
 }
-#page-dashboard #dashStatRow .stat-card:first-child .stat-icon { background: rgba(255,255,255,.1); color: #93c5fd; }
-#page-dashboard #dashStatRow .stat-card:first-child .stat-label,
-#page-dashboard #dashStatRow .stat-card:first-child .stat-sub { color: var(--sb-txt); }
-#page-dashboard #dashStatRow .stat-card:first-child .stat-value { color: #fff; }
-#page-dashboard #dashStatRow .stat-card:first-child .stat-pct { color: #93c5fd; }
-#page-dashboard #dashStatRow .stat-card:first-child .stat-progress { background: rgba(255,255,255,.12); }
-#page-dashboard #dashStatRow .stat-card:first-child .stat-progress i { background: #60a5fa; }
+@media (max-width: 480px) {
+  .dash-donut-body { flex-direction: column; }
+  .dash-donut-legend { width: 100%; }
+}
 
 /* KPI & kartu konten */
 #page-dashboard .kpi-item { border-radius: 10px; }

@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20261127g" />
+  <link rel="stylesheet" href="css/styles.css?v=20261215a" />
   <link rel="stylesheet" href="css/ui-github.css?v=20261204a" />
-  <link rel="stylesheet" href="css/ui-dashboard.css?v=20261215b" />
+  <link rel="stylesheet" href="css/ui-dashboard.css?v=20261215c" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -183,59 +183,47 @@
           </button>
         </div>
 
-        <!-- Stats row -->
-        <div class="stat-row" id="dashStatRow">
-          <div class="stat-card stat-c-indigo">
-            <div class="stat-top">
-              <div class="stat-label">Konten Bulan Ini</div>
-              <span class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+        <!-- Grafik: Konten Bulan Ini (donat) + KPI Harian (batang) -->
+        <div class="dash-chart-row">
+          <div class="card dash-donut-card">
+            <div class="card-head">
+              <span class="card-title">Konten Bulan Ini</span>
+              <span class="dash-team-chip" title="Anggota tim (creator aktif)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                <b id="dStatTeam">—</b> anggota tim
+              </span>
             </div>
-            <div class="stat-value" id="dStatKonten">—</div>
-            <div class="stat-sub">dari target <span id="dStatTarget">—</span> <b class="stat-pct" id="dStatKontenPct"></b></div>
-            <div class="stat-progress"><i id="dStatKontenBar"></i></div>
-          </div>
-          <div class="stat-card stat-c-green">
-            <div class="stat-top">
-              <div class="stat-label">Selesai</div>
-              <span class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+            <div class="dash-donut-body">
+              <div class="dash-donut-wrap">
+                <canvas id="dashDonut" aria-label="Grafik donat konten bulan ini"></canvas>
+                <div class="dash-donut-center">
+                  <b id="dStatKonten">—</b>
+                  <span>dari target <span id="dStatTarget">—</span></span>
+                  <em id="dStatKontenPct"></em>
+                </div>
+              </div>
+              <ul class="dash-donut-legend">
+                <li><i style="--c:#16a34a"></i><span>Selesai</span><b id="dStatSelesai">—</b></li>
+                <li><i style="--c:#f59e0b"></i><span>On Progress</span><b id="dStatProgress">—</b></li>
+                <li><i style="--c:#e2e8f0"></i><span>Sisa target</span><b id="dStatSisa">—</b></li>
+              </ul>
             </div>
-            <div class="stat-value green" id="dStatSelesai">—</div>
-            <div class="stat-sub">konten published <b class="stat-pct" id="dStatSelesaiPct"></b></div>
-            <div class="stat-progress"><i id="dStatSelesaiBar"></i></div>
           </div>
-          <div class="stat-card stat-c-amber">
-            <div class="stat-top">
-              <div class="stat-label">On Progress</div>
-              <span class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
-            </div>
-            <div class="stat-value yellow" id="dStatProgress">—</div>
-            <div class="stat-sub">sedang dikerjakan</div>
-            <div class="stat-progress"><i id="dStatProgressBar"></i></div>
-          </div>
-          <div class="stat-card stat-c-blue">
-            <div class="stat-top">
-              <div class="stat-label">Anggota Tim</div>
-              <span class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></span>
-            </div>
-            <div class="stat-value blue" id="dStatTeam">—</div>
-            <div class="stat-sub">creator aktif</div>
-          </div>
-        </div>
 
-        <div class="dash-grid">
           <!-- KPI Harian -->
-          <div class="card">
+          <div class="card dash-kpi-card">
             <div class="card-head">
               <span class="card-title">KPI Harian</span>
               <select id="kpiPeriodSel" class="inp-sm kpi-period-sel kpi-period-red"></select>
             </div>
-            <div class="kpi-list" id="kpiList">
-              <div class="kpi-skeleton">Muat data…</div>
-            </div>
+            <div class="dash-kpi-chart"><canvas id="kpiChart" aria-label="Grafik KPI harian per akun"></canvas></div>
+            <div class="kpi-list" id="kpiList"></div>
           </div>
+        </div>
 
+        <div class="dash-grid">
           <!-- My To-Do -->
-          <div class="card">
+          <div class="card card-wide">
             <div class="card-head">
               <span class="card-title">My To-Do</span>
               <span class="card-sub" id="todoUserLabel" style="font-size:.72rem;color:var(--muted)"></span>
@@ -1007,25 +995,17 @@
             <div class="card-head">
               <span class="card-title">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:6px;color:#0284c7"><circle cx="12" cy="8" r="5"/><path d="M12 13v8M9 18h6"/></svg>
-                Token Akses Tim
+                Token Penyimpanan (Server)
               </span>
-              <span id="teamTokenStatus" class="badge-status">Belum diisi</span>
+              <span id="teamTokenStatus" class="badge-status ok">Aman</span>
             </div>
             <div class="setup-fields">
-              <div class="form-group">
-                <label class="form-label">Token Akses Tim</label>
-                <div class="inp-eye-wrap">
-                  <input type="password" id="cfgTeamToken" class="form-inp" placeholder="token akses…" />
-                  <button type="button" class="eye-btn" id="btnToggleTeamToken">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  </button>
-                </div>
-                <p class="form-hint">
-                  Token ini disimpan di server sehingga <strong>perangkat baru otomatis terhubung</strong> tanpa input apapun — cukup buka link <code>/loginuser</code> dan login dengan nama + password.
-                </p>
-              </div>
+              <p class="form-hint" style="margin:0 0 10px">
+                Token GitHub untuk menyimpan data sekarang disimpan sebagai <strong>secret <code>GITHUB_TOKEN</code> di Cloudflare</strong>
+                (Pages → Settings → Variables and Secrets), bukan di repo. Browser tidak pernah menerima token ini —
+                anggota tim cukup login dengan nama + password.
+              </p>
               <div class="form-actions-row">
-                <button class="btn-sm blue" id="btnSaveTeamToken">💾 Simpan</button>
                 <button class="btn-sm" id="btnDeleteTeamToken" style="color:var(--red);border-color:var(--red)">Hapus Token</button>
               </div>
             </div>
@@ -1507,9 +1487,9 @@
 
 <!-- Scripts -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="js/github-db.js?v=20261118"></script>
+<script src="js/github-db.js?v=20261215a"></script>
 <script src="js/version.js?v=2.6.5k"></script>
-<script src="js/app.js?v=20261204a"></script>
+<script src="js/app.js?v=20261215b"></script>
 <script src="js/chat.js?v=20261116d"></script>
 </body>
 </html>

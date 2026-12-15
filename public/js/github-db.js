@@ -1,13 +1,79 @@
 /* ================================================================
    GitHubDB — GitHub REST API as a simple JSON database
    Uses: GET/PUT /repos/{owner}/{repo}/contents/{path}
+
+   Jalur normal (tanpa PAT pribadi): semua baca/tulis lewat server
+   /api/db/* (Cloudflare Function). Token GitHub disimpan sebagai secret
+   di Cloudflare — tidak pernah dikirim ke browser. Menulis butuh sesi
+   login dari POST /api/db/login.
+   Admin yang mengisi PAT pribadi di API Setup tetap langsung ke GitHub.
    ================================================================ */
+
+const DB_API = '/api/db';
+const DB_SESSION_KEY = 'cmsph_dbsess_v1';   // { token, name, role, exp } — sessionStorage
 
 class GitHubDB {
   constructor() {
     this._ls = 'cmsph_github_v1';
     this._cfg = null;
     this._cache = {};  // in-memory cache for file SHAs
+    this._server = null;   // null = belum dicek, true/false = server /api/db tersedia
+  }
+
+  /* ── Sesi server ─────────────────────────────────────────────── */
+  getSession() {
+    try {
+      const s = JSON.parse(sessionStorage.getItem(DB_SESSION_KEY) || 'null');
+      return s && s.token && (!s.exp || s.exp > Date.now()) ? s : null;
+    } catch { return null; }
+  }
+  clearSession() { sessionStorage.removeItem(DB_SESSION_KEY); }
+
+  /** Login ke server penyimpanan. Mengembalikan sesi, atau melempar error. */
+  async login(name, password) {
+    const res = await fetch(`${DB_API}/login`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, password })
+    });
+    const j = await this._json(res);
+    if (!res.ok) { const e = new Error(j.error || `HTTP ${res.status}`); e.code = j.code; e.status = res.status; throw e; }
+    const sess = { token: j.token, name: j.name, role: j.role, exp: j.exp };
+    sessionStorage.setItem(DB_SESSION_KEY, JSON.stringify(sess));
+    this._server = true;
+    return sess;
+  }
+
+  /** true bila server /api/db aktif & sudah dikonfigurasi di Cloudflare */
+  async serverReady() {
+    if (this._server !== null) return this._server;
+    try {
+      const res = await fetch(`${DB_API}/status`, { headers: { Accept: 'application/json' } });
+      const j = await this._json(res);
+      this._server = !!(res.ok && j.configured);
+    } catch { this._server = false; }
+    return this._server;
+  }
+
+  /* Respons JSON dari server; HTML (mis. server lokal tanpa Functions) → {} */
+  async _json(res) {
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('json')) { const e = new Error('Server penyimpanan tidak tersedia'); e.code = 'no_server'; throw e; }
+    return res.json().catch(() => ({}));
+  }
+
+  async _serverPut(path, content, sha, msg) {
+    const sess = this.getSession();
+    if (!sess) throw new Error('Sesi habis — silakan keluar lalu login ulang untuk menyimpan');
+    const res = await fetch(`${DB_API}/file`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sess.token}` },
+      body: JSON.stringify({ path, content, sha, message: msg })
+    });
+    const j = await this._json(res);
+    if (res.status === 401) { this.clearSession(); throw new Error('Sesi habis — silakan keluar lalu login ulang'); }
+    if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
+    this._cache[path] = j.sha || sha;
+    return j;
   }
 
   /* ── Config ──────────────────────────────────────────────────── */
@@ -62,6 +128,21 @@ class GitHubDB {
   async getFile(path) {
     const c = this.loadConfig();
     const branch = (c?.branch) || 'main';
+
+    // Tanpa PAT pribadi: baca lewat server (pakai token server → tidak kena batas 60 request/jam)
+    if (!c?.pat && await this.serverReady()) {
+      const res = await fetch(`${DB_API}/file?path=${encodeURIComponent(path)}&t=${Date.now()}`, { headers: { Accept: 'application/json' } });
+      if (res.status === 404) return null;
+      const j = await this._json(res);
+      if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
+      const content = decodeURIComponent(escape(atob(String(j.content || '').replace(/\s/g, ''))));
+      let data;
+      try { data = JSON.parse(content); }
+      catch { data = content; }
+      this._cache[path] = j.sha;
+      return { data, sha: j.sha };
+    }
+
     const url = this._url(path) + `?ref=${branch}&t=${Date.now()}`;
 
     const baseHeaders = {
@@ -85,6 +166,7 @@ class GitHubDB {
       const cfg = this.loadConfig();
       if (cfg) { delete cfg.pat; this._cfg = cfg; localStorage.setItem(this._ls, JSON.stringify(cfg)); }
       localStorage.removeItem('cmsph_team_token_v1');
+      if (await this.serverReady()) return this.getFile(path);
       res = await fetch(url, { headers: baseHeaders });
     }
 
@@ -114,6 +196,11 @@ class GitHubDB {
     const c = this.loadConfig();
     const branch = c.branch || 'main';
     const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
+
+    if (!c?.pat) {   // jalur normal: simpan lewat server
+      const j = await this._serverPut(path, content, sha, msg || `Update ${path}`);
+      return j.sha || sha;
+    }
 
     const body = {
       message: msg || `Update ${path}`,
@@ -185,6 +272,11 @@ class GitHubDB {
       const existing = await this.getFile(path);
       if (existing) sha = existing.sha;
     } catch { /* file baru, tidak perlu SHA */ }
+
+    if (!c?.pat) {   // jalur normal: unggah lewat server
+      const j = await this._serverPut(path, base64Content, sha, msg || `Upload ${path}`);
+      return j.download_url || null;
+    }
 
     const body = { message: msg || `Upload ${path}`, content: base64Content, branch };
     if (sha) body.sha = sha;
