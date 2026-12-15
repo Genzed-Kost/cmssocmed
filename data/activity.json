@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo64layprl8l",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 14-20 Sep '26",
+    "timestamp": "2026-12-15T03:55:07.354Z"
+  },
+  {
     "id": "mxo63s3tyriw4",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "edit konten",
     "target": "\"Prabowo Hidupkan Kembali Restorasi Gambut, Ini Tantangannya!\"",
     "timestamp": "2026-11-03T03:48:48.065Z"
-  },
-  {
-    "id": "mw05e20otbld7",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-03T03:48:18.744Z"
   }
 ]
