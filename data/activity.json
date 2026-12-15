@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo60gzxsf90h",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 14-20 Des '26",
+    "timestamp": "2026-12-15T03:51:55.149Z"
+  },
+  {
     "id": "mxo5zpyhrjnig",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Tobat Ekologis! Wacana Car Free Day Sabtu dan Minggu\" (tema: Podcast Menteri LH) untuk akun 33 Official dijadwalkan 02 Nov 2026",
     "timestamp": "2026-10-29T06:59:00.993Z"
-  },
-  {
-    "id": "mvt6yb9bs95j7",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Prabowo Disebut Sedang Melakukan Revolusi Ekonomi Indonesia\" (tema: Podcast Menteri LH) untuk akun 33 Official dijadwalkan 01 Nov 2026",
-    "timestamp": "2026-10-29T06:57:40.223Z"
   }
 ]
