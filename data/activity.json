@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo611xgiz4wu",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus statistik",
+    "target": "33 Official facebook — 2026-W51",
+    "timestamp": "2026-12-15T03:52:22.276Z"
+  },
+  {
     "id": "mxo60u76qvdwg",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Presiden Prabowo Geram, Pembakar Hutan Terancam Dicabut Izinnya\" menjadi Published",
     "timestamp": "2026-10-29T10:58:47.719Z"
-  },
-  {
-    "id": "mvt716a5g5yyq",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Hutan Indonesia Punya Nilai Ekonomi, Masyarakat Adat Harus Diuntungkan\" (tema: Podcast Menteri LH) untuk akun 33 Official dijadwalkan 03 Nov 2026",
-    "timestamp": "2026-10-29T06:59:53.741Z"
   }
 ]
