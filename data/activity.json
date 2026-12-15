@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo4r21smrhxd",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan YouTube — 16-22 Nov '26",
+    "timestamp": "2026-12-15T03:16:36.256Z"
+  },
+  {
     "id": "mxo4inf6g9y3l",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Rapat Anggota vs RUPS: Prinsip \"One Person, One Vote\"\" menjadi Published",
     "timestamp": "2026-10-26T15:17:11.225Z"
-  },
-  {
-    "id": "mvku44oljppmk",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Pangkas 27.000 Aplikasi Pemerintah Menjadi Platform \"INA Digital\"\" menjadi Published",
-    "timestamp": "2026-10-23T10:36:07.221Z"
   }
 ]
