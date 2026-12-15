@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo5cc9zl1nvv",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan YouTube — 7-13 Des '26",
+    "timestamp": "2026-12-15T03:33:09.287Z"
+  },
+  {
     "id": "mxo55n74yxxxt",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Keunikan Koperasi: \"Beli Mie Sekaligus Jadi Pemilik Perusahaannya\"\" menjadi Published",
     "timestamp": "2026-10-29T05:53:18.763Z"
-  },
-  {
-    "id": "mvt1y2n00wbh6",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Beda Motif Ekonomi: Profit Oriented vs Benefit Oriented\" menjadi Published",
-    "timestamp": "2026-10-29T04:37:30.972Z"
   }
 ]
