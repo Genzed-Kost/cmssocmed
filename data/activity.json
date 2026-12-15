@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo6lf7m8cadr",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 16-22 Nov '26",
+    "timestamp": "2026-12-15T04:08:12.610Z"
+  },
+  {
     "id": "mxo6i7vq3to5w",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Tobat Ekologis! Wacana Car Free Day Sabtu dan Minggu\" menjadi Published",
     "timestamp": "2026-11-04T11:24:40.014Z"
-  },
-  {
-    "id": "mw0gfpxjos70y",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Jangan Tunggu Hutan Terbakar! Pemerintah Harus Bergerak Sebelum Api Datang\" menjadi Published",
-    "timestamp": "2026-11-03T08:57:32.167Z"
   }
 ]
