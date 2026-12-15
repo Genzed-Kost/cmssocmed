@@ -8292,6 +8292,14 @@ function renderStatGoodBad(acctId) {
         </div>
       </div>
       <span class="badge-status" style="font-size:.72rem;padding:2px 8px;background:var(--bg2);border-radius:99px;flex-shrink:0">${platLabel}</span>
+      ${isAdmin() && platId === 'youtube' ? `<span class="top3-auto">
+        <select class="inp-sm" id="top3AutoSrc" title="Jenis konten yang diambil">
+          <option value="all"${state.top3AutoSrc === 'all' || !state.top3AutoSrc ? ' selected' : ''}>Video + Shorts</option>
+          <option value="videos"${state.top3AutoSrc === 'videos' ? ' selected' : ''}>Video saja</option>
+          <option value="shorts"${state.top3AutoSrc === 'shorts' ? ' selected' : ''}>Shorts saja</option>
+        </select>
+        <button type="button" class="btn-sm top3-auto-btn" id="btnTop3Auto"
+        onclick="autoFillTop3('${esc(acctId)}','${selMonth}')" title="Ambil video ${esc(fmtMonth(selMonth))} dari channel YouTube akun ini, urutkan menurut tayangan">⚡ Isi otomatis dari YouTube</button></span>` : ''}
     </div>`;
 
   function sectionHtml(type, items, label, icon, headCls) {
@@ -8316,7 +8324,9 @@ function renderStatGoodBad(acctId) {
                 ${esc(it.views)}
                </div>`
             : '';
+          const fmtLbl = _top3FormatLabel(it.format);
           return `<a href="${esc(it.link)}" target="_blank" rel="noopener" class="sgb-card sgb-${type}">
+            ${fmtLbl ? `<span class="sgb-format sgb-format-${esc(it.format)}">${fmtLbl}</span>` : ''}
             <div class="sgb-card-title">${esc(it.title || '(Tanpa Judul)')}</div>
             ${viewsHtml}
           </a>`;
@@ -8332,10 +8342,15 @@ function renderStatGoodBad(acctId) {
             oninput="updateTopSlot('${esc(acctId)}','${esc(platId)}','${type}',${i},'title',this.value,'${selMonth}')" />
           <input type="url" class="inp-sm" placeholder="https://link…"
             value="${esc(item.link||'')}" style="flex:2;min-width:0"
-            oninput="updateTopSlot('${esc(acctId)}','${esc(platId)}','${type}',${i},'link',this.value,'${selMonth}')" />
+            oninput="updateTopSlot('${esc(acctId)}','${esc(platId)}','${type}',${i},'link',this.value,'${selMonth}');top3DetectFormat(this,'${esc(acctId)}','${esc(platId)}','${type}',${i},'${selMonth}')" />
           <input type="text" class="inp-sm" placeholder="▷ views (mis. 1.3M)"
             value="${esc(item.views||'')}" style="flex:1;min-width:60px;max-width:100px"
             oninput="updateTopSlot('${esc(acctId)}','${esc(platId)}','${type}',${i},'views',this.value,'${selMonth}')" />
+          <select class="inp-sm sgb-format-sel" title="Format konten"
+            onchange="updateTopSlot('${esc(acctId)}','${esc(platId)}','${type}',${i},'format',this.value,'${selMonth}')">
+            <option value="">Format…</option>
+            ${_top3Formats(platId).map(f => `<option value="${f}"${item.format === f ? ' selected' : ''}>${_top3FormatLabel(f)}</option>`).join('')}
+          </select>
         </div>`).join('');
 
       return `<div class="sgb-col">
@@ -8363,6 +8378,168 @@ function renderStatGoodBad(acctId) {
       ${sectionHtml('good', topData.good, 'Top 3 Good Content',     '🏆', 'good')}
       ${sectionHtml('bad',  topData.bad,  'Top 3 Perlu Perhatian',  '⚠️', 'bad')}
     </div>`;
+}
+
+/* ── Top 3 otomatis dari YouTube (tanpa API key) ──────────────────────────
+   1) /api/youtube?channel=…&month=… → kandidat video bulan itu
+   2) /api/youtube?details=…          → tanggal terbit & tayangan pasti
+   Hasil hanya mengisi form; Admin tetap klik "Simpan Top Content". */
+const TOP3_FRESH_DAYS = 3;
+/* Format konten per platform: YouTube Video/Shorts, platform lain Foto/Video */
+const TOP3_FORMAT_LABELS = { video: '🎬 Video', shorts: '📱 Shorts', foto: '🖼️ Foto' };
+const _top3Formats = platId => platId === 'youtube' ? ['video', 'shorts'] : ['foto', 'video'];
+const _top3FormatLabel = f => TOP3_FORMAT_LABELS[f] || '';
+/* Tebak format dari link: youtube.com/shorts → Shorts, instagram /reel → Video, /p/ → Foto, tiktok /photo → Foto, /video → Video */
+function _guessFormat(link, platId) {
+  const u = String(link || '').toLowerCase();
+  if (/youtube\.com\/shorts\//.test(u)) return 'shorts';
+  if (/youtube\.com\/watch|youtu\.be\//.test(u)) return 'video';
+  if (/instagram\.com\/(reels?|tv)\//.test(u)) return 'video';
+  if (/instagram\.com\/p\//.test(u)) return 'foto';
+  if (/tiktok\.com\/.*\/photo\//.test(u)) return 'foto';
+  if (/tiktok\.com\/.*\/video\/|vt\.tiktok\.com/.test(u)) return 'video';
+  if (/facebook\.com\/(reel|watch)|fb\.watch/.test(u)) return 'video';
+  if (/facebook\.com\/photo/.test(u)) return 'foto';
+  return '';
+}
+function top3DetectFormat(inp, acctId, platId, type, idx, month) {
+  const f = _guessFormat(inp.value, platId);
+  const sel = inp.parentElement?.querySelector('.sgb-format-sel');
+  if (!f || !sel || !_top3Formats(platId).includes(f)) return;
+  sel.value = f;
+  updateTopSlot(acctId, platId, type, idx, 'format', f, month);
+}   // video < 3 hari tidak dimasukkan ke "Perlu Perhatian" (tayangan belum matang)
+function _ytHandleOf(acctId) {
+  const url = state.settings?.analyticsUrls?.[acctId]?.youtube || '';
+  return (url.match(/youtube\.com\/@([\w.-]+)/i) || [])[1] || '';
+}
+const _wibYm = iso => new Date(Date.parse(iso) + 7 * 36e5).toISOString().slice(0, 7);
+const _fmtViews = n => new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0);
+
+/* Shorts: daftar dari YouTube urut terbaru → tidak perlu cek tanggal satu per satu.
+   Cari batas (akhir bulan, batas "masih baru", awal bulan) dengan pencarian bertahap
+   (≤15 titik per panggilan ?details=), lalu cek tayangan pasti hanya untuk kandidat atas & bawah. */
+async function _shortsOfMonth(items, month, getJson, setBtn) {
+  const [y, mo] = month.split('-').map(Number);
+  const tEnd = Date.UTC(y, mo, 1) - 7 * 36e5, tStart = Date.UTC(y, mo - 1, 1) - 7 * 36e5;
+  const tFresh = Date.now() - TOP3_FRESH_DAYS * 864e5;
+  const n = items.length, date = new Map(), det = new Map();
+  items.forEach((v, i) => { if (v.exact && v.published) date.set(i, Date.parse(v.published)); });
+  const fetchIds = async ids => {
+    ids = [...new Set(ids)].filter(id => !det.has(id)).slice(0, 15);
+    if (!ids.length) return;
+    const d = await getJson(`/api/youtube?details=${ids.join(',')}`);
+    d.videos.forEach(x => det.set(x.id, x));
+    ids.forEach(id => { if (!det.has(id)) det.set(id, {}); });
+  };
+  // Batas: indeks pertama yang tanggalnya < T (daftar menurun)
+  const S = [tEnd, tFresh, tStart].map(T => ({ T, lo: -1, hi: n }));
+  const tighten = () => S.forEach(s => {
+    for (const [i, t] of date) {
+      if (isNaN(t)) continue;
+      if (t < s.T) { if (i < s.hi) s.hi = i; } else if (i > s.lo) s.lo = i;
+    }
+  });
+  for (let round = 0; round < 8; round++) {
+    tighten();
+    const open = S.filter(s => s.hi - s.lo > 1);
+    if (!open.length) break;
+    const per = Math.max(1, Math.floor(15 / open.length));
+    const pts = [];
+    open.forEach(s => { const w = s.hi - s.lo; for (let k = 1; k <= per; k++) { const i = s.lo + Math.round(w * k / (per + 1)); if (i > s.lo && i < s.hi && !date.has(i)) pts.push(i); } });
+    if (!pts.length) break;
+    setBtn(`Mencari batas tanggal Shorts… (${round + 1})`);
+    await fetchIds(pts.map(i => items[i].id));
+    pts.forEach(i => { const x = det.get(items[i].id); date.set(i, x?.published ? Date.parse(x.published) : NaN); });
+  }
+  tighten();
+  const [eIdx, fIdx, sIdx] = S.map(s => s.hi);
+  // Daftar habis sebelum mencapai awal bulan → hasil sebagian
+  const partial = sIdx === n && n > 0 && !(date.get(n - 1) < tStart);
+  let inMonth = items.slice(eIdx, sIdx).map((v, k) => ({ ...v, inMonth: true, fresh: eIdx + k < fIdx }));
+  const byViews = [...inMonth].sort((a, b) => b.views - a.views);
+  const cand = [...byViews.slice(0, 6), ...byViews.filter(v => !v.fresh).slice(-8)].filter(v => !v.exact).map(v => v.id);
+  if (cand.length) { setBtn('Memeriksa tayangan Shorts…'); await fetchIds(cand); }
+  inMonth = inMonth.map(v => { const x = det.get(v.id); return x?.published ? { ...v, published: x.published, views: x.views || v.views } : v; });
+  return { items: inMonth, partial };
+}
+
+async function autoFillTop3(acctId, month) {
+  if (!statEditGuard()) return;
+  const handle = _ytHandleOf(acctId);
+  if (!handle) { toast(`Link YouTube ${getAcctName(acctId)} belum diisi (API Setup → link platform)`, 'error', 5000); return; }
+  const btn = $('btnTop3Auto');
+  const setBtn = t => { if (btn) btn.textContent = t; };
+  if (btn) btn.disabled = true;
+  try {
+    setBtn('Mencari video…');
+    const getJson = async url => {
+      const r = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('Fitur ini hanya jalan di situs live (butuh server)');
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'Gagal mengambil data YouTube');
+      return j;
+    };
+    const src = $('top3AutoSrc')?.value || 'all';
+    state.top3AutoSrc = src;
+    const tabs = src === 'all' ? ['videos', 'shorts'] : [src];
+    const [y, mo] = month.split('-').map(Number);
+    const monthStart = Date.UTC(y, mo - 1, 1) - 7 * 36e5;
+    const step = 15;
+    const vids = [], det = new Map();
+    let partial = false;
+    for (const tab of tabs) {
+      setBtn(`Mencari ${tab === 'shorts' ? 'Shorts' : 'video'}…`);
+      const ch = await getJson(`/api/youtube?channel=${encodeURIComponent(handle)}&month=${month}&tab=${tab}`);
+      const got = (ch.videos || []).filter(v => !vids.some(x => x.id === v.id));
+      if (ch.kind === 'shorts') {
+        const r = await _shortsOfMonth(got, month, getJson, setBtn);
+        vids.push(...r.items);
+        if (r.partial) partial = true;
+        continue;
+      }
+      vids.push(...got);
+      // Lengkapi tanggal & tayangan pasti untuk yang belum pasti
+      const need = got.filter(v => !v.exact);
+      for (let i = 0; i < need.length; i += step) {
+        setBtn(`Memeriksa ${tab === 'shorts' ? 'Shorts' : 'video'} ${Math.min(i + step, need.length)}/${need.length}…`);
+        const d = await getJson(`/api/youtube?details=${need.slice(i, i + step).map(v => v.id).join(',')}`);
+        d.videos.forEach(x => det.set(x.id, x));
+        // Shorts urut terbaru → berhenti bila sudah melewati awal bulan
+        if (tab === 'shorts' && d.videos.some(x => x.published && Date.parse(x.published) < monthStart)) break;
+      }
+    }
+    const list = vids.map(v => {
+      const d = det.get(v.id);
+      return d?.published ? { ...v, published: d.published, views: d.views || v.views } : v;
+    }).filter(v => v.inMonth || (v.published && _wibYm(v.published) === month))
+      .sort((a, b) => b.views - a.views);
+
+    const srcLbl = { all: 'video/Shorts', videos: 'video', shorts: 'Shorts' }[src];
+    if (!list.length) { toast(`Tidak ada ${srcLbl} YouTube ${getAcctName(acctId)} yang terbit di ${fmtMonth(month)}`, 'warn', 5000); return; }
+
+    const toSlot = v => ({ title: v.title, link: v.url, views: _fmtViews(v.views), format: v.format || 'video' });
+    const good = list.slice(0, 3);
+    const fresh = Date.now() - TOP3_FRESH_DAYS * 864e5;
+    const isOld = v => v.published ? Date.parse(v.published) < fresh : v.fresh === false;
+    const bad = list.filter(v => !good.includes(v) && isOld(v))
+      .sort((a, b) => a.views - b.views).slice(0, 3);
+    const pad = arr => [...arr.map(toSlot), ...Array(3 - arr.length).fill(0).map(() => ({ title: '', link: '', views: '', format: '' }))];
+    const data = _ensureTop3(acctId, 'youtube', month);
+    data.good = pad(good);
+    data.bad  = pad(bad);
+    renderStatGoodBad(acctId);
+    const skipped = list.length - good.length - bad.length;
+    const nS = list.filter(v => v.format === 'shorts').length;
+    toast(`${list.length} konten ${fmtMonth(month)} ditemukan${src === 'all' ? ` (${list.length - nS} video, ${nS} Shorts)` : ''} — Top 3 terisi. Periksa lalu klik "Simpan Top Content".` +
+      (skipped && list.length > 3 && bad.length < 3 ? ` (video < ${TOP3_FRESH_DAYS} hari tidak masuk "Perlu Perhatian")` : '') +
+      (partial ? ' ⚠️ Shorts bulan ini terlalu banyak/lama — hanya sebagian yang terbaca.' : ''), partial ? 'warn' : 'success', 8000);
+  } catch (e) {
+    toast('Gagal: ' + e.message, 'error', 6000);
+  } finally {
+    const b = $('btnTop3Auto');
+    if (b) { b.disabled = false; b.textContent = '⚡ Isi otomatis dari YouTube'; }
+  }
 }
 
 function switchTop3Month(month) {
@@ -10287,6 +10464,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.saveTeamTokenFromForm   = saveTeamTokenFromForm;
 window.setShortsPl = setShortsPl; window.setShortsFilter = setShortsFilter; window.setShortsSearch = setShortsSearch;
 window.refreshShorts = refreshShorts; window.toggleShortsClip = toggleShortsClip;
+window.autoFillTop3 = autoFillTop3; window.top3DetectFormat = top3DetectFormat;
   window.deleteTeamToken         = deleteTeamToken;
   window.updateTeamTokenStatus   = updateTeamTokenStatus;
 

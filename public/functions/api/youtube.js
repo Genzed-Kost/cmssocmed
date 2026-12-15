@@ -13,6 +13,12 @@
  * GET /api/youtube?playlist=<playlistId> → { ok, title, videos:[{id,title,thumb,duration,url}] }
  * semua video sebuah playlist (halaman playlist + lanjutan/continuation), urutan seperti
  * di YouTube. Dipakai checklist "clip Shorts" di Dashboard. Cache 30 menit (?fresh=1 untuk melewati).
+ *
+ * Top 3 konten otomatis (Statistik), dua langkah agar tiap panggilan ≤ 50 subrequest Cloudflare:
+ * GET /api/youtube?channel=<handle>&month=YYYY-MM[&tab=videos|shorts] → kandidat video yang MUNGKIN terbit di bulan itu
+ *     (dari tab Video channel + RSS), dengan perkiraan tayangan & rentang tanggal [lo, hi].
+ * GET /api/youtube?details=id1,id2,… (maks 15) → tanggal terbit & jumlah tayangan PASTI per video
+ *     (dari halaman tonton). Cache 30 menit.
  * Salinan identik ada di public/functions/api/youtube.js (lihat catatan di news.js).
  */
 const HEADERS = {
@@ -168,6 +174,185 @@ async function playlistInfo(id, fresh) {
   }
 }
 
+/* ── Statistik channel (Top 3 otomatis) ──────────────────────────────── */
+const REL_UNIT_MS = UNIT_MS;
+/* "6 jam lalu" → rentang waktu terbit [lo, hi] (ms). "2 bulan lalu" = 60–90 hari lalu. */
+function relRange(t, now) {
+  const m = (t || '').toLowerCase().match(/(\d+)\s*(detik|second|menit|minute|jam|hour|hari|day|minggu|week|bulan|month|tahun|year)/);
+  if (!m) return null;
+  const n = +m[1], u = REL_UNIT_MS[m[2]];
+  return { lo: now - (n + 1) * u, hi: now - n * u + 36e5 };
+}
+/* "65 rb" / "1,2 jt" / "523" / "1.234" → angka */
+function parseViews(t) {
+  const m = String(t || '').replace(/\u00a0/g, ' ').match(/([\d.,]+)\s*(rb|ribu|jt|juta|m|miliar|k|b)?\b/i);
+  if (!m) return 0;
+  const suf = (m[2] || '').toLowerCase();
+  const mul = { rb: 1e3, ribu: 1e3, k: 1e3, jt: 1e6, juta: 1e6, m: 1e9, miliar: 1e9, b: 1e9 }[suf] || 1;
+  const num = mul > 1 ? parseFloat(m[1].replace(/\./g, '').replace(',', '.')) : parseInt(m[1].replace(/[.,]/g, ''), 10);
+  return Math.round((num || 0) * mul);
+}
+function channelItems(data) {
+  const out = [], seen = new Set();
+  let cont = '';
+  const walk = o => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) { o.forEach(walk); return; }
+    const lv = o.lockupViewModel;
+    if (lv?.contentId && lv.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO' && !seen.has(lv.contentId)) {
+      seen.add(lv.contentId);
+      const md = lv.metadata?.lockupMetadataViewModel;
+      const parts = (md?.metadata?.contentMetadataViewModel?.metadataRows || []).flatMap(r => (r.metadataParts || []).map(p => txt(p.text)));
+      const publishedText = parts.find(p => /lalu|ago/i.test(p)) || '';
+      const viewsText = parts.find(p => p !== publishedText && /\d/.test(p)) || '';
+      out.push({ id: lv.contentId, title: txt(md?.title), viewsText, publishedText });
+    }
+    const vr = o.videoRenderer;
+    if (vr?.videoId && !seen.has(vr.videoId)) {
+      seen.add(vr.videoId);
+      out.push({ id: vr.videoId, title: txt(vr.title), viewsText: txt(vr.viewCountText), publishedText: txt(vr.publishedTimeText) });
+    }
+    const sl = o.shortsLockupViewModel;   // tab Shorts: tanpa tanggal → tanggal dari ?details=
+    const sid = sl?.onTap?.innertubeCommand?.reelWatchEndpoint?.videoId || (sl?.entityId || '').replace(/^shorts-shelf-item-/, '');
+    if (sl && /^[\w-]{11}$/.test(sid) && !seen.has(sid)) {
+      seen.add(sid);
+      const ov = sl.overlayMetadata || {};
+      out.push({ id: sid, title: txt(ov.primaryText), viewsText: txt(ov.secondaryText) || (ov.secondRow?.metadataParts || []).map(p => txt(p.text)).join(' '), publishedText: '', short: true });
+    }
+    const tok = o.continuationCommand?.token;
+    if (tok && !cont) cont = tok;
+    for (const k in o) if (k !== 'lockupViewModel' && k !== 'videoRenderer' && k !== 'shortsLockupViewModel') walk(o[k]);
+  };
+  walk(data);
+  return { items: out, cont };
+}
+function parseRssStats(xml) {
+  return (xml.match(/<entry>[\s\S]*?<\/entry>/g) || []).map(e => {
+    const id = tag(e, 'yt:videoId');
+    const views = +((e.match(/<media:statistics[^>]*views="(\d+)"/) || [])[1] || 0);
+    return id && { id, title: tag(e, 'title'), published: tag(e, 'published'), views };
+  }).filter(Boolean);
+}
+
+async function channelMonth(handle, month, fresh, tab = '') {
+  if (tab !== 'shorts') tab = tab === 'videos' ? 'videos' : '';
+  if (!/^[\w.-]{2,60}$/.test(handle) || !/^\d{4}-\d{2}$/.test(month)) {
+    return new Response(JSON.stringify({ ok: false, error: 'channel / bulan tidak valid' }), { status: 400, headers: HEADERS });
+  }
+  const cache = caches.default;
+  const key = new Request(`https://yt-cache.local/chmonth/${handle.toLowerCase()}/${month}/${tab || 'auto'}`);
+  if (!fresh) { const hit = await cache.match(key); if (hit) return new Response(hit.body, { headers: HEADERS }); }
+  try {
+    const [y, mo] = month.split('-').map(Number);
+    // Batas bulan dalam WIB (UTC+7), dengan kelonggaran 1 hari di kedua sisi
+    const mStart = Date.UTC(y, mo - 1, 1) - 7 * 36e5 - 864e5;
+    const mEnd   = Date.UTC(y, mo, 1) - 7 * 36e5 + 864e5;
+    const now = Date.now();
+    let res = await fetch(`https://www.youtube.com/@${handle}/${tab || 'videos'}`, { headers: YT_HEADERS });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    let html = await res.text();
+    let kind = tab || 'videos';
+    if (tab === 'videos' && !channelItems(initialData(html)).items.some(v => !v.short)) {
+      // Tab Video diminta tapi channel tak punya video panjang (YouTube menampilkan Shorts) → kosong
+      const body = JSON.stringify({ ok: true, handle, month, kind: 'videos', scanned: 0, videos: [] });
+      return new Response(body, { headers: HEADERS });
+    }
+    if (!tab && !channelItems(initialData(html)).items.some(v => !v.short)) {
+      // Channel tanpa video panjang (mis. hanya Shorts) → pakai tab Shorts
+      res = await fetch(`https://www.youtube.com/@${handle}/shorts`, { headers: YT_HEADERS });
+      if (res.ok) { html = await res.text(); kind = 'shorts'; }
+    }
+    const channelId = (html.match(/"externalId":"(UC[\w-]{22})"/) || html.match(/"channelId":"(UC[\w-]{22})"/) || [])[1] || '';
+    const apiKey = (html.match(/"INNERTUBE_API_KEY":"([^"]+)"/) || [])[1];
+    const clientVersion = (html.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/) || [])[1] || '2.20241201.00.00';
+    let { items, cont } = channelItems(initialData(html));
+    const all = [...items];
+    const oldestHi = () => { const r = relRange(all.at(-1)?.publishedText, now); return r ? r.hi : now; };
+    // Lanjutkan halaman sampai video tertua di daftar lebih tua dari awal bulan (maks 12 halaman).
+    // Shorts tidak punya tanggal di daftar → tiap 5 halaman tanggal Shorts terakhir dicek di halaman
+    // tontonnya (maks 25 halaman ≈ 1.200 Shorts). Klien mencari batas bulan lewat ?details=.
+    const isShorts = kind === 'shorts';
+    const maxPages = isShorts ? 25 : 12;
+    const watchDate = async id => {
+      try {
+        const r = await fetch(`https://www.youtube.com/watch?v=${id}`, { headers: YT_HEADERS });
+        const d = (r.ok ? (await r.text()).match(/"publishDate":"([^"]+)"/) : null)?.[1];
+        return d ? Date.parse(d) : 0;
+      } catch { return 0; }
+    };
+    let reachedStart = false;
+    if (isShorts && all.length) { const t = await watchDate(all.at(-1).id); reachedStart = !!t && t < mStart; }
+    for (let page = 0; cont && apiKey && !reachedStart && (isShorts || oldestHi() >= mStart) && page < maxPages; page++) {
+      const r = await fetch(`https://www.youtube.com/youtubei/v1/browse?key=${apiKey}&prettyPrint=false`, {
+        method: 'POST', headers: { ...YT_HEADERS, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion, hl: 'id', gl: 'ID' } }, continuation: cont }),
+      });
+      if (!r.ok) break;
+      const more = channelItems(await r.json());
+      const seen = new Set(all.map(v => v.id));
+      const add = more.items.filter(v => !seen.has(v.id));
+      if (!add.length) break;
+      all.push(...add);
+      cont = more.cont;
+      if (isShorts && (page + 1) % 5 === 0) { const t = await watchDate(all.at(-1).id); reachedStart = !!t && t < mStart; }
+    }
+    // RSS: 15 video terbaru dengan tanggal & tayangan pasti
+    let rss = [];
+    if (channelId) {
+      const r2 = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, { headers: { 'User-Agent': UA } });
+      if (r2.ok) rss = parseRssStats(await r2.text());
+    }
+    const rssById = new Map(rss.map(v => [v.id, v]));
+    const videos = [];
+    for (const v of all) {
+      const ex = rssById.get(v.id);
+      if (ex) {
+        const t = Date.parse(ex.published);
+        if (t >= mStart && t < mEnd) videos.push({ id: v.id, title: v.title || ex.title, viewsText: v.viewsText, views: ex.views || parseViews(v.viewsText), published: ex.published, exact: true });
+        continue;
+      }
+      const rg = relRange(v.publishedText, now);
+      if (!rg || (rg.hi >= mStart && rg.lo < mEnd)) {
+        videos.push({ id: v.id, title: v.title, viewsText: v.viewsText, views: parseViews(v.viewsText), publishedText: v.publishedText, exact: false });
+      }
+    }
+    const body = JSON.stringify({ ok: true, handle, channelId, month, kind, scanned: all.length, fetchedAt: new Date().toISOString(),
+      videos: videos.map(v => kind === 'shorts'
+        ? { ...v, format: 'shorts', url: `https://www.youtube.com/shorts/${v.id}` }
+        : { ...v, format: 'video',  url: `https://www.youtube.com/watch?v=${v.id}` }) });
+    await cache.put(key, new Response(body, { headers: { ...HEADERS, 'Cache-Control': 'public, max-age=1800' } }));
+    return new Response(body, { headers: HEADERS });
+  } catch (e) {
+    return new Response(JSON.stringify({ ok: false, error: e.message, videos: [] }), { status: 502, headers: HEADERS });
+  }
+}
+
+/* Tanggal terbit & tayangan pasti dari halaman tonton (maks 15 video per panggilan — batas 50 subrequest Cloudflare) */
+async function videoDetails(ids) {
+  ids = [...new Set(ids.filter(id => /^[\w-]{11}$/.test(id)))].slice(0, 15);
+  const cache = caches.default;
+  const out = [];
+  for (let i = 0; i < ids.length; i += 10) {
+    const part = await Promise.all(ids.slice(i, i + 10).map(async id => {
+      const key = new Request(`https://yt-cache.local/details/${id}`);
+      const hit = await cache.match(key);
+      if (hit) return hit.json();
+      try {
+        const r = await fetch(`https://www.youtube.com/watch?v=${id}`, { headers: YT_HEADERS });
+        if (!r.ok) return { id, error: `HTTP ${r.status}` };
+        const html = await r.text();
+        const published = (html.match(/"publishDate":"([^"]+)"/) || html.match(/"uploadDate":"([^"]+)"/) || [])[1] || '';
+        const views = +((html.match(/"viewCount":"(\d+)"/) || [])[1] || 0);
+        const d = { id, published, views };
+        if (published) await cache.put(key, new Response(JSON.stringify(d), { headers: { ...HEADERS, 'Cache-Control': 'public, max-age=1800' } }));
+        return d;
+      } catch (e) { return { id, error: e.message }; }
+    }));
+    out.push(...part);
+  }
+  return new Response(JSON.stringify({ ok: true, videos: out }), { headers: HEADERS });
+}
+
 /* Judul & channel satu video lewat oEmbed */
 async function videoInfo(id) {
   if (!/^[\w-]{11}$/.test(id)) return new Response(JSON.stringify({ ok: false, error: 'id tidak valid' }), { status: 400, headers: HEADERS });
@@ -194,6 +379,10 @@ export async function onRequestGet({ request }) {
   if (vid) return videoInfo(vid);
   const pl = (u.searchParams.get('playlist') || '').trim();
   if (pl) return playlistInfo(pl, u.searchParams.has('fresh'));
+  const ch = (u.searchParams.get('channel') || '').trim().replace(/^@/, '');
+  if (ch) return channelMonth(ch, (u.searchParams.get('month') || '').trim(), u.searchParams.has('fresh'), (u.searchParams.get('tab') || '').trim());
+  const det = (u.searchParams.get('details') || '').trim();
+  if (det) return videoDetails(det.split(','));
   const handle = (u.searchParams.get('handle') || 'PenjagaHarapan').replace(/[^\w.-]/g, '').slice(0, 60);
   const cache = caches.default;
   const key = new Request(`https://yt-cache.local/${handle.toLowerCase()}`);

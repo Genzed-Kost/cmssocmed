@@ -4144,3 +4144,11 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
 .stat-dl-head { padding: 6px 12px 4px; font-size: .64rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 /* Menu Download tidak tertutup kartu di bawahnya (kartu header membentuk stacking context) */
 .stat-header-card { position: relative; z-index: 30; }
+
+.top3-auto { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.top3-auto-btn { white-space: nowrap; }
+.sgb-format-sel { flex: 0 0 96px; min-width: 0; }
+.sgb-format { align-self: flex-start; font-size: .64rem; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: #eef2ff; color: #4338ca; }
+.sgb-format-shorts { background: #fef2f2; color: #dc2626; }
+.sgb-format-foto { background: #ecfdf5; color: #047857; }
+.top3-auto-btn:disabled { opacity: .7; cursor: progress; }
