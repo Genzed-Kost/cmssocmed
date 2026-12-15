@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo6i7vq3to5w",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 9-15 Nov '26",
+    "timestamp": "2026-12-15T04:05:43.142Z"
+  },
+  {
     "id": "mxo6hilwc6kwx",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Jangan Tunggu Hutan Terbakar! Pemerintah Harus Bergerak Sebelum Api Datang\" menjadi Published",
     "timestamp": "2026-11-03T08:57:32.167Z"
-  },
-  {
-    "id": "mw093vib4g6t8",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Karhutla Memicu Kekecewaan Publik, Mengapa Protes Masyarakat Makin Besar?\" (tema: Podcast Sitroom) untuk akun 33 Official dijadwalkan 09 Nov 2026",
-    "timestamp": "2026-11-03T05:32:22.211Z"
   }
 ]
