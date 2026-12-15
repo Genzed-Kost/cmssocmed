@@ -348,14 +348,14 @@
         "watchHours": 5605,
         "adImpressions": 28713,
         "erPct": 1.92,
-        "impressions": 320937,
-        "peakViews": 50179,
+        "impressions": 398359,
+        "peakViews": 95402,
         "_fromWeekly": [
           "impressions",
           "peakViews",
           "avgViewsPerVideo"
         ],
-        "_weeks": "3/4",
+        "_weeks": "4/4",
         "avgViewsPerVideo": 14088
       }
     ],
@@ -1326,7 +1326,7 @@
         "updatedBy": "Admin"
       },
       "youtube": {
-        "updatedAt": "2026-12-15T03:18:42.547Z",
+        "updatedAt": "2026-12-15T03:21:46.058Z",
         "updatedBy": "Admin"
       },
       "tiktok": {
@@ -2226,6 +2226,22 @@
         "adImpressions": 11138,
         "peakViews": 49736,
         "erPct": 3.1
+      },
+      {
+        "week": "2026-W48",
+        "jmlVideo": 16,
+        "totalViews": 329384,
+        "uniqueViewers": 96778,
+        "subsEOM": 127096,
+        "subsGained": 6258,
+        "totalLikes": 5153,
+        "totalComments": 34,
+        "totalEngagement": 5309,
+        "watchHours": 4123,
+        "impressions": 77422,
+        "adImpressions": 28519,
+        "peakViews": 95402,
+        "erPct": 1.61
       }
     ],
     "tiktok_w": [
