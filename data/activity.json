@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo4i984iihu6",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-15T03:09:45.652Z"
+  },
+  {
     "id": "mxlfny6ulolkp",
     "user": "Bot YouTube",
     "role": "Sistem",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Solusi Anti-Ribet: Penghentian Pengisian Data Berulang untuk Urus Dokumen\" menjadi Published",
     "timestamp": "2026-10-22T09:20:00.053Z"
-  },
-  {
-    "id": "mvj1of6bnv80z",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-10-22T04:32:18.899Z"
   }
 ]
