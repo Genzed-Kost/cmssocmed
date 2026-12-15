@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo5wb5jwl3rz",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 20-26 Jul '26",
+    "timestamp": "2026-12-15T03:48:40.951Z"
+  },
+  {
     "id": "mxo5cc9zl1nvv",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Presiden Prabowo Geram, Pembakar Hutan Terancam Dicabut Izinnya\" (tema: Podcast Menteri LN) untuk akun 33 Official dijadwalkan 29 Okt 2026",
     "timestamp": "2026-10-29T05:58:41.551Z"
-  },
-  {
-    "id": "mvt4njqjs1kte",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Keunikan Koperasi: \"Beli Mie Sekaligus Jadi Pemilik Perusahaannya\"\" menjadi Published",
-    "timestamp": "2026-10-29T05:53:18.763Z"
   }
 ]
