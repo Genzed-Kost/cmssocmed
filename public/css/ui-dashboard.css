@@ -1,0 +1,116 @@
+/* ══ Gaya Dashboard: panel putih membulat di atas bingkai gelap, kartu terpisah ══
+   Warna tetap warna CMS (navy sidebar + biru). Yang diubah hanya gaya/bentuknya.
+   Hanya aktif saat halaman Dashboard terbuka (body:has(#page-dashboard.active)).
+   Dimuat setelah ui-github.css sehingga menimpa gaya trial GitHub untuk Dashboard.
+   Untuk membatalkan: hapus file ini + <link> ui-dashboard.css di index.html. */
+
+/* ── Bingkai gelap menyatu dengan sidebar ──────────────────────────── */
+body:has(#page-dashboard.active),
+body:has(#page-dashboard.active) .main-wrap { background: var(--sb-bg); }
+body:has(#page-dashboard.active) .topbar { background: var(--sb-bg); border-bottom: none; }
+body:has(#page-dashboard.active) .topbar-title { color: #fff; }
+body:has(#page-dashboard.active) .icon-btn { color: var(--sb-txt); }
+body:has(#page-dashboard.active) .icon-btn:hover { background: var(--sb-hover); color: #fff; }
+body:has(#page-dashboard.active) .clock-time { color: #fff; }
+body:has(#page-dashboard.active) .clock-date { color: var(--sb-txt); }
+body:has(#page-dashboard.active) .topbar-user { border-color: rgba(255,255,255,.14); color: #e2e8f0; }
+
+/* ── Panel putih membulat ──────────────────────────────────────────── */
+#page-dashboard {
+  --d-accent: var(--blue);
+  --d-accent-lt: var(--blue-lt);
+  --d-ink: var(--text);
+  --d-dark: var(--sb-bg);
+  --d-muted: var(--muted);
+  --d-border: var(--bd);
+  --d-subtle: #f8fafc;
+  --d-radius: 16px;
+  background: #fff;
+  color: var(--d-ink);
+  margin: 4px 16px 16px 4px;
+  border-radius: 24px;
+  min-height: calc(100vh - var(--topbar-h, 56px) - 20px);
+}
+#page-dashboard > .page-inner { padding: 22px 24px; }
+
+/* Judul besar + subjudul */
+#page-dashboard .dash-hero { border-bottom: none; padding: 0 0 4px; margin-bottom: 14px; }
+#page-dashboard .dash-hero-greet { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; color: var(--d-ink); }
+#page-dashboard .dash-hero-sub { color: var(--d-muted); font-size: .82rem; margin-top: 2px; }
+
+/* Kartu umum */
+#page-dashboard .card,
+#page-dashboard .dash-month-bar {
+  background: #fff;
+  border: 1px solid var(--d-border);
+  border-radius: var(--d-radius);
+  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+#page-dashboard .card { padding: 18px; }
+#page-dashboard .card-head { border-bottom: 1px solid var(--d-border); }
+#page-dashboard .card-title,
+#page-dashboard .anlp-title { font-size: .92rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--d-ink); }
+#page-dashboard .link-sm { color: var(--d-ink); font-weight: 600; }
+#page-dashboard .link-sm:hover { color: var(--d-accent); text-decoration: none; }
+
+/* Bar periode: abu lembut, kontrol berbentuk pil */
+#page-dashboard .dash-month-bar { background: var(--d-subtle); border-color: transparent; padding: 8px 10px; }
+#page-dashboard .period-sel,
+#page-dashboard .kpi-period-red {
+  background: #fff !important; color: var(--d-ink) !important;
+  border: 1px solid var(--d-border) !important; border-radius: 99px; font-weight: 600;
+}
+#page-dashboard .dash-ticker { background: #fff; border: 1px solid var(--d-border); border-radius: 99px; }
+#page-dashboard .inp-sm { border-radius: 10px; border-color: var(--d-border); }
+
+/* Tombol: utama gelap, lainnya putih bergaris */
+#page-dashboard .btn-sm {
+  border-radius: 10px; background: #fff; color: var(--d-ink);
+  border: 1px solid var(--d-border); box-shadow: none; font-weight: 600;
+}
+#page-dashboard .btn-sm:hover { background: var(--d-subtle); }
+#page-dashboard .btn-sm.blue { background: var(--d-dark); border-color: var(--d-dark); color: #fff; padding-inline: 14px; }
+#page-dashboard .btn-sm.blue:hover { background: #1e293b; }
+
+/* ── Kartu statistik: terpisah, kartu pertama gelap ────────────────── */
+#page-dashboard #dashStatRow {
+  border: none; border-radius: 0; box-shadow: none; gap: 14px;
+  background: transparent; overflow: visible;
+}
+#page-dashboard #dashStatRow .stat-card,
+#page-dashboard #dashStatRow .stat-card + .stat-card {
+  padding: 16px 18px;
+  background: #fff; border: 1px solid var(--d-border); border-radius: var(--d-radius);
+  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+#page-dashboard #dashStatRow .stat-icon {
+  width: 36px; height: 36px; border-radius: 10px; border: none;
+  background: color-mix(in srgb, var(--sc) 12%, #fff); color: var(--sc);
+}
+#page-dashboard #dashStatRow .stat-label { font-size: .78rem; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--d-muted); }
+#page-dashboard #dashStatRow .stat-value { font-weight: 800; letter-spacing: -.01em; }
+#page-dashboard .stat-sub { color: var(--d-muted); }
+#page-dashboard .stat-progress { border-radius: 99px; }
+
+#page-dashboard #dashStatRow .stat-card:first-child {
+  background: var(--d-dark); border-color: var(--d-dark); box-shadow: 0 8px 20px rgba(15,23,42,.18);
+}
+#page-dashboard #dashStatRow .stat-card:first-child .stat-icon { background: rgba(255,255,255,.1); color: #93c5fd; }
+#page-dashboard #dashStatRow .stat-card:first-child .stat-label,
+#page-dashboard #dashStatRow .stat-card:first-child .stat-sub { color: var(--sb-txt); }
+#page-dashboard #dashStatRow .stat-card:first-child .stat-value { color: #fff; }
+#page-dashboard #dashStatRow .stat-card:first-child .stat-pct { color: #93c5fd; }
+#page-dashboard #dashStatRow .stat-card:first-child .stat-progress { background: rgba(255,255,255,.12); }
+#page-dashboard #dashStatRow .stat-card:first-child .stat-progress i { background: #60a5fa; }
+
+/* KPI & kartu konten */
+#page-dashboard .kpi-item { border-radius: 10px; }
+#page-dashboard .kpi-item:hover { background: var(--d-subtle); }
+#page-dashboard .dash-content-card { border-radius: 12px; border-color: var(--d-border); }
+#page-dashboard .dash-content-card:hover { border-color: var(--d-accent); }
+
+/* HP: panel tanpa margin lebar */
+@media (max-width: 768px) {
+  #page-dashboard { margin: 0 8px 8px; border-radius: 18px; }
+  #page-dashboard > .page-inner { padding: 16px; }
+}
