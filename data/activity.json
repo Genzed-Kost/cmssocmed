@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxo6hilwc6kwx",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — 2-8 Nov '26",
+    "timestamp": "2026-12-15T04:05:10.388Z"
+  },
+  {
     "id": "mxo6gn9bic2un",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Karhutla Memicu Kekecewaan Publik, Mengapa Protes Masyarakat Makin Besar?\" (tema: Podcast Sitroom) untuk akun 33 Official dijadwalkan 09 Nov 2026",
     "timestamp": "2026-11-03T05:32:22.211Z"
-  },
-  {
-    "id": "mw092r794zlpq",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Salah Kelola Hutan Jadi Komoditas, Gambut Indonesia Makin Rentan Terbakar\" (tema: Podcast Sitroom) untuk akun 33 Official dijadwalkan 06 Nov 2026",
-    "timestamp": "2026-11-03T05:31:29.973Z"
   }
 ]
