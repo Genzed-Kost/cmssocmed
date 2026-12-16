@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxprg9x89x4dj",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Podcast Lenong Betawi\" — Podcast JA",
+    "timestamp": "2026-12-16T06:39:50.588Z"
+  },
+  {
     "id": "mxprg2oziltph",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Perkara Hukum Jangan Bolak-Balik Tanpa Kepastian\" menjadi Published",
     "timestamp": "2026-11-16T05:06:20.367Z"
-  },
-  {
-    "id": "mwirmpvi0bz6f",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"21:24–23:58 | Penjajah Memetakan Pegunungan untuk Menguasai Produksi Perkebunan\" menjadi Published",
-    "timestamp": "2026-11-16T04:30:45.630Z"
   }
 ]
