@@ -1,22 +1,22 @@
 /* ══ Gaya Dashboard: panel putih membulat di atas bingkai gelap, kartu terpisah ══
    Warna tetap warna CMS (navy sidebar + biru). Yang diubah hanya gaya/bentuknya.
-   Hanya aktif saat halaman Dashboard terbuka (body:has(#page-dashboard.active)).
-   Dimuat setelah ui-github.css sehingga menimpa gaya trial GitHub untuk Dashboard.
+   Berlaku di SEMUA halaman (#pageContent > .page), bukan hanya Dashboard.
+   Dimuat setelah ui-github.css sehingga menimpa gaya trial GitHub.
    Untuk membatalkan: hapus file ini + <link> ui-dashboard.css di index.html. */
 
 /* ── Bingkai gelap menyatu dengan sidebar ──────────────────────────── */
-body:has(#page-dashboard.active),
-body:has(#page-dashboard.active) .main-wrap { background: var(--sb-bg); }
-body:has(#page-dashboard.active) .topbar { background: var(--sb-bg); border-bottom: none; }
-body:has(#page-dashboard.active) .topbar-title { color: #fff; }
-body:has(#page-dashboard.active) .icon-btn { color: var(--sb-txt); }
-body:has(#page-dashboard.active) .icon-btn:hover { background: var(--sb-hover); color: #fff; }
-body:has(#page-dashboard.active) .clock-time { color: #fff; }
-body:has(#page-dashboard.active) .clock-date { color: var(--sb-txt); }
-body:has(#page-dashboard.active) .topbar-user { border-color: rgba(255,255,255,.14); color: #e2e8f0; }
+body:has(.page.active),
+body:has(.page.active) .main-wrap { background: var(--sb-bg); }
+body:has(.page.active) .topbar { background: var(--sb-bg); border-bottom: none; }
+body:has(.page.active) .topbar-title { color: #fff; }
+body:has(.page.active) .icon-btn { color: var(--sb-txt); }
+body:has(.page.active) .icon-btn:hover { background: var(--sb-hover); color: #fff; }
+body:has(.page.active) .clock-time { color: #fff; }
+body:has(.page.active) .clock-date { color: var(--sb-txt); }
+body:has(.page.active) .topbar-user { border-color: rgba(255,255,255,.14); color: #e2e8f0; }
 
 /* ── Panel putih membulat ──────────────────────────────────────────── */
-#page-dashboard {
+#pageContent > .page {
   --d-accent: var(--blue);
   --d-accent-lt: var(--blue-lt);
   --d-ink: var(--text);
@@ -31,53 +31,53 @@ body:has(#page-dashboard.active) .topbar-user { border-color: rgba(255,255,255,.
   border-radius: 24px;
   min-height: calc(100vh - var(--topbar-h, 56px) - 20px);
 }
-#page-dashboard > .page-inner { padding: 22px 24px; }
+#pageContent > .page > .page-inner { padding: 22px 24px; }
 
 /* Judul besar + subjudul */
-#page-dashboard .dash-hero { border-bottom: none; padding: 0 0 4px; margin-bottom: 14px; }
-#page-dashboard .dash-hero-greet { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; color: var(--d-ink); }
-#page-dashboard .dash-hero-sub { color: var(--d-muted); font-size: .82rem; margin-top: 2px; }
+#pageContent .page .dash-hero { border-bottom: none; padding: 0 0 4px; margin-bottom: 14px; }
+#pageContent .page .dash-hero-greet { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; color: var(--d-ink); }
+#pageContent .page .dash-hero-sub { color: var(--d-muted); font-size: .82rem; margin-top: 2px; }
 
 /* Kartu umum */
-#page-dashboard .card,
-#page-dashboard .dash-month-bar {
+#pageContent .page .card,
+#pageContent .page .dash-month-bar {
   background: #fff;
   border: 1px solid var(--d-border);
   border-radius: var(--d-radius);
   box-shadow: 0 1px 2px rgba(15,23,42,.04);
 }
-#page-dashboard .card { padding: 18px; }
-#page-dashboard .card-head { border-bottom: 1px solid var(--d-border); }
-#page-dashboard .card-title,
-#page-dashboard .anlp-title { font-size: .92rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--d-ink); }
-#page-dashboard .link-sm { color: var(--d-ink); font-weight: 600; }
-#page-dashboard .link-sm:hover { color: var(--d-accent); text-decoration: none; }
+#pageContent .page .card { padding: 18px; }
+#pageContent .page .card-head { border-bottom: 1px solid var(--d-border); }
+#pageContent .page .card-title,
+#pageContent .page .anlp-title { font-size: .92rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--d-ink); }
+#pageContent .page .link-sm { color: var(--d-ink); font-weight: 600; }
+#pageContent .page .link-sm:hover { color: var(--d-accent); text-decoration: none; }
 
 /* Bar periode: abu lembut, kontrol berbentuk pil */
-#page-dashboard .dash-month-bar { background: var(--d-subtle); border-color: transparent; padding: 8px 10px; }
-#page-dashboard .period-sel,
-#page-dashboard .kpi-period-red {
+#pageContent .page .dash-month-bar { background: var(--d-subtle); border-color: transparent; padding: 8px 10px; }
+#pageContent .page .period-sel,
+#pageContent .page .kpi-period-red {
   background: #fff !important; color: var(--d-ink) !important;
   border: 1px solid var(--d-border) !important; border-radius: 99px; font-weight: 600;
 }
-#page-dashboard .dash-ticker { background: #fff; border: 1px solid var(--d-border); border-radius: 99px; }
-#page-dashboard .inp-sm { border-radius: 10px; border-color: var(--d-border); }
+#pageContent .page .dash-ticker { background: #fff; border: 1px solid var(--d-border); border-radius: 99px; }
+#pageContent .page .inp-sm { border-radius: 10px; border-color: var(--d-border); }
 
 /* Tombol: utama gelap, lainnya putih bergaris */
-#page-dashboard .btn-sm {
+#pageContent .page .btn-sm {
   border-radius: 10px; background: #fff; color: var(--d-ink);
   border: 1px solid var(--d-border); box-shadow: none; font-weight: 600;
 }
-#page-dashboard .btn-sm:hover { background: var(--d-subtle); }
-#page-dashboard .btn-sm.blue { background: var(--d-dark); border-color: var(--d-dark); color: #fff; padding-inline: 14px; }
-#page-dashboard .btn-sm.blue:hover { background: #1e293b; }
+#pageContent .page .btn-sm:hover { background: var(--d-subtle); }
+#pageContent .page .btn-sm.blue { background: var(--d-dark); border-color: var(--d-dark); color: #fff; padding-inline: 14px; }
+#pageContent .page .btn-sm.blue:hover { background: #1e293b; }
 
 /* ── Baris grafik: donat Konten Bulan Ini + batang KPI Harian ──────── */
 .dash-chart-row {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   gap: 14px; margin-bottom: 14px;
 }
-#page-dashboard .dash-chart-row .card { margin: 0; display: flex; flex-direction: column; }
+#pageContent .page .dash-chart-row .card { margin: 0; display: flex; flex-direction: column; }
 .dash-team-chip {
   display: inline-flex; align-items: center; gap: 5px; margin-left: auto;
   font-size: .74rem; color: var(--muted); background: #f1f5f9;
@@ -109,13 +109,13 @@ body:has(#page-dashboard.active) .topbar-user { border-color: rgba(255,255,255,.
 }
 
 /* KPI & kartu konten */
-#page-dashboard .kpi-item { border-radius: 10px; }
-#page-dashboard .kpi-item:hover { background: var(--d-subtle); }
-#page-dashboard .dash-content-card { border-radius: 12px; border-color: var(--d-border); }
-#page-dashboard .dash-content-card:hover { border-color: var(--d-accent); }
+#pageContent .page .kpi-item { border-radius: 10px; }
+#pageContent .page .kpi-item:hover { background: var(--d-subtle); }
+#pageContent .page .dash-content-card { border-radius: 12px; border-color: var(--d-border); }
+#pageContent .page .dash-content-card:hover { border-color: var(--d-accent); }
 
 /* ── Clip Shorts YouTube ───────────────────────────────────────────── */
-#page-dashboard .shorts-card { margin-bottom: 14px; }
+#pageContent .page .shorts-card { margin-bottom: 14px; }
 .shorts-head { flex-wrap: wrap; gap: 10px; }
 .shorts-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .shorts-tab {
@@ -151,6 +151,6 @@ body:has(#page-dashboard.active) .topbar-user { border-color: rgba(255,255,255,.
 
 /* HP: panel tanpa margin lebar */
 @media (max-width: 768px) {
-  #page-dashboard { margin: 0 8px 8px; border-radius: 18px; }
-  #page-dashboard > .page-inner { padding: 16px; }
+  #pageContent > .page { margin: 0 8px 8px; border-radius: 18px; }
+  #pageContent > .page > .page-inner { padding: 16px; }
 }
