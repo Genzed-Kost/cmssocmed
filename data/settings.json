@@ -1,10 +1,10 @@
 {
   "kpi": {
-    "penjaga-harapan": 0,
-    "33-official": 2,
+    "penjaga-harapan": 23,
+    "33-official": 4,
     "jaga-asa": 1,
-    "warga-negara": 0,
-    "republik-receh": 0,
+    "warga-negara": 3,
+    "republik-receh": 3,
     "jejak-data": 0
   },
   "users": [
@@ -1044,8 +1044,19 @@
   ],
   "kpiPlatform": {
     "penjaga-harapan": {
-      "instagram": 5,
-      "tiktok": 4
+      "instagram": 8,
+      "tiktok": 5,
+      "youtube": 10
+    },
+    "33-official": {
+      "instagram": 2,
+      "tiktok": 2
+    },
+    "warga-negara": {
+      "instagram": 3
+    },
+    "republik-receh": {
+      "instagram": 3
     }
   }
 }
