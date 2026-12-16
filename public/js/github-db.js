@@ -50,6 +50,7 @@ class GitHubDB {
       const res = await fetch(`${DB_API}/status`, { headers: { Accept: 'application/json' } });
       const j = await this._json(res);
       this._server = !!(res.ok && j.configured);
+      this._status = j;   // { configured, gemini, wa } — kunci yang tersedia di server
     } catch { this._server = false; }
     return this._server;
   }

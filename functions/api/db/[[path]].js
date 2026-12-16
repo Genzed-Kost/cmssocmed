@@ -11,12 +11,23 @@
  *                                     (bila kosong, CHAT_SECRET dipakai)
  *   - GITHUB_REPO   (opsional)       "owner/repo", default Genzed-Kost/cmssocmed
  *   - GITHUB_BRANCH (opsional)       default main
+ *   - GEMINI_KEY    (secret, opsional) kunci Gemini untuk fitur AI (tidak lagi di settings.json)
+ *   - FONNTE_TOKEN  (secret, opsional) token Fonnte untuk notifikasi WhatsApp
+ *   - Binding D1 CHAT_DB (sudah ada untuk pesan) dipakai mencatat percobaan login gagal
  *
  * Rute:
  *   POST /api/db/login             { name, password } → { token, name, role }
  *   GET  /api/db/file?path=data/…  isi file (format GitHub contents API: content base64 + sha)
  *   PUT  /api/db/file              { path, content(base64), sha?, message } — butuh sesi login
- *   GET  /api/db/status            { ok, configured } — untuk cek apakah server siap
+ *   GET  /api/db/status            { ok, configured, gemini, wa } — untuk cek apakah server siap
+ *   *    /api/db/gemini/v1beta/…   proksi Gemini (butuh sesi login; kunci ditambahkan server)
+ *   POST /api/db/wa                proksi kirim WhatsApp Fonnte (butuh sesi login)
+ *
+ * Password: hash PBKDF2-SHA256 (20.000 iterasi, salt acak per orang) berformat
+ *   pbkdf2$20000$<salt>$<hash>. Hash lama (SHA-256 + salt tetap) masih diterima dan
+ *   otomatis diganti ke format baru saat orangnya berhasil login.
+ * Login dibatasi: 10 gagal per nama / 30 gagal per IP dalam 15 menit → dikunci 15 menit.
+ * Sesi dicek ulang tiap menulis: orang yang dihapus/diganti password-nya langsung tidak bisa menulis.
  *
  * Aturan tulis: hanya file di bawah data/. Perubahan daftar user, admin & password di
  * data/settings.json hanya boleh oleh role admin / administrator.
@@ -55,8 +66,68 @@ function safeEq(a, b) {
 }
 const secretOf = env => env.DB_SECRET || env.CHAT_SECRET || '';
 
+/* ── Password ─────────────────────────────────────────────────────────── */
+// 20.000 iterasi ≈ 4 ms CPU — tetap di bawah batas 10 ms paket gratis Cloudflare
+const PBKDF2_ITER = 20000;
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function pbkdf2(pw, salt, iter) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+}
+async function makePwHash(pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `pbkdf2$${PBKDF2_ITER}$${b64(salt)}$${await pbkdf2(pw, salt, PBKDF2_ITER)}`;
+}
+const isLegacyHash = h => !String(h || '').startsWith('pbkdf2$');
+async function verifyPw(pw, stored) {
+  stored = String(stored || '');
+  if (!stored) return false;
+  if (isLegacyHash(stored)) return safeEq(await sha256hex(pw + ':cmsph:2024'), stored);
+  const [, iter, salt, hash] = stored.split('$');
+  if (!(+iter > 0 && +iter <= 100000) || !salt || !hash) return false;
+  return safeEq(await pbkdf2(pw, unb64(salt), +iter), hash);
+}
+/* Sidik hash: berubah bila password diganti → sesi lama otomatis tidak berlaku */
+const pwVersion = async h => (await sha256hex('pv:' + String(h || ''))).slice(0, 12);
+
+/* ── Batas percobaan login (D1 CHAT_DB bila ada) ──────────────────────── */
+const RL_WINDOW = 15 * 60 * 1000, RL_NAME = 10, RL_IP = 30;
+async function rlKeys(request, name) {
+  const ip = request.headers.get('CF-Connecting-IP') || '0';
+  return [['n:' + await sha256hex(low(name)), RL_NAME], ['i:' + await sha256hex(ip), RL_IP]];
+}
+async function rlEnsure(db) {
+  await db.prepare('CREATE TABLE IF NOT EXISTS login_fail (k TEXT PRIMARY KEY, c INTEGER NOT NULL, t INTEGER NOT NULL)').run();
+}
+async function rlBlocked(env, keys) {
+  const db = env.CHAT_DB; if (!db) return false;
+  try {
+    await rlEnsure(db);
+    for (const [k, max] of keys) {
+      const r = await db.prepare('SELECT c, t FROM login_fail WHERE k = ?').bind(k).first();
+      if (r && Date.now() - r.t < RL_WINDOW && r.c >= max) return true;
+    }
+  } catch { /* tabel/DB bermasalah → jangan blokir login */ }
+  return false;
+}
+async function rlFail(env, keys) {
+  const db = env.CHAT_DB; if (!db) return;
+  const now = Date.now();
+  try {
+    for (const [k] of keys) {
+      await db.prepare(`INSERT INTO login_fail (k, c, t) VALUES (?1, 1, ?2)
+        ON CONFLICT(k) DO UPDATE SET c = CASE WHEN ?2 - t > ?3 THEN 1 ELSE c + 1 END,
+                                     t = CASE WHEN ?2 - t > ?3 THEN ?2 ELSE t END`).bind(k, now, RL_WINDOW).run();
+    }
+  } catch {}
+}
+async function rlReset(env, key) {
+  try { await env.CHAT_DB?.prepare('DELETE FROM login_fail WHERE k = ?').bind(key).run(); } catch {}
+}
+
 async function makeToken(env, user) {
-  const payload = b64urlStr(JSON.stringify({ n: user.name, r: user.role, exp: Math.floor(Date.now() / 1000) + TOKEN_TTL, k: 'db' }));
+  const payload = b64urlStr(JSON.stringify({ n: user.name, r: user.role, exp: Math.floor(Date.now() / 1000) + TOKEN_TTL, k: 'db', pv: await pwVersion(user.hash) }));
   return payload + '.' + await hmac(secretOf(env), payload);
 }
 async function readToken(env, token) {
@@ -66,7 +137,7 @@ async function readToken(env, token) {
   try {
     const p = JSON.parse(fromB64url(payload));
     if (p.k !== 'db' || !p.exp || p.exp < Date.now() / 1000) return null;
-    return { name: p.n, role: low(p.r) || 'creator' };
+    return { name: p.n, role: low(p.r) || 'creator', pv: p.pv || '' };
   } catch { return null; }
 }
 
@@ -115,6 +186,38 @@ function cleanPath(p) {
 }
 
 const PROTECTED_KEYS = ['users', 'adminName', 'adminHash'];
+
+/* Sesi + cek ulang ke daftar tim terbaru: user masih ada? password belum diganti?
+   Role diambil dari settings terbaru, bukan dari token. */
+async function requireUser(env, request, settings) {
+  const raw = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const tok = await readToken(env, raw);
+  if (!tok) return null;
+  if (!settings) settings = (await readJsonFile(env, 'data/settings.json')).data;
+  const u = teamList(settings).find(x => low(x.name) === low(tok.name));
+  if (!u || !u.hash) return null;
+  if (tok.pv && tok.pv !== await pwVersion(u.hash)) return null;
+  return { name: u.name, role: u.role };
+}
+
+/* Ganti hash lama (SHA-256) ke PBKDF2 di settings.json; gagal tidak masalah (dicoba lagi lain kali) */
+async function upgradeHash(env, settings, sha, name, pw) {
+  const newHash = await makePwHash(pw);
+  const next = JSON.parse(JSON.stringify(settings));
+  if (next.adminName && low(next.adminName) === low(name)) next.adminHash = newHash;
+  else {
+    const u = (next.users || []).find(x => x && typeof x === 'object' && low(x.name) === low(name));
+    if (!u) return null;
+    u.passwordHash = newHash;
+  }
+  const { branch } = repoOf(env);
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(next, null, 2))));
+  const res = await gh(env, 'data/settings.json', { method: 'PUT', body: JSON.stringify({
+    message: `Keamanan: perbarui hash password [${String(name).replace(/[\r\n]/g, ' ').slice(0, 60)}]`, content, sha, branch }) });
+  return res.ok ? newHash : null;
+}
+
+const GEMINI_PATH = /^v1beta\/models(\/[\w.-]+:(generateContent|countTokens|streamGenerateContent))?$/;
 const canManageUsers = role => role === 'admin' || role === 'administrator';
 
 /* ── handler ──────────────────────────────────────────────────────────── */
@@ -124,7 +227,7 @@ export async function onRequest({ request, env, params }) {
   const method = request.method;
   const configured = !!(env.GITHUB_TOKEN && secretOf(env));
 
-  if (route === '/status') return J({ ok: true, configured });
+  if (route === '/status') return J({ ok: true, configured, gemini: !!env.GEMINI_KEY, wa: !!env.FONNTE_TOKEN });
   if (!configured) {
     return err('Penyimpanan server belum diaktifkan di Cloudflare (butuh GITHUB_TOKEN & DB_SECRET).', 503, { code: 'not_configured' });
   }
@@ -134,11 +237,47 @@ export async function onRequest({ request, env, params }) {
     if (route === '/login' && method === 'POST') {
       const { name, password } = await request.json().catch(() => ({}));
       if (!name || !password) return err('Nama dan password wajib diisi');
-      const { data: settings } = await readJsonFile(env, 'data/settings.json');
+      const keys = await rlKeys(request, name);
+      if (await rlBlocked(env, keys)) return err('Terlalu banyak percobaan login. Coba lagi 15 menit lagi.', 429, { code: 'rate_limit' });
+      const { data: settings, sha } = await readJsonFile(env, 'data/settings.json');
       const u = teamList(settings).find(x => low(x.name) === low(name));
-      if (!u || !u.hash) return err('Nama tidak terdaftar', 401);
-      if (!safeEq(await sha256hex(password + ':cmsph:2024'), String(u.hash))) return err('Password salah', 401);
+      if (!u || !u.hash) { await rlFail(env, keys); return err('Nama tidak terdaftar', 401); }
+      if (!(await verifyPw(password, u.hash))) { await rlFail(env, keys); return err('Password salah', 401); }
+      await rlReset(env, keys[0][0]);
+      if (isLegacyHash(u.hash)) {
+        const upgraded = await upgradeHash(env, settings, sha, u.name, password).catch(() => null);
+        if (upgraded) u.hash = upgraded;
+      }
       return J({ token: await makeToken(env, u), name: u.name, role: u.role, exp: Date.now() + TOKEN_TTL * 1000 });
+    }
+
+    /* Proksi Gemini — kunci hanya ada di server */
+    if (route.startsWith('/gemini/')) {
+      if (!env.GEMINI_KEY) return err('Kunci Gemini belum dipasang di server', 503, { code: 'no_key' });
+      const me = await requireUser(env, request);
+      if (!me) return err('Sesi habis, silakan login ulang', 401, { code: 'auth' });
+      const sub = route.slice('/gemini/'.length);
+      if (!GEMINI_PATH.test(sub)) return err('Rute Gemini tidak diizinkan', 403);
+      const q = new URLSearchParams(url.search); q.delete('key'); q.set('key', env.GEMINI_KEY);
+      const res = await fetch(`https://generativelanguage.googleapis.com/${sub}?${q}`, {
+        method: method === 'POST' ? 'POST' : 'GET',
+        headers: { 'Content-Type': 'application/json' },
+        body: method === 'POST' ? await request.text() : undefined,
+      });
+      return new Response(res.body, { status: res.status, headers: { 'Content-Type': res.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' } });
+    }
+
+    /* Proksi kirim WhatsApp (Fonnte) */
+    if (route === '/wa' && method === 'POST') {
+      if (!env.FONNTE_TOKEN) return err('Token Fonnte belum dipasang di server', 503, { code: 'no_key' });
+      const me = await requireUser(env, request);
+      if (!me) return err('Sesi habis, silakan login ulang', 401, { code: 'auth' });
+      const inF = await request.formData();
+      const fd = new FormData();
+      fd.append('target', String(inF.get('target') || '').replace(/[^\d,]/g, '').slice(0, 200));
+      fd.append('message', String(inF.get('message') || '').slice(0, 4000));
+      const res = await fetch('https://api.fonnte.com/send', { method: 'POST', headers: { Authorization: env.FONNTE_TOKEN }, body: fd });
+      return new Response(res.body, { status: res.status, headers: { 'Content-Type': res.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' } });
     }
 
     if (route === '/file' && method === 'GET') {
@@ -153,10 +292,10 @@ export async function onRequest({ request, env, params }) {
     }
 
     if (route === '/file' && method === 'PUT') {
-      const raw = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-      const me  = await readToken(env, raw);
-      if (!me) return err('Sesi habis, silakan login ulang', 401, { code: 'auth' });
       if (+(request.headers.get('Content-Length') || 0) > MAX_BODY) return err('File terlalu besar', 413);
+      const { data: curSettings } = await readJsonFile(env, 'data/settings.json');
+      const me = await requireUser(env, request, curSettings);
+      if (!me) return err('Sesi habis atau akun tidak berlaku lagi, silakan login ulang', 401, { code: 'auth' });
 
       const body = await request.json().catch(() => null);
       const path = cleanPath(body?.path);
@@ -168,7 +307,7 @@ export async function onRequest({ request, env, params }) {
         let next;
         try { next = JSON.parse(decodeURIComponent(escape(atob(body.content.replace(/\s/g, ''))))); }
         catch { return err('settings.json tidak valid'); }
-        const { data: cur } = await readJsonFile(env, path);
+        const cur = curSettings;
         const changed = PROTECTED_KEYS.filter(k => JSON.stringify(cur?.[k] ?? null) !== JSON.stringify(next?.[k] ?? null));
         if (changed.length) return err('Hanya Admin yang boleh mengubah daftar user & password', 403, { code: 'forbidden' });
       }

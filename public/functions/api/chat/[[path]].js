@@ -38,6 +38,18 @@ async function hmac(secret, data) {
   const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return b64url(await crypto.subtle.sign('HMAC', key, enc.encode(data)));
 }
+/* Verifikasi password: format baru PBKDF2 (pbkdf2$iter$salt$hash) atau hash lama SHA-256 */
+async function verifyPw(pw, stored) {
+  stored = String(stored || '');
+  if (!stored) return false;
+  if (!stored.startsWith('pbkdf2$')) return (await sha256hex(pw + ':cmsph:2024')) === stored;
+  const [, iter, salt, hash] = stored.split('$');
+  if (!(+iter > 0 && +iter <= 100000) || !salt || !hash) return false;
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: Uint8Array.from(atob(salt), c => c.charCodeAt(0)), iterations: +iter }, key, 256);
+  return btoa(String.fromCharCode(...new Uint8Array(bits))) === hash;
+}
+
 async function makeToken(env, user) {
   const payload = b64urlStr(JSON.stringify({ n: user.name, r: user.role, exp: Math.floor(Date.now() / 1000) + TOKEN_TTL }));
   return payload + '.' + await hmac(env.CHAT_SECRET, payload);
@@ -112,7 +124,7 @@ export async function onRequest({ request, env, params }) {
       const team = teamList(await loadSettings(env));
       const u = team.find(x => low(x.name) === low(name));
       if (!u || !u.hash) return err('Nama tidak terdaftar', 401);
-      if (await sha256hex(password + ':cmsph:2024') !== u.hash) return err('Password salah', 401);
+      if (!(await verifyPw(password, u.hash))) return err('Password salah', 401);
       return J({ token: await makeToken(env, u), name: u.name, role: u.role });
     }
 

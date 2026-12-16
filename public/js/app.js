@@ -12,7 +12,27 @@ const DEFAULT_REPO = { owner: 'Genzed-Kost', repo: 'cmssocmed', branch: 'main' }
 /* ── Constants ───────────────────────────────────────────────────────────── */
 /* Gemini key disimpan di localStorage (bukan hardcode) — diisi admin di API Setup */
 const GEMINI_LS_KEY = 'cmsph_gemini_v1';
-function getGeminiKey()     { return localStorage.getItem(GEMINI_LS_KEY) || ''; }
+/* Kunci di server (secret Cloudflare): bila perangkat tidak punya kunci sendiri, kode AI/WA memakai
+   penanda SRV_KEY dan permintaannya dialihkan ke /api/db/gemini atau /api/db/wa. */
+const SRV_KEY = '__server__';
+const _srvHas = k => !!window.db?._status?.[k];
+(function routeKeysThroughServer() {
+  const orig = window.fetch.bind(window);
+  const bearer = () => ({ Authorization: 'Bearer ' + (window.db?.getSession?.()?.token || '') });
+  window.fetch = function (input, init = {}) {
+    const u = typeof input === 'string' ? input : (input?.url || '');
+    if (u.startsWith('https://generativelanguage.googleapis.com/') && u.includes('key=' + SRV_KEY)) {
+      const x = new URL(u); x.searchParams.delete('key');
+      return orig('/api/db/gemini' + x.pathname + x.search, { ...init, headers: { ...(init.headers || {}), ...bearer() } });
+    }
+    if (u === 'https://api.fonnte.com/send' && init.headers?.Authorization === SRV_KEY) {
+      return orig('/api/db/wa', { ...init, headers: bearer() });
+    }
+    return orig(input, init);
+  };
+})();
+function getLocalGeminiKey() { return localStorage.getItem(GEMINI_LS_KEY) || ''; }
+function getGeminiKey()     { return getLocalGeminiKey() || (_srvHas('gemini') ? SRV_KEY : ''); }
 function saveGeminiKey(key) { key ? localStorage.setItem(GEMINI_LS_KEY, key) : localStorage.removeItem(GEMINI_LS_KEY); }
 
 /* Claude AI key (Anthropic) */
@@ -582,12 +602,33 @@ function getContentKey() {
    AUTH SYSTEM
    ══════════════════════════════════════════════════════════════════════════ */
 
+/* Hash lama (SHA-256 + salt tetap) — hanya untuk memeriksa password yang belum diperbarui */
 async function hashPw(pw) {
   const buf = await crypto.subtle.digest(
     'SHA-256', new TextEncoder().encode(pw + ':cmsph:2024')
   );
   return Array.from(new Uint8Array(buf))
     .map(b => b.toString(16).padStart(2, '0')).join('');
+}
+/* Hash baru: PBKDF2-SHA256, salt acak per orang → pbkdf2$20000$<salt>$<hash>
+   (sama dengan server /api/db; 20.000 iterasi agar muat di batas CPU gratis Cloudflare) */
+const PW_ITER = 20000;
+const _b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+async function _pbkdf2(pw, salt, iter) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return _b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+}
+async function makePwHash(pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `pbkdf2$${PW_ITER}$${_b64(salt)}$${await _pbkdf2(pw, salt, PW_ITER)}`;
+}
+async function verifyPw(pw, stored) {
+  stored = String(stored || '');
+  if (!stored || !pw) return false;
+  if (!stored.startsWith('pbkdf2$')) return (await hashPw(pw)) === stored;
+  const [, iter, salt, hash] = stored.split('$');
+  if (!(+iter > 0 && +iter <= 100000) || !salt || !hash) return false;
+  return (await _pbkdf2(pw, Uint8Array.from(atob(salt), c => c.charCodeAt(0)), +iter)) === hash;
 }
 
 function getAuth()    { try { return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch { return null; } }
@@ -860,8 +901,7 @@ async function doLogin() {
 
     if (isAdm) {
       if (!pw) { toast('Masukkan password', 'error'); return; }
-      const hash = await hashPw(pw);
-      if (hash !== auth?.adminHash) {
+      if (!(await verifyPw(pw, auth?.adminHash))) {
         const a = _recordFailedAttempt();
         shakeAndToast(a.lockedUntil
           ? '🔒 Terlalu banyak percobaan — akun dikunci 5 menit.'
@@ -902,8 +942,7 @@ async function doLogin() {
       if (!pw) { toast('Masukkan password', 'error'); return; }
 
       if (userObj.passwordHash) {
-        const hash = await hashPw(pw);
-        if (hash !== userObj.passwordHash) {
+        if (!(await verifyPw(pw, userObj.passwordHash))) {
           const a = _recordFailedAttempt();
           shakeAndToast(a.lockedUntil
             ? '🔒 Terlalu banyak percobaan — akun dikunci 5 menit.'
@@ -1092,17 +1131,8 @@ function _syncApiKeysFromSettings() {
   // teamToken di settings.json tidak dipakai lagi (token kini di server Cloudflare)
   _purgeTeamTokenCache();
 
-  // ── Auto-apply API keys dari settings.json → localStorage (jika belum ada) ──
-  // Admin simpan sekali → semua device otomatis punya key tanpa input manual.
-  if (state.settings?.geminiKey && !getGeminiKey()) {
-    saveGeminiKey(_decodeToken(state.settings.geminiKey));
-  }
-  if (state.settings?.claudeKey && !getClaudeKey()) {
-    saveClaudeKey(_decodeToken(state.settings.claudeKey));
-  }
-  if (state.settings?.fonnte && !getWaToken()) {
-    saveWaToken(_decodeToken(state.settings.fonnte));
-  }
+  // Kunci API tidak lagi dibagikan lewat settings.json (repo publik): Gemini & Fonnte kini
+  // dipasang sebagai secret di Cloudflare dan dipakai lewat server (/api/db/gemini, /api/db/wa).
 }
 
 /**
@@ -1266,7 +1296,8 @@ async function loadAndRenderActivity() {
 
 /* ── WhatsApp Notification ──────────────────────────────────────────────── */
 const WA_TOKEN_KEY = 'cmsph_wa_token';
-function getWaToken() { return localStorage.getItem(WA_TOKEN_KEY) || ''; }
+function getLocalWaToken() { return localStorage.getItem(WA_TOKEN_KEY) || ''; }
+function getWaToken() { return getLocalWaToken() || (_srvHas('wa') ? SRV_KEY : ''); }
 function saveWaToken(t) { if (t) localStorage.setItem(WA_TOKEN_KEY, t); else localStorage.removeItem(WA_TOKEN_KEY); }
 
 /* Pesan WA dinamis berdasarkan STATUS konten saat creator dipilih */
@@ -4770,7 +4801,7 @@ function renderApiSetup() {
   renderCustomAccountsAdmin();
   renderProgramsAdmin();
   // Gemini key
-  sv('cfgGeminiKey', getGeminiKey());
+  sv('cfgGeminiKey', getLocalGeminiKey());
   updateGeminiStatus();
 
   // Claude key
@@ -4794,7 +4825,8 @@ function renderApiSetup() {
 function updateGeminiStatus() {
   const el  = $('geminiKeyStatus');
   const has = !!getGeminiKey();
-  if (el) { el.textContent = has ? 'Terkonfigurasi' : 'Belum diisi'; el.className = 'badge-status' + (has ? ' ok' : ''); }
+  const lbl = getLocalGeminiKey() ? 'Terkonfigurasi' : has ? 'Dari server' : 'Belum diisi';
+  if (el) { el.textContent = lbl; el.className = 'badge-status' + (has ? ' ok' : ''); }
 }
 
 /* Claude key */
@@ -4808,7 +4840,8 @@ function updateClaudeStatus() {
 function updateWaStatus() {
   const el  = $('waTokenStatus');
   const has = !!getWaToken();
-  if (el) { el.textContent = has ? 'Aktif' : 'Belum diisi'; el.className = 'badge-status' + (has ? ' ok' : ''); }
+  const lbl = getLocalWaToken() ? 'Aktif' : has ? 'Dari server' : 'Belum diisi';
+  if (el) { el.textContent = lbl; el.className = 'badge-status' + (has ? ' ok' : ''); }
 }
 function saveWaTokenFromForm() {
   const t = gv('cfgWaToken').trim();
@@ -4825,16 +4858,16 @@ function saveWaTokenFromForm() {
  * Gagal silently — key sudah aman di localStorage.
  */
 async function _saveApiKeysToSettings(updates) {
+  // Kunci TIDAK lagi ditulis ke settings.json (repo publik) — hanya dibersihkan bila masih ada.
   if (!isAdmin()) return;
   try {
     const settings = { ...(state.settings || { kpi: {}, users: [], analyticsUrls: {} }) };
-    for (const [k, v] of Object.entries(updates)) {
-      if (v) settings[k] = _encodeToken(v);
-      else   delete settings[k];
-    }
+    const stale = Object.keys(updates || {}).filter(k => k in settings);
+    if (!stale.length) return;
+    stale.forEach(k => { delete settings[k]; });
     state.settings = settings;
     state.shas.settings = await window.db.writeData('settings', settings, 'API keys: update');
-    actLog('ubah API keys', Object.keys(updates || {}).join(', '));
+    actLog('hapus API keys dari settings', stale.join(', '));
     saveDataCache();
   } catch (e) {
     // Gagal simpan ke cloud — key tetap aman di perangkat ini
@@ -4908,9 +4941,9 @@ async function createDeviceInvite(pin) {
 
   const payload = {
     owner: cfg.owner, repo: cfg.repo, branch: cfg.branch || 'main', pat: cfg.pat,
-    gemini: getGeminiKey() || undefined,
+    gemini: getLocalGeminiKey() || undefined,
     claude: getClaudeKey() || undefined,
-    wa:     getWaToken()   || undefined,
+    wa:     getLocalWaToken() || undefined,
   };
   Object.keys(payload).forEach(k => payload[k] === undefined && delete payload[k]);
 
@@ -5277,7 +5310,7 @@ async function addUser() {
   const settings = state.settings || { kpi:{}, users:[], analyticsUrls:{} };
   if (!settings.users) settings.users = [];
   if (settings.users.some(u => getUserName(u) === name)) { toast('Nama sudah ada', 'error'); return; }
-  const passwordHash = password ? await hashPw(password) : '';
+  const passwordHash = password ? await makePwHash(password) : '';
   settings.users.push({ name, role, phone, passwordHash });
   state.settings = settings;
   setPubUsers(settings.users);
@@ -5368,7 +5401,7 @@ async function saveEditUser() {
   const newPhone = gv('editUserPhone').trim();
   const newPw    = gv('editUserNewPassword').trim();
   const u        = settings.users[idx];
-  const passwordHash = newPw ? await hashPw(newPw) : (u?.passwordHash || '');
+  const passwordHash = newPw ? await makePwHash(newPw) : (u?.passwordHash || '');
   settings.users[idx] = { name: newName, role: newRole, phone: newPhone, passwordHash };
 
   // Propagate name change to todos, contents (creator bisa string atau array), dan bankKonten
@@ -10539,4 +10572,17 @@ window.autoFillTop3 = autoFillTop3; window.top3DetectFormat = top3DetectFormat;
   $('topbarUser')?.addEventListener('click', () => {
     if (!isLoggedIn()) showLogin();
   });
+});
+
+/* Cek kunci yang tersedia di server (Gemini / Fonnte) sedini mungkin */
+window.db?.serverReady?.().then(() => {
+  // Sekali saja: buang kunci lama yang dulu otomatis disalin dari settings.json, agar perangkat
+  // memakai kunci server (kunci lama akan diganti karena sempat terbuka di repo publik).
+  const st = window.db?._status || {};
+  if (!localStorage.getItem('cmsph_keys_srv_v1') && (st.gemini || st.wa)) {
+    if (st.gemini) localStorage.removeItem(GEMINI_LS_KEY);
+    if (st.wa) localStorage.removeItem(WA_TOKEN_KEY);
+    localStorage.setItem('cmsph_keys_srv_v1', '1');
+  }
+  try { updateGeminiStatus(); updateWaStatus(); } catch {}
 });
