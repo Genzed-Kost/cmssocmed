@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxpj7raqcns2e",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tandai clip Shorts",
+    "target": "\"Mengapa Pengganti Wapres Tidak Lewat Pemilu Ulang? Ini Aturan Konstitusinya\"",
+    "timestamp": "2026-12-16T02:49:16.274Z"
+  },
+  {
     "id": "mxpj7lxgdffds",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-10T06:38:49.718Z"
-  },
-  {
-    "id": "mw9hki942x1zk",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-09T16:39:10.696Z"
   }
 ]
