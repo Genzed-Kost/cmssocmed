@@ -1,5 +1,21 @@
 [
   {
+    "id": "mxpr84lp7bl35",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "lengkapi judul video YouTube",
+    "target": "1 Stock Content",
+    "timestamp": "2026-12-16T06:33:30.445Z"
+  },
+  {
+    "id": "mxpr83huhp8i2",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Deputi Koordinasi Sumber Daya Maritim KemenkoPangan\" — Podcast PH",
+    "timestamp": "2026-12-16T06:33:29.010Z"
+  },
+  {
     "id": "mxpr68uym15mw",
     "user": "Admin",
     "role": "Admin",
@@ -3982,21 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Perkara Hukum Jangan Bolak-Balik Tanpa Kepastian\" (tema: Podcast MenKo KUMHAMIMIPAS) untuk akun 33 Official dijadwalkan 14 Nov 2026",
     "timestamp": "2026-11-11T04:03:14.843Z"
-  },
-  {
-    "id": "mwble33xbvb7a",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Penjara Bukan Sekadar Menghukum, Korban Juga Harus Dipulihkan\" (tema: Podcast MenKo KUMHAMIMIPAS) untuk akun 33 Official dijadwalkan 17 Nov 2026",
-    "timestamp": "2026-11-11T04:01:41.949Z"
-  },
-  {
-    "id": "mwblaut89q8fb",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"KUHP Nasional Bukan Lagi Hukum Warisan Kolonial\" (tema: Podcast MenKo KUMHAMIMIPAS) untuk akun 33 Official dijadwalkan 16 Nov 2026",
-    "timestamp": "2026-11-11T03:59:11.228Z"
   }
 ]
