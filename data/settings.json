@@ -882,7 +882,7 @@
     }
   },
   "adminName": "Admin",
-  "adminHash": "e541fbcd60a15da9a746974cf168c8bfd125cb638ae84c20e36c30721c89ad8a",
+  "adminHash": "pbkdf2$20000$9bv4w/LI6Lm1lTNXk+EJpA==$FAZTb+WxJPWkb/fbrda3mtno/YG8dVAfdGzSWho1UeY=",
   "customAccounts": [],
   "autoSync": {
     "penjaga-harapan": {
