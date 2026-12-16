@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxprpwohqg3ru",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "pindah jadwal Stock Contents",
+    "target": "\"Sandwich Generation - Dr. Moh. Faiz Maulana, M.Si.\" — tayang ke Minggu, 20 Desember 2026",
+    "timestamp": "2026-12-16T06:47:19.985Z"
+  },
+  {
     "id": "mxprpuafsk2bb",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "unduh PDF planner",
     "target": "80 konten · filter: Semua Konten",
     "timestamp": "2026-11-16T08:22:47.186Z"
-  },
-  {
-    "id": "mwizk69z0pgbe",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-16T08:12:43.847Z"
   }
 ]
