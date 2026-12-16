@@ -1,8 +1,11 @@
 {
   "kpi": {
-    "penjaga-harapan": 5,
+    "penjaga-harapan": 0,
     "33-official": 2,
-    "jaga-asa": 1
+    "jaga-asa": 1,
+    "warga-negara": 0,
+    "republik-receh": 0,
+    "jejak-data": 0
   },
   "users": [
     {
@@ -1038,5 +1041,11 @@
       "name": "Belajar Koperasi",
       "color": "#4f46e5"
     }
-  ]
+  ],
+  "kpiPlatform": {
+    "penjaga-harapan": {
+      "instagram": 5,
+      "tiktok": 4
+    }
+  }
 }
