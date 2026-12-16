@@ -9,6 +9,88 @@
    Admin yang mengisi PAT pribadi di API Setup tetap langsung ke GitHub.
    ================================================================ */
 
+/* ================================================================
+   Simpan bersamaan (beberapa user menyimpan file yang sama)
+   ----------------------------------------------------------------
+   Tiap file data disimpan utuh. Agar simpanan seseorang tidak
+   menimpa perubahan orang lain, writeData() memakai 3-way merge:
+     base   = isi file saat terakhir dimuat/disimpan user ini
+     local  = isi yang akan disimpan user ini (base + editannya)
+     remote = isi file terbaru di GitHub
+   Hanya bagian yang diubah user ini (local ≠ base) yang ditulis di
+   atas versi terbaru; sisanya ikut versi terbaru. Daftar berisi
+   objek ber-`id` digabung per item, objek digabung per kunci.
+   Bila keduanya mengubah nilai yang sama → simpanan terakhir menang.
+   ================================================================ */
+const _jsonEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const _isPlainObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const _isIdArray = a => Array.isArray(a) && a.every(x => _isPlainObj(x) && x.id != null);
+
+function merge3(base, local, remote) {
+  if (_jsonEq(local, base)) return remote;      // user ini tidak mengubah → ikut terbaru
+  if (_jsonEq(remote, base)) return local;      // orang lain tidak mengubah → pakai milik user ini
+  if (_jsonEq(local, remote)) return local;
+  if (_isIdArray(local) && _isIdArray(remote) && (base == null || _isIdArray(base)))
+    return _mergeIdArray(base || [], local, remote);
+  if (_isPlainObj(local) && _isPlainObj(remote) && (base == null || _isPlainObj(base)))
+    return _mergeObj(base || {}, local, remote);
+  return local;                                  // bentrok pada nilai yang sama → simpanan terakhir menang
+}
+
+function _mergeObj(b, l, r) {
+  const out = {};
+  const keys = [...new Set([...Object.keys(l), ...Object.keys(r), ...Object.keys(b)])];
+  for (const k of keys) {
+    const v = merge3(b[k], l[k], r[k]);
+    if (v !== undefined) out[k] = v;
+  }
+  return out;
+}
+
+function _mergeIdArray(b, l, r) {
+  const key = x => String(x.id);
+  const B = new Map(b.map(x => [key(x), x])), L = new Map(l.map(x => [key(x), x])), R = new Map(r.map(x => [key(x), x]));
+  const resolve = id => {
+    const bi = B.get(id), li = L.get(id), ri = R.get(id);
+    if (bi === undefined) return li && ri ? merge3(undefined, li, ri) : (li ?? ri);  // item baru
+    if (li === undefined) return undefined;                                         // dihapus user ini
+    if (ri === undefined) return _jsonEq(li, bi) ? undefined : li;                  // dihapus orang lain (kecuali user ini mengeditnya)
+    return merge3(bi, li, ri);
+  };
+  // Urutan: ikut versi terbaru, kecuali hanya user ini yang mengubah urutan
+  const rel = (arr, other) => arr.map(key).filter(id => other.has(id)).join('\u0001');
+  const lReordered = rel(l, B) !== rel(b, L), rReordered = rel(r, B) !== rel(b, R);
+  const [primary, secondary] = lReordered && !rReordered ? [l, r] : [r, l];
+  const ids = primary.map(key);
+  const seen = new Set(ids);
+  // Item yang hanya ada di daftar lain: sisipkan sebelum tetangga sesudahnya
+  // (ditambah di awal → tetap di awal, ditambah di akhir → tetap di akhir)
+  secondary.forEach((x, i) => {
+    const id = key(x);
+    if (seen.has(id)) return;
+    let at = ids.length;
+    for (let j = i + 1; j < secondary.length; j++) {
+      const p = ids.indexOf(key(secondary[j]));
+      if (p !== -1) { at = p; break; }
+    }
+    ids.splice(at, 0, id);
+    seen.add(id);
+  });
+  return ids.map(resolve).filter(v => v !== undefined);
+}
+
+/* Isi `target` diganti isi `src` tanpa mengganti objeknya (state aplikasi ikut berubah) */
+function _replaceInPlace(target, src) {
+  if (Array.isArray(target) && Array.isArray(src)) { target.splice(0, target.length, ...src); return true; }
+  if (_isPlainObj(target) && _isPlainObj(src)) {
+    Object.keys(target).forEach(k => delete target[k]);
+    Object.assign(target, src);
+    return true;
+  }
+  return false;
+}
+const _isConflict = e => e?.status === 409 || e?.status === 422 || /does not match|\b409\b|sha wasn't supplied|is at [0-9a-f]{7,}/i.test(e?.message || '');
+
 const DB_API = '/api/db';
 const DB_SESSION_KEY = 'cmsph_dbsess_v1';   // { token, name, role, exp } — sessionStorage
 
@@ -16,7 +98,9 @@ class GitHubDB {
   constructor() {
     this._ls = 'cmsph_github_v1';
     this._cfg = null;
-    this._cache = {};  // in-memory cache for file SHAs
+    this._cache = {};  // path → SHA versi yang terakhir dimuat/disimpan user ini
+    this._base  = {};  // path → JSON isi file versi itu (dasar penggabungan saat menyimpan)
+    this.onMerged = null;   // (collection, data) dipanggil bila simpanan digabung dgn perubahan orang lain
     this._server = null;   // null = belum dicek, true/false = server /api/db tersedia
   }
 
@@ -72,8 +156,7 @@ class GitHubDB {
     });
     const j = await this._json(res);
     if (res.status === 401) { this.clearSession(); throw new Error('Sesi habis — silakan keluar lalu login ulang'); }
-    if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
-    this._cache[path] = j.sha || sha;
+    if (!res.ok) { const e = new Error(j.error || `HTTP ${res.status}`); e.status = res.status; e.code = j.code; throw e; }
     return j;
   }
 
@@ -140,7 +223,6 @@ class GitHubDB {
       let data;
       try { data = JSON.parse(content); }
       catch { data = content; }
-      this._cache[path] = j.sha;
       return { data, sha: j.sha };
     }
 
@@ -182,7 +264,6 @@ class GitHubDB {
     let data;
     try { data = JSON.parse(content); }
     catch { data = content; }
-    this._cache[path] = json.sha;
     return { data, sha: json.sha };
   }
 
@@ -218,21 +299,34 @@ class GitHubDB {
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || `HTTP ${res.status}`);
+      const e = new Error(err.message || `HTTP ${res.status}`); e.status = res.status; throw e;
     }
 
     const json = await res.json();
-    const newSha = json.content?.sha || sha;
-    this._cache[path] = newSha;
-    return newSha;
+    return json.content?.sha || sha;
   }
 
   /* ── Collection-level helpers ────────────────────────────────── */
 
+  /** Baca koleksi yang DIPAKAI aplikasi (state) — versi ini jadi dasar simpan berikutnya. */
   async read(collection) {
     const filePath = `data/${collection}.json`;
     const result = await this.getFile(filePath);
+    if (result) this._track(filePath, result.data, result.sha);
+    else { delete this._cache[filePath]; this._base[filePath] = 'null'; }   // file belum ada: dasar = kosong
     return result;   // { data, sha } or null
+  }
+
+  _track(path, data, sha) {
+    this._cache[path] = sha;
+    this._base[path] = JSON.stringify(data);
+  }
+
+  /** Data dari cache lokal dipakai sebagai state: catat sebagai dasar simpan (versi/SHA tak diketahui). */
+  setBase(collection, data) {
+    const filePath = `data/${collection}.json`;
+    delete this._cache[filePath];
+    this._base[filePath] = JSON.stringify(data);
   }
 
   async write(collection, data, sha, msg) {
@@ -242,23 +336,49 @@ class GitHubDB {
 
   /* ── Convenience: read + write with auto-SHA ─────────────────── */
 
+  /** Intip isi terbaru tanpa mengubah dasar simpan (mis. cek data admin saat login). */
   async readData(collection) {
-    const r = await this.read(collection);
+    const r = await this.getFile(`data/${collection}.json`);
     return r ? r.data : [];
   }
 
   /**
-   * Overwrite entire collection atomically.
-   * Fetches current SHA first if not cached.
+   * Simpan koleksi. Bila file sudah diubah orang lain sejak dimuat, perubahan
+   * user ini digabung (merge3) ke versi terbaru lalu dicoba lagi — tidak ada
+   * perubahan orang lain yang tertimpa. `data` (state aplikasi) ikut diperbarui
+   * di tempat dengan hasil gabungan.
    */
   async writeData(collection, data, msg) {
     const filePath = `data/${collection}.json`;
-    let sha = this._cache[filePath];
-    if (!sha) {
-      const current = await this.getFile(filePath);
-      sha = current ? current.sha : undefined;
+    const MAX_TRY = 5;
+    for (let attempt = 0; ; attempt++) {
+      let sha = this._cache[filePath];
+      const base = this._base[filePath];
+      let toWrite = data;
+      // Versi tidak diketahui / sudah bentrok → ambil versi terbaru & gabungkan
+      if (attempt > 0 || !sha || base === undefined) {
+        const latest = await this.getFile(filePath);
+        if (latest) {
+          // Dasar tak diketahui (file tak pernah dimuat) → perilaku lama: isi user ini yang dipakai
+          toWrite = merge3(base === undefined ? latest.data : JSON.parse(base), data, latest.data);
+          sha = latest.sha;
+        } else { sha = undefined; }
+      }
+      try {
+        const newSha = await this.putFile(filePath, toWrite, sha, msg);
+        const merged = toWrite !== data && !_jsonEq(toWrite, data);
+        if (merged && !_replaceInPlace(data, toWrite)) data = toWrite;
+        this._track(filePath, data, newSha);
+        if (merged) { try { this.onMerged?.(collection, data); } catch { /* tampilan saja */ } }
+        return newSha;
+      } catch (e) {
+        if (_isConflict(e) && attempt < MAX_TRY - 1) {
+          await new Promise(r => setTimeout(r, 150 + Math.random() * 350 * (attempt + 1)));
+          continue;
+        }
+        throw e;
+      }
     }
-    return this.putFile(filePath, data, sha, msg);
   }
 
   /* ── Binary file upload ─────────────────────────────────────── */
@@ -420,3 +540,4 @@ class GitHubDB {
 
 // Global singleton
 window.db = new GitHubDB();
+window.merge3 = merge3;   // untuk uji

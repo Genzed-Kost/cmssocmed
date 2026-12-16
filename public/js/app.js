@@ -53,6 +53,11 @@ const GEMINI_MODELS = [
 const NEWS_KEY        = 'cmsph_news_v1';
 const NEWS_COOLDOWN   = 5 * 60 * 1000;   // jeda minimal antar refresh berita per user
 const DATA_CACHE_KEY     = 'cmsph_data_v2';
+/* Nama file data (koleksi) → nama properti di state */
+const DB_STATE_KEYS = {
+  contents: 'contents', activity: 'activity', todos: 'todos', settings: 'settings', analytics: 'analytics',
+  contentBank: 'bankKonten', assets: 'assets', stockContents: 'stockContents', shortsClips: 'shortsClips',
+};
 const DATA_CACHE_TTL     = 3 * 60 * 1000;   // 3 minutes — reduces GitHub API rate-limit hits
 const TEAM_TOKEN_KEY     = 'cmsph_team_token_v1'; // cache teamToken agar request selalu authenticated
 const LOGIN_ATTEMPTS_KEY = 'cmsph_login_att_v1';
@@ -1172,8 +1177,10 @@ async function loadAllData(force = false) {
         state.assets        = Array.isArray(cached.assets)        ? cached.assets        : [];
         state.stockContents = Array.isArray(cached.stockContents) ? cached.stockContents : [];
         state.shortsClips   = _asObj(cached.shortsClips);
-        // SHAs sengaja tidak di-cache — db.writeData() akan auto-fetch SHA saat write
+        // SHAs tidak di-cache. Data cache dicatat sebagai dasar simpan: saat menyimpan,
+        // db.writeData() mengambil versi terbaru & menggabungkan perubahan (tidak menimpa orang lain).
         state.shas = {};
+        Object.entries(DB_STATE_KEYS).forEach(([coll, key]) => window.db.setBase(coll, state[key]));
         _applyTopContentDefaults();
         _syncApiKeysFromSettings();   // sync API keys dari GitHub settings → localStorage
         checkBankKontenReminders();
@@ -10644,6 +10651,21 @@ window.autoFillTop3 = autoFillTop3; window.top3DetectFormat = top3DetectFormat;
   $('topbarUser')?.addEventListener('click', openProfile);
   $('topbarUser')?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProfile(); } });
 });
+
+/* ── Simpan bersamaan: hasil gabungan dengan perubahan orang lain → perbarui state & tampilan ── */
+let _mergedRenderTimer = null;
+if (window.db) window.db.onMerged = (collection, data) => {
+  const key = DB_STATE_KEYS[collection];
+  if (key) state[key] = data;
+  saveDataCache();
+  clearTimeout(_mergedRenderTimer);
+  _mergedRenderTimer = setTimeout(() => {
+    // Jangan render ulang saat user sedang mengetik di form (isian bisa hilang)
+    const a = document.activeElement;
+    if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+    try { renderCurrentPage(); } catch { /* abaikan */ }
+  }, 300);
+};
 
 /* Cek kunci yang tersedia di server (Gemini / Fonnte) sedini mungkin */
 window.db?.serverReady?.().then(() => {
