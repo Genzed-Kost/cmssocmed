@@ -59,6 +59,7 @@ function doPost(e) {
       case 'activity': return out_(setActivity_(body));
       case 'out':      return out_(clockOut_(body));
       case 'list':     return out_(list_(body));
+      case 'history':  return out_(history_(body));
       default:         return out_({ ok: false, error: 'Aksi tidak dikenal' });
     }
   } catch (err) {
@@ -225,6 +226,27 @@ function clockOut_(b) {
   sh.getRange(r.row, C.OUT, 1, 7).setValues([[new Date(now), b.place, coord_(b), url, minutes, need, status]]);
   sh.getRange(r.row, C.OUT).setNumberFormat('dd/MM/yyyy HH:mm:ss');
   return today_(b);
+}
+
+/* Riwayat satu bulan milik user: { 'yyyy-MM-dd': { status, minutes } } — untuk kalender "belum absen" */
+const RANK_ = s => /^Lengkap/.test(s) ? 4 : /^Bekerja/.test(s) ? 3 : /^Kurang/.test(s) ? 2 : 1;
+function history_(b) {
+  const month = String(b.month || fmt_(new Date(), 'yyyy-MM'));
+  if (!/^\d{4}-\d{2}$/.test(month)) throw new Error('Bulan tidak valid');
+  openShift_(b.user);                       // tutup shift lama yang lupa absen pulang
+  const sh = absenSheet_();
+  const last = sh.getLastRow();
+  const days = {};
+  if (last >= 2) {
+    sh.getRange(2, 1, last - 1, HEAD_ABSEN.length).getValues().forEach(v => {
+      if (low_(v[C.NAMA - 1]) !== low_(b.user)) return;
+      const d = v[C.TGL - 1] instanceof Date ? fmt_(v[C.TGL - 1], 'yyyy-MM-dd') : String(v[C.TGL - 1]);
+      if (d.slice(0, 7) !== month) return;
+      const status = String(v[C.STATUS - 1] || ''), minutes = +v[C.DUR - 1] || 0;
+      if (!days[d] || RANK_(status) > RANK_(days[d].status)) days[d] = { status, minutes };
+    });
+  }
+  return { ok: true, month, days };
 }
 
 /* Rekap satu tanggal (untuk Admin) */

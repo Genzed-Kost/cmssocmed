@@ -227,8 +227,7 @@ const PAGE_TITLES = {
   statistics:     'Statistik',
   stockcontents:  'Stock Contents',
   apisetup:       'API Setup',
-  assets:         'Aset & Drive',
-  absen:          'Absen'
+  assets:         'Aset & Drive'
 };
 
 const chartInstances = {};   // canvasId → Chart instance
@@ -1827,7 +1826,6 @@ function navigate(page) {
   $$('.page').forEach(s => s.classList.remove('active'));
   $('page-' + page)?.classList.add('active');
   $$('.nav-item').forEach(a => a.classList.toggle('active', a.dataset.page === page));
-  $('topbarUser')?.classList.toggle('active', page === 'absen');
   $('topbarTitle').textContent = PAGE_TITLES[page];
   renderCurrentPage();
 }
@@ -1844,7 +1842,6 @@ function renderCurrentPage() {
     case 'stockcontents': renderStockContents(); break;
     case 'apisetup':      renderApiSetup();       break;
     case 'assets':        renderAssets();         break;
-    case 'absen':         window.renderAbsen?.();  break;
   }
 }
 
@@ -10574,7 +10571,7 @@ window.autoFillTop3 = autoFillTop3; window.top3DetectFormat = top3DetectFormat;
   /* ── Topbar user — belum login: buka login; sudah login: buka Absen ─── */
   const openProfile = () => {
     if (!isLoggedIn()) { showLogin(); return; }
-    if (location.hash === '#absen') navigate('absen'); else location.hash = '#absen';
+    window.openAbsen?.();
   };
   $('topbarUser')?.addEventListener('click', openProfile);
   $('topbarUser')?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProfile(); } });

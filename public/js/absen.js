@@ -9,6 +9,8 @@
   const WORK_MIN = 8 * 60;
   const SLOT_MS  = 3600e3;
   const MIN_TEXT = 10;
+  const WORKDAYS = [1, 2, 3, 4, 5];     // hari kerja yang wajib absen: Senin–Jumat (0 = Minggu)
+  const ABSEN_START = '2026-12-16';     // tanggal sebelum fitur absen ada tidak dihitung
   const HARI  = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -19,6 +21,7 @@
     timer: null, slotCount: 0,
     drafts: {},         // isian kegiatan yang belum disimpan { slot: text }
     recapDate: '', recap: null, recapOpen: {},
+    histMonth: '', hist: null, histLoading: false,   // kalender absen bulanan
   };
   const now = () => Date.now() + A.offset;
   const wib = t => new Date(t + 7 * 3600e3);   // jam dinding WIB (dibaca dengan getUTC*), sama dgn Sheets
@@ -88,6 +91,7 @@
         ${status}
       </div>
       ${body}
+      ${calHtml()}
       ${(isAdmin() || isAdministrator()) ? recapHtml() : ''}`;
     A.slotCount = sh ? slotCountOf(sh) : 0;
     startTimer();
@@ -179,7 +183,7 @@
         <td><button class="btn-sm" onclick="absenToggleRecap('${h(x.id)}')">${open ? 'Tutup' : 'Kegiatan'}</button></td>
       </tr>${open ? `<tr class="absen-recap-acts"><td colspan="8"><ol class="absen-act-ro">${x.slots.map(s => `<li><b>${hm(s.from)}–${hm(s.to)}</b> ${h(s.text || '— belum diisi —')}</li>`).join('')}</ol></td></tr>` : ''}`;
     }).join('') : '<tr><td colspan="8" class="absen-empty">Belum ada yang absen di tanggal ini</td></tr>';
-    if (!r && !A.recapLoading) setTimeout(loadRecap, 0);
+    if (!r && !A.recapLoading) { A.recapLoading = true; setTimeout(loadRecap, 0); }
     return `<div class="card absen-recap">
       <div class="card-head"><span class="card-title">📋 Rekap Absen Tim</span>
         <div class="absen-recap-tools">
@@ -189,8 +193,21 @@
       <div class="table-wrap"><table class="data-table absen-recap-table">
         <thead><tr><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Jam terisi</th><th>Status</th><th>Foto</th><th></th></tr></thead>
         <tbody>${rows}</tbody></table></div>
+      ${notYetHtml(d, r)}
       <small class="absen-note">Foto tersimpan di Google Drive pemilik Sheet (folder "Absen CMS").</small>
     </div>`;
+  }
+  /* Anggota tim yang belum absen di tanggal rekap */
+  function notYetHtml(date, r) {
+    if (!r?.rows) return '';
+    if (date < ABSEN_START || !WORKDAYS.includes(dowOf(date))) return '';
+    const done = new Set(r.rows.map(x => String(x.name).trim().toLowerCase()));
+    const team = (typeof getPubUsers === 'function' ? getPubUsers() : []).map(u => (u?.name || u || '').trim()).filter(Boolean);
+    const not = team.filter(n => !done.has(n.toLowerCase()));
+    if (!team.length) return '';
+    return not.length
+      ? `<div class="absen-notyet"><b>Belum absen (${not.length}):</b> ${not.map(n => `<span>${h(n)}</span>`).join('')}</div>`
+      : '<div class="absen-notyet ok">✓ Semua anggota tim sudah absen</div>';
   }
   async function loadRecap() {
     A.recapLoading = true;
@@ -198,14 +215,85 @@
     try { A.recap = await api('absen/list?date=' + d); }
     catch (e) { A.recap = { error: e.message }; }
     A.recapLoading = false;
-    if (state.currentPage === 'absen') render();
+    if (isOpen()) render();
+  }
+
+  /* ── Kalender bulanan: tanggal mana yang belum absen ──────────────────── */
+  const NAMA_HARI = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  const dowOf = key => { const [y, m, d] = key.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
+  function shiftMonth(month, delta) {
+    const [y, m] = month.split('-').map(Number);
+    const t = new Date(Date.UTC(y, m - 1 + delta, 1));
+    return `${t.getUTCFullYear()}-${p2(t.getUTCMonth() + 1)}`;
+  }
+  /* Status satu tanggal untuk kalender */
+  function dayState(key, today, days) {
+    const rec = days?.[key];
+    if (rec) {
+      if (/^Lengkap/.test(rec.status)) return { cls: 'ok', tip: `Lengkap · ${dur(rec.minutes)}` };
+      if (/^Bekerja/.test(rec.status)) return { cls: 'run', tip: 'Sedang bekerja' };
+      return { cls: 'warn', tip: rec.status + (rec.minutes ? ` · ${dur(rec.minutes)}` : '') };
+    }
+    if (key > today) return { cls: 'future', tip: '' };
+    if (key < ABSEN_START) return { cls: 'pre', tip: 'Sebelum absen online dimulai' };
+    if (!WORKDAYS.includes(dowOf(key))) return { cls: 'off', tip: 'Libur' };
+    if (key === today) return { cls: 'today', tip: 'Hari ini — belum absen' };
+    return { cls: 'miss', tip: 'Belum absen' };
+  }
+  function calHtml() {
+    const today = ymd(now());
+    const month = A.histMonth || today.slice(0, 7);
+    const hist = A.hist?.month === month ? A.hist : null;
+    if (!hist && !A.histLoading) { A.histLoading = true; setTimeout(loadHist, 0); }
+    const [y, m] = month.split('-').map(Number);
+    const nDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const lead = (dowOf(`${month}-01`) + 6) % 7;                // kolom pertama = Senin
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push('<i class="absen-cal-pad"></i>');
+    const missing = [];
+    for (let d = 1; d <= nDays; d++) {
+      const key = `${month}-${p2(d)}`;
+      const st = hist?.days ? dayState(key, today, hist.days) : { cls: 'load', tip: '' };
+      if (st.cls === 'miss') missing.push(d);
+      cells.push(`<span class="absen-cal-day ${st.cls}${key === today ? ' is-today' : ''}" title="${h(longDate(Date.UTC(y, m - 1, d) - 7 * 3600e3 + 12 * 3600e3))}${st.tip ? ' — ' + h(st.tip) : ''}">${d}</span>`);
+    }
+    const label = `${BULAN[m - 1]} ${y}`;
+    const canPrev = month > ABSEN_START.slice(0, 7);
+    const canNext = month < today.slice(0, 7);
+    let summary = '<span class="absen-cal-sum">Memuat riwayat…</span>';
+    if (hist?.error) summary = `<span class="absen-cal-sum err">⚠️ ${h(hist.error)}</span>`;
+    else if (hist?.days) summary = missing.length
+      ? `<span class="absen-cal-sum err">Belum absen <b>${missing.length} hari</b>: tanggal ${missing.join(', ')}</span>`
+      : '<span class="absen-cal-sum ok">✓ Tidak ada hari kerja yang terlewat bulan ini</span>';
+    return `<div class="card absen-cal">
+      <div class="card-head"><span class="card-title">🗓️ Riwayat Absen</span>
+        <div class="absen-cal-nav">
+          <button class="btn-sm" onclick="absenHistMonth(-1)" ${canPrev ? '' : 'disabled'} aria-label="Bulan sebelumnya">‹</button>
+          <b>${label}</b>
+          <button class="btn-sm" onclick="absenHistMonth(1)" ${canNext ? '' : 'disabled'} aria-label="Bulan berikutnya">›</button>
+        </div></div>
+      ${summary}
+      <div class="absen-cal-grid">${NAMA_HARI.map(n => `<em>${n}</em>`).join('')}${cells.join('')}</div>
+      <div class="absen-cal-legend">
+        <span><i class="ok"></i>Lengkap</span><span><i class="warn"></i>Kurang jam / tidak absen pulang</span>
+        <span><i class="miss"></i>Belum absen</span><span><i class="off"></i>Libur (Sabtu–Minggu)</span>
+      </div>
+    </div>`;
+  }
+  async function loadHist() {
+    const month = A.histMonth || ymd(now()).slice(0, 7);
+    A.histLoading = true;
+    try { const j = await api('absen/history?month=' + month); A.hist = { month, days: j.days || {} }; }
+    catch (e) { A.hist = { month, error: e.message }; }
+    A.histLoading = false;
+    if (isOpen()) render();
   }
 
   /* ── Timer: jam berjalan, durasi, slot baru ───────────────────────────── */
   function startTimer() {
     if (A.timer) return;
     A.timer = setInterval(() => {
-      if (state.currentPage !== 'absen' || !$('absenClock')) { clearInterval(A.timer); A.timer = null; return; }
+      if (!isOpen() || !$('absenClock')) { clearInterval(A.timer); A.timer = null; return; }
       $('absenClock').textContent = hms(now());
       const sh = A.data?.shift;
       if (!sh) return;
@@ -460,7 +548,7 @@
       closeCam();
       toast(CAM.kind === 'in' ? '✓ Absen masuk tercatat. Jangan lupa isi kegiatan tiap jam!' : '✓ Absen pulang tercatat. Terima kasih!', 'success', 5000);
       typeof actLog === 'function' && actLog(CAM.kind === 'in' ? 'absen masuk' : 'absen pulang', CAM.place.slice(0, 80));
-      A.recap = null;
+      A.recap = null; A.hist = null;
       render();
     } catch (e) {
       if (e.code === 'missing_slots') { closeCam(); await load(); toast(e.message, 'error', 6000); return; }
@@ -470,7 +558,70 @@
   }
 
   /* ── Ekspor ke global (dipanggil dari HTML & navigate) ────────────────── */
-  window.renderAbsen = () => { render(); if (!A.loading) load(); };
+  /* ── Popup Absen (dibuka dari profil di topbar) ───────────────────────── */
+  function absenModal() {
+    let m = $('absenModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'absenModal';
+    m.className = 'modal-overlay hidden';
+    m.addEventListener('click', e => { if (e.target === m) closeAbsen(); });
+    m.innerHTML = `<div class="modal absen-modal" role="dialog" aria-modal="true" aria-labelledby="absenModalTitle">
+      <div class="absen-modal-head">
+        <div class="absen-modal-user">
+          <div class="user-avatar absen-modal-avatar" id="absenModalAvatar"></div>
+          <div><b id="absenModalTitle">Absen</b><small id="absenModalSub"></small></div>
+        </div>
+        <button class="modal-close-btn" onclick="absenClose()" title="Tutup" aria-label="Tutup">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="absen-modal-body"><div id="absenRoot"></div></div>
+      <div class="absen-modal-foot">
+        <button class="absen-logout" onclick="absenLogout()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </button>
+        <button class="btn-sm" onclick="absenClose()">Tutup</button>
+      </div>
+    </div>`;
+    document.body.appendChild(m);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && isOpen() && $('absenCam')?.classList.contains('hidden') !== false) closeAbsen();
+    });
+    return m;
+  }
+  function isOpen() { const m = $('absenModal'); return !!m && !m.classList.contains('hidden'); }
+  function openAbsen() {
+    const m = absenModal();
+    const name = currentUser();
+    const role = (typeof getSess === 'function' && getSess()?.role) || '';
+    $('absenModalAvatar').textContent = (name || '?').trim().charAt(0).toUpperCase();
+    $('absenModalSub').textContent = [name, role].filter(Boolean).join(' · ');
+    m.classList.remove('hidden');
+    $('topbarUser')?.classList.add('active');
+    A.hist = null; A.recap = null;
+    render();
+    if (!A.loading) load();
+  }
+  function closeAbsen() {
+    if ($('absenCam') && !$('absenCam').classList.contains('hidden')) closeCam();
+    $('absenModal')?.classList.add('hidden');
+    $('topbarUser')?.classList.remove('active');
+    clearInterval(A.timer); A.timer = null;
+  }
+  function logoutFromAbsen() {
+    const sh = A.data?.shift;
+    const unsaved = Object.keys(A.drafts).some(k => (A.drafts[k] || '').trim() !== (sh?.slots.find(s => s.i === +k)?.text || ''));
+    if (unsaved && !confirm('Ada isian kegiatan yang belum disimpan. Tetap keluar?')) return;
+    closeAbsen();
+    A.data = null; A.drafts = {}; A.hist = null; A.recap = null;
+    if (typeof doLogout === 'function') doLogout();
+  }
+  window.openAbsen = openAbsen;
+  window.absenClose = closeAbsen;
+  window.absenLogout = logoutFromAbsen;
+  window.absenHistMonth = delta => { A.histMonth = shiftMonth(A.histMonth || ymd(now()).slice(0, 7), delta); render(); };
   window.absenReload = load;
   window.absenDraft = draft;
   window.absenSaveSlot = saveSlot;

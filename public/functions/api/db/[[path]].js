@@ -28,6 +28,7 @@
  *   POST /api/db/absen/in|out      absen masuk / pulang { photo(jpeg base64), place, lat, lng, acc, force? }
  *   POST /api/db/absen/activity    { slot, text } rincian kegiatan jam ke-N
  *   GET  /api/db/absen/list?date=  rekap satu tanggal — hanya Admin / Administrator
+ *   GET  /api/db/absen/history?month=yyyy-MM  riwayat absen sebulan milik user yang login
  *   GET  /api/db/geocode?lat=&lng= nama lokasi dari koordinat (OpenStreetMap), butuh sesi login
  *
  * Password: hash PBKDF2-SHA256 (20.000 iterasi, salt acak per orang) berformat
@@ -321,6 +322,11 @@ export async function onRequest({ request, env, params }) {
       const base = { user: me.name, role: me.role };
       let r;
       if (act === 'today' && method === 'GET') r = await absenCall(env, { ...base, action: 'today' });
+      else if (act === 'history' && method === 'GET') {
+        const month = url.searchParams.get('month') || '';
+        if (month && !/^\d{4}-\d{2}$/.test(month)) return err('Bulan tidak valid');
+        r = await absenCall(env, { ...base, action: 'history', month });
+      }
       else if (act === 'list' && method === 'GET') {
         if (!canManageUsers(me.role)) return err('Rekap absen hanya untuk Admin', 403, { code: 'forbidden' });
         const date = url.searchParams.get('date') || '';

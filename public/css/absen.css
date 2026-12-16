@@ -1,4 +1,47 @@
 /* ══ ABSEN ════════════════════════════════════════════════════════════════ */
+/* Popup */
+.absen-modal { max-width: 760px; width: min(760px, 96vw); max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.absen-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--bd); }
+.absen-modal-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.absen-modal-user b { display: block; font-size: 1rem; }
+.absen-modal-user small { display: block; font-size: .75rem; color: var(--muted); text-transform: capitalize; }
+.absen-modal-avatar { width: 34px !important; height: 34px !important; font-size: .85rem !important; background: #eff6ff; color: #2563eb; }
+.absen-modal-body { flex: 1; overflow-y: auto; padding: 16px 18px; background: var(--bg, #f8fafc); }
+.absen-modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--bd); }
+.absen-logout { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 10px; border: 1px solid #fecdd3;
+  background: #fff1f2; color: #e11d48; font: 600 .82rem inherit; font-family: inherit; cursor: pointer; transition: background .15s; }
+.absen-logout:hover { background: #ffe4e6; }
+#absenCam { z-index: 260; }
+
+/* Kalender riwayat */
+.absen-cal-nav { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.absen-cal-nav b { font-size: .85rem; min-width: 120px; text-align: center; }
+.absen-cal-sum { display: block; font-size: .8rem; margin: 2px 0 10px; color: var(--muted); }
+.absen-cal-sum.err { color: #b91c1c; }
+.absen-cal-sum.ok { color: #15803d; }
+.absen-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.absen-cal-grid em { font-style: normal; font-size: .68rem; font-weight: 700; color: var(--muted); text-align: center; padding-bottom: 2px; }
+.absen-cal-day { height: 34px; display: grid; place-items: center; border-radius: 8px; font-size: .8rem; font-weight: 700;
+  font-variant-numeric: tabular-nums; background: #f1f5f9; color: #94a3b8; cursor: default; }
+.absen-cal-day.ok { background: #dcfce7; color: #15803d; }
+.absen-cal-day.run { background: #dbeafe; color: #1d4ed8; }
+.absen-cal-day.warn { background: #fef3c7; color: #b45309; }
+.absen-cal-day.miss { background: #fee2e2; color: #dc2626; }
+.absen-cal-day.today { background: #fff; color: #0f172a; border: 1.5px dashed #94a3b8; }
+.absen-cal-day.off { background: transparent; color: #cbd5e1; }
+.absen-cal-day.future, .absen-cal-day.pre { background: transparent; color: #cbd5e1; font-weight: 500; }
+.absen-cal-day.load { background: #f8fafc; color: #cbd5e1; }
+.absen-cal-day.is-today { box-shadow: 0 0 0 2px #2563eb; }
+.absen-cal-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: .7rem; color: var(--muted); }
+.absen-cal-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.absen-cal-legend i.ok { background: #86efac; } .absen-cal-legend i.warn { background: #fcd34d; }
+.absen-cal-legend i.miss { background: #fca5a5; } .absen-cal-legend i.off { background: #e2e8f0; }
+
+/* Rekap: belum absen */
+.absen-notyet { margin-top: 10px; font-size: .78rem; color: #b91c1c; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.absen-notyet span { background: #fee2e2; color: #b91c1c; padding: 2px 9px; border-radius: 99px; font-weight: 600; }
+.absen-notyet.ok { color: #15803d; }
+
 #absenRoot { display: flex; flex-direction: column; gap: 14px; }
 #absenRoot .card { margin: 0; }
 .absen-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -80,6 +123,9 @@
 .absen-cam-foot { display: flex; justify-content: flex-end; gap: 8px; }
 
 @media (max-width: 600px) {
+  .absen-modal { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  #absenModal { padding: 0; }
+  .absen-modal-body { padding: 12px; }
   .absen-clock { font-size: 1.8rem; }
   .absen-big-btn { width: 100%; }
   .absen-cam-modal { width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; }
