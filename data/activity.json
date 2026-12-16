@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxqc1uz1t0xvj",
+    "user": "Umar",
+    "role": "Publisher",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Publisher",
+    "timestamp": "2026-12-16T16:16:29.965Z"
+  },
+  {
     "id": "mxqbxtthwyexg",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan YouTube — Sep 2026",
     "timestamp": "2026-11-16T11:47:12.270Z"
-  },
-  {
-    "id": "mwj72iroujyse",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan YouTube — Agt 2026",
-    "timestamp": "2026-11-16T11:42:57.156Z"
   }
 ]
