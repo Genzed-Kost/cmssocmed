@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxpreipg5pwpm",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "pindah jadwal Stock Contents",
+    "target": "\"Podcast Juragan Kontrakan Betawi\" — tayang ke Selasa, 15 Desember 2026",
+    "timestamp": "2026-12-16T06:38:28.660Z"
+  },
+  {
     "id": "mxpr94v3mkju5",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-13T05:46:41.453Z"
-  },
-  {
-    "id": "mwc3ygvy3d7dm",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"29:57–32:50 | Alam Bukan Sumber Daya yang Bisa Dieksploitasi Tanpa Batas\" menjadi Published",
-    "timestamp": "2026-11-11T12:41:26.014Z"
   }
 ]
