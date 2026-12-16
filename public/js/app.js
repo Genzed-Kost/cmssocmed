@@ -1827,6 +1827,7 @@ function navigate(page) {
   $$('.page').forEach(s => s.classList.remove('active'));
   $('page-' + page)?.classList.add('active');
   $$('.nav-item').forEach(a => a.classList.toggle('active', a.dataset.page === page));
+  $('topbarUser')?.classList.toggle('active', page === 'absen');
   $('topbarTitle').textContent = PAGE_TITLES[page];
   renderCurrentPage();
 }
@@ -10570,10 +10571,13 @@ window.autoFillTop3 = autoFillTop3; window.top3DetectFormat = top3DetectFormat;
     if (window.db.isConfigured()) setTimeout(loadAllData, 100);
   }
 
-  /* ── Topbar user — klik saat belum login membuka halaman login ─── */
-  $('topbarUser')?.addEventListener('click', () => {
-    if (!isLoggedIn()) showLogin();
-  });
+  /* ── Topbar user — belum login: buka login; sudah login: buka Absen ─── */
+  const openProfile = () => {
+    if (!isLoggedIn()) { showLogin(); return; }
+    if (location.hash === '#absen') navigate('absen'); else location.hash = '#absen';
+  };
+  $('topbarUser')?.addEventListener('click', openProfile);
+  $('topbarUser')?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProfile(); } });
 });
 
 /* Cek kunci yang tersedia di server (Gemini / Fonnte) sedini mungkin */

@@ -263,7 +263,9 @@
   }
 
   /* ── Kamera + lokasi + watermark ──────────────────────────────────────── */
-  const CAM = { kind: 'in', force: false, stream: null, pos: null, place: '', shot: '' };
+  const CAM_KEY = 'cmsph_absen_cam';
+  const CAM = { kind: 'in', force: false, stream: null, pos: null, place: '', shot: '',
+    facing: localStorage.getItem(CAM_KEY) === 'environment' ? 'environment' : 'user' };
 
   function camModal() {
     let m = $('absenCam');
@@ -276,6 +278,10 @@
         <button class="modal-close-btn" onclick="absenCloseCam()" aria-label="Tutup">✕</button></div>
       <div class="absen-cam-stage">
         <video id="absenVideo" autoplay playsinline muted></video>
+        <button class="absen-flip" id="absenFlip" onclick="absenFlipCam()" title="Ganti kamera depan / belakang" aria-label="Ganti kamera depan / belakang" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-3.2l-1.6-2.4A1 1 0 0014.4 4H9.6a1 1 0 00-.8.6L7.2 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M9 13.5a3 3 0 015.2-2"/><polyline points="14.5 9.5 14.5 11.6 12.4 11.6"/><path d="M15 13.5a3 3 0 01-5.2 2"/><polyline points="9.5 17.5 9.5 15.4 11.6 15.4"/></svg>
+          <span id="absenFlipLbl">Belakang</span>
+        </button>
         <img id="absenShot" alt="Foto absen" hidden />
         <div class="absen-cam-msg" id="absenCamMsg">Membuka kamera…</div>
       </div>
@@ -301,14 +307,7 @@
     $('absenLoc').textContent = '📍 Mencari lokasi…';
     updateSnap();
     // Kamera (foto harus langsung dari kamera, tidak bisa pilih dari galeri)
-    try {
-      CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
-      $('absenVideo').srcObject = CAM.stream;
-      $('absenCamMsg').hidden = true;
-    } catch (e) {
-      $('absenCamMsg').textContent = '⚠️ Kamera tidak bisa dibuka: ' + (e.name === 'NotAllowedError' ? 'izinkan akses kamera di browser' : e.message);
-    }
-    updateSnap();
+    await startCam();
     // Lokasi
     if (!navigator.geolocation) { $('absenLoc').textContent = '⚠️ Browser tidak mendukung lokasi'; return; }
     navigator.geolocation.getCurrentPosition(async p => {
@@ -326,6 +325,50 @@
       $('absenLoc').textContent = '⚠️ Lokasi wajib — ' + (e.code === 1 ? 'izinkan akses lokasi di browser lalu buka ulang' : 'lokasi tidak ditemukan, coba di tempat terbuka');
     }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
   }
+  /* Buka kamera sesuai CAM.facing; bila kamera itu tak ada, pakai kamera mana pun yang tersedia */
+  async function startCam() {
+    stopCam();
+    const msg = $('absenCamMsg');
+    msg.textContent = 'Membuka kamera…'; msg.hidden = false;
+    updateSnap();
+    const size = { width: { ideal: 1280 }, height: { ideal: 960 } };
+    try {
+      try {
+        CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: CAM.facing }, ...size }, audio: false });
+      } catch (e) {
+        if (e.name === 'NotAllowedError') throw e;
+        CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: CAM.facing, ...size }, audio: false });
+      }
+      // Kamera yang benar-benar terbuka (laptop hanya punya satu kamera)
+      const got = CAM.stream.getVideoTracks()[0]?.getSettings?.().facingMode;
+      if (got === 'user' || got === 'environment') CAM.facing = got;
+      $('absenVideo').srcObject = CAM.stream;
+      msg.hidden = true;
+    } catch (e) {
+      msg.textContent = '⚠️ Kamera tidak bisa dibuka: ' + (e.name === 'NotAllowedError' ? 'izinkan akses kamera di browser' : e.message);
+    }
+    applyFacing();
+    // Tombol ganti kamera hanya muncul bila perangkat punya lebih dari satu kamera
+    try {
+      const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+      CAM.multi = cams.length > 1 && !!CAM.stream;
+    } catch { CAM.multi = false; }
+    $('absenFlip').hidden = !CAM.multi;
+    updateSnap();
+  }
+  function applyFacing() {
+    const front = CAM.facing === 'user';
+    $('absenVideo').classList.toggle('mirror', front);       // kamera depan tampil seperti cermin
+    $('absenFlipLbl').textContent = front ? 'Belakang' : 'Depan';
+  }
+  async function flipCam() {
+    CAM.facing = CAM.facing === 'user' ? 'environment' : 'user';
+    localStorage.setItem(CAM_KEY, CAM.facing);
+    $('absenFlip').disabled = true;
+    await startCam();
+    $('absenFlip').disabled = false;
+  }
+
   function updateSnap() {
     const b = $('absenSnap');
     if (b) b.disabled = !(CAM.stream && CAM.pos);
@@ -342,16 +385,17 @@
     const W = Math.min(1280, v.videoWidth), H = Math.round(v.videoHeight * W / v.videoWidth);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const ctx = c.getContext('2d');
-    ctx.translate(W, 0); ctx.scale(-1, 1);              // selfie: simpan seperti yang terlihat
+    if (CAM.facing === 'user') { ctx.translate(W, 0); ctx.scale(-1, 1); }   // kamera depan: simpan seperti yang terlihat
     ctx.drawImage(v, 0, 0, W, H);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     drawStamp(ctx, W, H, { t: now(), place: CAM.place, pos: CAM.pos, name: currentUser(), kind: CAM.kind });
     CAM.shot = c.toDataURL('image/jpeg', 0.82);
-    $('absenShot').src = CAM.shot; $('absenShot').hidden = false; $('absenVideo').hidden = true;
+    $('absenShot').src = CAM.shot; $('absenShot').hidden = false; $('absenVideo').hidden = true; $('absenFlip').hidden = true;
     $('absenSnap').hidden = true; $('absenRetake').hidden = false; $('absenSend').hidden = false;
   }
   function retake() {
     CAM.shot = '';
+    $('absenFlip').hidden = !CAM.multi;
     $('absenShot').hidden = true; $('absenVideo').hidden = false;
     $('absenSnap').hidden = false; $('absenRetake').hidden = true; $('absenSend').hidden = true;
   }
@@ -435,6 +479,7 @@
   window.absenCloseCam = closeCam;
   window.absenSnap = snap;
   window.absenRetake = retake;
+  window.absenFlipCam = flipCam;
   window.absenSend = send;
   window.absenRecapDate = d => { A.recapDate = d; A.recap = null; A.recapOpen = {}; render(); };
   window.absenToggleRecap = id => { A.recapOpen[id] = !A.recapOpen[id]; render(); };
