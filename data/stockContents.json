@@ -1,5 +1,15 @@
 [
   {
+    "id": "sc_1797402721317",
+    "category": "Productive Hangout",
+    "title": "Stafsus Kemenko Pangan",
+    "prodDate": "",
+    "prodTime": "",
+    "prodDateEnd": "",
+    "prodTimeEnd": "",
+    "airDate": "2026-12-19"
+  },
+  {
     "id": "sc_1797402609743",
     "category": "Gimana Kabarnya",
     "title": "Azis Gagap",
@@ -19,8 +29,8 @@
     "prodTimeEnd": "",
     "airDate": "2026-12-12",
     "ytUrl": "https://youtu.be/RB1M7deweOU?si=G5-fpMkVBrdW7FKT",
-    "ytTitle": "",
-    "ytChannel": "",
+    "ytTitle": "Kerja Terus, Kapan Hidupnya? Melawan Hustle Culture - Productive Hangout Eps. 44",
+    "ytChannel": "Penjaga Harapan",
     "ytAuto": false,
     "ytSkip": false
   },
