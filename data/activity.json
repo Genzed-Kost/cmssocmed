@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxpvos57naxnb",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tandai clip Shorts",
+    "target": "\"Menteri LH Jumhur Hidayat: Karhutla, \"Teroris Lingkungan\", Tobat Ekologis & Target Sampah 2028\"",
+    "timestamp": "2026-12-16T08:38:25.915Z"
+  },
+  {
     "id": "mxpv7pd11ul3d",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "Kirim WA Stock Contents",
     "target": "ke Umar — 27 item",
     "timestamp": "2026-11-16T09:33:59.989Z"
-  },
-  {
-    "id": "mwj2gmittjnbk",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "Kirim WA Stock Contents",
-    "target": "ke Umar — 27 item",
-    "timestamp": "2026-11-16T09:33:57.125Z"
   }
 ]
