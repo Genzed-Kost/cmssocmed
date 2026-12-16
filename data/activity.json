@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxqdkykies85s",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-16T16:59:20.706Z"
+  },
+  {
     "id": "mxqcfvsuxshbu",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan YouTube — Jul 2026",
     "timestamp": "2026-11-16T11:57:59.166Z"
-  },
-  {
-    "id": "mwj7kbxdg2vw3",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan YouTube — Nov 2026",
-    "timestamp": "2026-11-16T11:56:48.097Z"
   }
 ]
