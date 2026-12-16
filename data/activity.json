@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxpj23juwysic",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-16T02:44:52.218Z"
+  },
+  {
     "id": "mxpgc0low6gl4",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-11-09T16:39:01.385Z"
-  },
-  {
-    "id": "mw9hk5fdze18s",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "Kirim WA Planner",
-    "target": "ke  — \"Karhutla Memicu Kekecewaan Publik, Mengapa Protes Masyarakat Makin Besar?\" (Plan)",
-    "timestamp": "2026-11-09T16:38:54.073Z"
   }
 ]
