@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxqf7su6389o3",
+    "user": "Umar",
+    "role": "Publisher",
+    "action": "refresh berita Info Presiden",
+    "target": "14 berita, 9 baru (sumber: Server)",
+    "timestamp": "2026-12-16T17:45:05.982Z"
+  },
+  {
     "id": "mxqf5s4aq4il6",
     "user": "Umar",
     "role": "Publisher",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan TikTok — 26 Okt-1 Nov '26",
     "timestamp": "2026-11-16T12:40:46.279Z"
-  },
-  {
-    "id": "mwj907cpgkhr4",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan TikTok — 2-8 Nov '26",
-    "timestamp": "2026-11-16T12:37:08.281Z"
   }
 ]
