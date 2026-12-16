@@ -57,7 +57,7 @@
       "name": "Umar",
       "role": "Publisher",
       "phone": "089604295449",
-      "passwordHash": "301ac97c4808009f31e9cf295e2cf96bceebb47507ea50842e852f76c229fb7a"
+      "passwordHash": "pbkdf2$20000$Uec8uCJIgtiEFYi+33ZlmQ==$Ux731kBXBnJWQjRzwjNUQ/DmkfSM/2N0/ErFi2n2qls="
     },
     {
       "name": "Bethap",
