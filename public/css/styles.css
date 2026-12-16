@@ -171,9 +171,7 @@ ul { list-style: none; }
 /* ── Sidebar Clock (hanya tampil di HP) ──────────────────────── */
 .sb-clock {
   display: block;         /* hidden by default — muncul hanya di mobile */
-  padding: 6px 2px 10px;
-  border-bottom: 1px solid var(--sb-bd);
-  margin-bottom: 10px;
+  padding: 4px 2px 2px;
   user-select: none;
   pointer-events: none;
 }
