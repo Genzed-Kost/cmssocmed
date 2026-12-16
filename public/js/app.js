@@ -2067,19 +2067,61 @@ function renderKpiChart(rows) {
   return true;
 }
 
-function renderKpiList(monthContents) {
+/* Target KPI per platform: settings.kpiPlatform = { [akunId]: { instagram: n, tiktok: n, ... } } (per hari) */
+function kpiPlatformTargets(acctId) {
+  const t = state.settings?.kpiPlatform?.[acctId] || {};
+  return Object.keys(PLATFORM_META).filter(p => +t[p] > 0).map(p => ({ id: p, target: +t[p] }));
+}
+
+/* Rincian per platform (di dalam kartu KPI Harian): tabel matriks akun × platform, sel berwarna */
+function renderKpiPlatformList(contents, days) {
+  const accts = getAccounts().map(a => ({ ...a, plats: kpiPlatformTargets(a.id) })).filter(a => a.plats.length);
+  if (!accts.length) return isAdmin()
+    ? '<div class="kpi-plat-empty">Target per platform belum diatur — <a href="#apisetup">atur di API Setup</a></div>'
+    : '';
+  // Kolom = platform yang punya target di salah satu akun (urutan PLATFORM_META)
+  const cols = Object.keys(PLATFORM_META).filter(p => accts.some(a => a.plats.some(x => x.id === p)));
+  const tot = Object.fromEntries(cols.map(p => [p, { actual: 0, target: 0 }]));
+  const cell = (actual, target, label) => {
+    const pct = target ? actual / target : 0;
+    const cls = pct >= 1 ? 'ok' : pct >= .5 ? 'mid' : 'low';
+    return `<td><span class="kpi-mx-cell ${cls}" title="${esc(label)}: ${actual} dari target ${target}">${actual}/${target}</span></td>`;
+  };
+  const body = accts.map(a => {
+    const pub = contents.filter(c => c.account === a.id && c.status === 'Published');
+    return `<tr><th scope="row"><i style="background:${a.color || '#64748b'}"></i>${esc(a.name)}</th>${cols.map(p => {
+      const t = a.plats.find(x => x.id === p);
+      if (!t) return '<td><span class="kpi-mx-cell none">–</span></td>';
+      const target = t.target * days;
+      const actual = pub.filter(c => (c.platforms || []).includes(p)).length;
+      tot[p].actual += actual; tot[p].target += target;
+      return cell(actual, target, `${a.name} · ${PLATFORM_META[p].name}`);
+    }).join('')}</tr>`;
+  }).join('');
+  const totalRow = accts.length > 1
+    ? `<tr class="kpi-mx-total"><th scope="row">Total</th>${cols.map(p => cell(tot[p].actual, tot[p].target, `Total ${PLATFORM_META[p].name}`)).join('')}</tr>`
+    : '';
+  return `<div class="kpi-plat-title">Per platform</div>
+    <div class="kpi-mx-wrap"><table class="kpi-mx">
+      <thead><tr><th></th>${cols.map(p => `<th><i style="background:${PLATFORM_META[p].color}"></i>${esc(PLATFORM_META[p].name)}</th>`).join('')}</tr></thead>
+      <tbody>${body}${totalRow}</tbody>
+    </table></div>
+    <div class="kpi-mx-legend"><span><i class="ok"></i>Tercapai</span><span><i class="mid"></i>≥ 50%</span><span><i class="low"></i>&lt; 50%</span></div>`;
+}
+
+function renderKpiList(monthContents, days = 1) {
   const kpi  = state.settings?.kpi || {};
   const list = $('kpiList');
   if (!list) return;
   const data = getAccounts().map(acct => ({
     name: acct.name,
-    target: +(kpi[acct.id] || 0),
+    target: +(kpi[acct.id] || 0) * days,
     actual: monthContents.filter(c => c.account === acct.id && c.status === 'Published').length
   }));
-  if (data.length && renderKpiChart(data)) { list.innerHTML = ''; return; }
+  if (data.length && renderKpiChart(data)) { list.innerHTML = renderKpiPlatformList(monthContents, days); return; }
   if (!data.length) { $('kpiChart')?.parentElement?.style.setProperty('height', '0px'); }
   const rows = getAccounts().map(acct => {
-    const target = +(kpi[acct.id] || 0);
+    const target = +(kpi[acct.id] || 0) * days;
     const actual = monthContents.filter(c => c.account === acct.id && c.status === 'Published').length;
     const pct    = target ? Math.min(100, Math.round(actual / target * 100)) : 0;
     const cls    = pct >= 100 ? 'green' : pct >= 50 ? '' : 'yellow';
@@ -2089,7 +2131,7 @@ function renderKpiList(monthContents) {
       <span class="kpi-fraction">${actual}/${target}</span>
     </div>`;
   }).join('');
-  list.innerHTML = rows || '<div class="kpi-skeleton">Atur target di API Setup</div>';
+  list.innerHTML = (rows || '<div class="kpi-skeleton">Atur target di API Setup</div>') + renderKpiPlatformList(monthContents, days);
 }
 
 /* ── KPI Harian period filter ────────────────────────────────────────────── */
@@ -2105,7 +2147,7 @@ function setKpiPeriod(period) {
 function refreshKpiList() {
   const period = state.kpiPeriod || 'today';
   const now    = new Date(); now.setHours(0,0,0,0);
-  let filtered, label;
+  let filtered, label, days = 1;   // target harian × jumlah hari periode
 
   if (period === 'today') {
     const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);
@@ -2126,6 +2168,7 @@ function refreshKpiList() {
     });
     const fmt = d => d.toLocaleDateString('id-ID', { day:'numeric', month:'short' });
     label = `Minggu Ini (${fmt(mon)} – ${fmt(new Date(sun.getTime()-1))})`;
+    days = 7;
 
   } else {
     // period = 'month_YYYY-MM'
@@ -2139,12 +2182,13 @@ function refreshKpiList() {
       return d.getMonth() + 1 === sm && d.getFullYear() === sy;
     });
     label = new Date(sy, sm - 1, 1).toLocaleDateString('id-ID', { month:'long', year:'numeric' });
+    days = new Date(sy, sm, 0).getDate();
   }
 
   // Update dropdown title to show label (period info now lives in tooltip/title)
   const kpiSel = $('kpiPeriodSel');
-  if (kpiSel) kpiSel.title = label;
-  renderKpiList(filtered);
+  if (kpiSel) kpiSel.title = label + (days > 1 ? ` · target = target harian × ${days} hari` : '');
+  renderKpiList(filtered, days);
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -5443,21 +5487,34 @@ async function saveEditUser() {
 function renderKpiInputs() {
   const list = $('kpiTargetList');
   if (!list) return;
-  const kpi = state.settings?.kpi || {};
-  list.innerHTML = getAccounts().map(a => `
-    <div class="form-group">
-      <label class="form-label">${esc(a.name)}</label>
-      <input type="number" class="form-inp kpi-acct-inp" data-acct="${esc(a.id)}"
-        min="0" placeholder="0" value="${kpi[a.id] || ''}" />
-    </div>`).join('');
+  const kpi  = state.settings?.kpi || {};
+  const kpiP = state.settings?.kpiPlatform || {};
+  const plats = Object.entries(PLATFORM_META);
+  list.innerHTML = `
+    <div class="kpi-target-note">Target <b>per hari</b>. Kolom <b>Akun</b> = jumlah konten per hari; kolom platform = jumlah konten yang tayang di platform itu per hari (boleh dikosongkan).</div>
+    <div class="table-wrap kpi-target-wrap"><table class="kpi-target-table">
+      <thead><tr><th>Akun</th><th>Akun<small>konten/hari</small></th>${plats.map(([, m]) => `<th><i style="background:${m.color}"></i>${esc(m.name)}</th>`).join('')}</tr></thead>
+      <tbody>${getAccounts().map(a => `<tr>
+        <td class="kpi-target-acct">${esc(a.name)}</td>
+        <td><input type="number" class="form-inp kpi-acct-inp" data-acct="${esc(a.id)}" min="0" placeholder="0" value="${kpi[a.id] || ''}" aria-label="Target ${esc(a.name)} per hari" /></td>
+        ${plats.map(([p, m]) => `<td><input type="number" class="form-inp kpi-plat-inp" data-acct="${esc(a.id)}" data-plat="${p}" min="0" placeholder="–" value="${kpiP[a.id]?.[p] || ''}" aria-label="Target ${esc(a.name)} ${esc(m.name)} per hari" /></td>`).join('')}
+      </tr>`).join('')}</tbody>
+    </table></div>`;
 }
 
 async function saveKpi() {
   const settings = state.settings || { kpi:{}, users:[], analyticsUrls:{} };
   settings.kpi = {};
   document.querySelectorAll('.kpi-acct-inp').forEach(inp => {
-    settings.kpi[inp.dataset.acct] = +inp.value || 0;
+    settings.kpi[inp.dataset.acct] = Math.max(0, +inp.value || 0);
   });
+  const kpiP = {};
+  document.querySelectorAll('.kpi-plat-inp').forEach(inp => {
+    const v = Math.max(0, +inp.value || 0);
+    if (!v) return;
+    (kpiP[inp.dataset.acct] ||= {})[inp.dataset.plat] = v;
+  });
+  settings.kpiPlatform = kpiP;
   state.settings = settings;
   try {
     state.shas.settings = await window.db.writeData('settings', settings, 'Update KPI targets');
