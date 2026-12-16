@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxprwnyqye5fm",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Stafsus Mendes\" — Productive Hangout",
+    "timestamp": "2026-12-16T06:52:35.282Z"
+  },
+  {
     "id": "mxprvoefsitxk",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "Kirim WA Stock Contents",
     "target": "ke Umar — 13 item",
     "timestamp": "2026-11-16T08:53:23.552Z"
-  },
-  {
-    "id": "mwj0ia2q1cgdw",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-16T08:39:15.074Z"
   }
 ]
