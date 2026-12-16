@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxprh01jvo9se",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"PODCAST BETAWI | MITOS SAYUR BESAN, PANTANGAN PARA SANG MANTU. TAKUT KENA AZAB?\" — Podcast JA",
+    "timestamp": "2026-12-16T06:40:24.439Z"
+  },
+  {
     "id": "mxprg9x89x4dj",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"KUHP Nasional Bukan Lagi Hukum Warisan Kolonial\" menjadi Published",
     "timestamp": "2026-11-16T08:09:28.284Z"
-  },
-  {
-    "id": "mwiswh1r4dpfp",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Perkara Hukum Jangan Bolak-Balik Tanpa Kepastian\" menjadi Published",
-    "timestamp": "2026-11-16T05:06:20.367Z"
   }
 ]
