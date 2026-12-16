@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxpuna5jjvsuc",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tandai clip Shorts",
+    "target": "\"INDONESIA AKHIRNYA SURPLUS DAGANG DENGAN CHINA, INI FAKTANYA!\"",
+    "timestamp": "2026-12-16T08:09:16.327Z"
+  },
+  {
     "id": "mxprxyzf1o2lh",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-16T09:32:21.363Z"
-  },
-  {
-    "id": "mwj26q5jj9boe",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-16T09:26:15.271Z"
   }
 ]
