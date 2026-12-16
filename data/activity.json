@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxpr5w6xcd8er",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Serikat Partai Buruh Margianata\" — Productive Hangout",
+    "timestamp": "2026-12-16T06:31:46.233Z"
+  },
+  {
     "id": "mxpr5fqgm8fhs",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Rakyat Miskin Harus Bisa Mendapatkan Bantuan Hukum Gratis\" (tema: Podcast MenKo KUMHAMIMIPAS) untuk akun 33 Official dijadwalkan 13 Nov 2026",
     "timestamp": "2026-11-11T03:57:34.515Z"
-  },
-  {
-    "id": "mwbl7kyt8qm0g",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Hukum Jangan Baru Bergerak Setelah Viral\" (tema: Podcast MenKo KUMHAMIMIPAS) untuk akun 33 Official dijadwalkan 12 Nov 2026",
-    "timestamp": "2026-11-11T03:56:38.501Z"
   }
 ]
