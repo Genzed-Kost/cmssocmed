@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxpp3q90r6j1h",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah aset",
+    "target": "\"Jingle Podcast\"",
+    "timestamp": "2026-12-16T05:34:05.988Z"
+  },
+  {
     "id": "mxpoh1ayoun6g",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-11T03:52:20.229Z"
-  },
-  {
-    "id": "mwarkjz3iko9j",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Jangan Ulangi Cara Penjajah Memperlakukan Alam Indonesia\" menjadi Published",
-    "timestamp": "2026-11-10T14:06:55.263Z"
   }
 ]
