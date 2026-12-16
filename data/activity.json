@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxpr68uym15mw",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah Stock Contents",
+    "target": "\"Stafsus Kemenko Pangan\" — Productive Hangout",
+    "timestamp": "2026-12-16T06:32:02.650Z"
+  },
+  {
     "id": "mxpr5w6xcd8er",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"KUHP Nasional Bukan Lagi Hukum Warisan Kolonial\" (tema: Podcast MenKo KUMHAMIMIPAS) untuk akun 33 Official dijadwalkan 16 Nov 2026",
     "timestamp": "2026-11-11T03:59:11.228Z"
-  },
-  {
-    "id": "mwbl8s6rov015",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Rakyat Miskin Harus Bisa Mendapatkan Bantuan Hukum Gratis\" (tema: Podcast MenKo KUMHAMIMIPAS) untuk akun 33 Official dijadwalkan 13 Nov 2026",
-    "timestamp": "2026-11-11T03:57:34.515Z"
   }
 ]
