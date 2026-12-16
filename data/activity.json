@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxpj83vuovead",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tandai clip Shorts",
+    "target": "\"PUNYA KEUNTUNGAN 120 MILYAR. TAPI TINGGAL DI RUMAH YANG MASIH NYICIL 15 TAHUN\"",
+    "timestamp": "2026-12-16T02:49:32.586Z"
+  },
+  {
     "id": "mxpj7raqcns2e",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Jangan Ulangi Cara Penjajah Memperlakukan Alam Indonesia\" (tema: Podcast Sitroom) untuk akun 33 Official dijadwalkan 10 Nov 2026",
     "timestamp": "2026-11-10T06:42:13.333Z"
-  },
-  {
-    "id": "mwabkayexx4qf",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-10T06:38:49.718Z"
   }
 ]
