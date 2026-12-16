@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxpj7lxgdffds",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tandai clip Shorts",
+    "target": "\"Indonesia Punya Pasar Halal Terbesar, Kenapa Produk Impor Masih Mendominasi?\"",
+    "timestamp": "2026-12-16T02:49:09.316Z"
+  },
+  {
     "id": "mxpj23juwysic",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Admin",
     "timestamp": "2026-11-09T16:39:10.696Z"
-  },
-  {
-    "id": "mw9hkb2hji0h7",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-11-09T16:39:01.385Z"
   }
 ]
