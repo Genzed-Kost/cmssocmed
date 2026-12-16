@@ -1961,7 +1961,7 @@ function renderDashboard() {
   const kpi = state.settings?.kpi || {};
   const _now = new Date();
   const daysThisMonth = new Date(_now.getFullYear(), _now.getMonth() + 1, 0).getDate();
-  const dailyKpi  = (+(kpi['penjaga-harapan']||0)) + (+(kpi['33-official']||0));
+  const dailyKpi  = kpiAcctTarget('penjaga-harapan') + kpiAcctTarget('33-official');
   const monthlyTarget = dailyKpi ? dailyKpi * daysThisMonth : null;
 
   const selesai   = monthContents.filter(c => c.status === 'Published').length;
@@ -2029,109 +2029,104 @@ function renderDashDonut(selesai, progress, sisa) {
 }
 
 /* Grafik batang "KPI Harian": konten Published per akun vs target */
+/* ── KPI Harian: bar per akun, dipecah per platform (warna = platform) ──
+   Target akun = jumlah target per platform (settings.kpiPlatform); bila akun belum
+   punya rincian platform, dipakai target lama settings.kpi[akun]. */
+const KPI_PLAT_COLORS = { instagram: '#a21caf', tiktok: '#0f172a', youtube: '#ef4444', facebook: '#1877f2', twitter: '#94a3b8' };
+function kpiPlatformTargets(acctId) {
+  const t = state.settings?.kpiPlatform?.[acctId] || {};
+  return Object.keys(PLATFORM_META).filter(p => +t[p] > 0).map(p => ({ id: p, target: +t[p] }));
+}
+function kpiAcctTarget(acctId) {
+  const plats = kpiPlatformTargets(acctId);
+  return plats.length ? plats.reduce((n, p) => n + p.target, 0) : +(state.settings?.kpi?.[acctId] || 0);
+}
+/* Baris data: per akun → target (× hari) & jumlah tayang Published per platform */
+function kpiRows(contents, days) {
+  return getAccounts().map(acct => {
+    const pub = contents.filter(c => c.account === acct.id && c.status === 'Published');
+    const byPlat = Object.fromEntries(Object.keys(PLATFORM_META).map(p => [p, pub.filter(c => (c.platforms || []).includes(p)).length]));
+    const platT = Object.fromEntries(kpiPlatformTargets(acct.id).map(p => [p.id, p.target * days]));
+    const actual = Object.values(byPlat).reduce((a, b) => a + b, 0);
+    return { name: acct.name, target: kpiAcctTarget(acct.id) * days, actual, byPlat, platT };
+  });
+}
+
 function renderKpiChart(rows) {
   const cv = $('kpiChart');
   if (!cv || typeof Chart === 'undefined') return false;
-  const labels = rows.map(r => `${r.name}  ${r.actual}/${r.target}`);
-  const actual = rows.map(r => r.actual);
-  const target = rows.map(r => r.target);
-  const colors = rows.map(r => r.target && r.actual >= r.target ? '#16a34a' : '#1d4ed8');
+  const mobile = window.matchMedia('(max-width: 600px)').matches;
+  // Platform yang tampil: punya target atau ada konten tayang di periode ini
+  const plats = Object.keys(PLATFORM_META).filter(p => rows.some(r => r.byPlat[p] || r.platT[p]));
+  const labels = rows.map(r => `${r.name}  ${r.actual}/${r.target}${r.target && r.actual >= r.target ? ' ✓' : ''}`);
   const box = cv.parentElement;
-  if (box) box.style.height = Math.max(160, rows.length * 38 + 20) + 'px';
-  if (window._kpiChart) {
-    const c = window._kpiChart;
-    c.data.labels = labels;
-    Object.assign(c.data.datasets[0], { data: target });
-    Object.assign(c.data.datasets[1], { data: actual, backgroundColor: colors });
-    c.update();
-    return true;
-  }
+  if (box) box.style.height = Math.max(160, rows.length * (mobile ? 34 : 38) + (mobile ? 56 : 40)) + 'px';
+  if (window._kpiChart) { window._kpiChart.destroy(); window._kpiChart = null; }
+  const bar = { borderSkipped: false, barThickness: mobile ? 12 : 14, grouped: false };
   window._kpiChart = new Chart(cv, {
     type: 'bar',
     data: { labels, datasets: [
-      { label: 'Target',    data: target, backgroundColor: '#e2e8f0', borderRadius: 99, borderSkipped: false, barThickness: 14, grouped: false, order: 2 },
-      { label: 'Published', data: actual, backgroundColor: colors,    borderRadius: 99, borderSkipped: false, barThickness: 14, grouped: false, order: 1 }
+      { label: 'Target', data: rows.map(r => r.target), backgroundColor: '#e2e8f0', borderRadius: 99, stack: 'target', order: 2, ...bar },
+      ...plats.map((p, i) => ({
+        label: PLATFORM_META[p].name, data: rows.map(r => r.byPlat[p] || 0), backgroundColor: KPI_PLAT_COLORS[p] || PLATFORM_META[p].color,
+        stack: 'pub', order: 1, ...bar,
+        // ujung kiri/kanan tumpukan dibuat bulat
+        borderRadius: ctx => {
+          const r = rows[ctx.dataIndex]; if (!r) return 0;
+          const vis = plats.filter(q => r.byPlat[q]);
+          const first = vis[0] === p, last = vis[vis.length - 1] === p;
+          return { topLeft: first ? 99 : 0, bottomLeft: first ? 99 : 0, topRight: last ? 99 : 0, bottomRight: last ? 99 : 0 };
+        },
+      })),
     ] },
     options: {
       indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: { duration: 400 },
       scales: {
-        x: { beginAtZero: true, ticks: { precision: 0, color: '#94a3b8', font: { size: 11 } }, grid: { color: '#f1f5f9' }, border: { display: false } },
-        y: { ticks: { color: '#0f172a', font: { size: 12, weight: '600' } }, grid: { display: false }, border: { display: false } }
+        x: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: '#94a3b8', font: { size: mobile ? 10 : 11 } }, grid: { color: '#f1f5f9' }, border: { display: false } },
+        y: { stacked: true, ticks: { color: '#0f172a', font: { size: mobile ? 10.5 : 12, weight: '600' } }, grid: { display: false }, border: { display: false } }
       },
+      interaction: { mode: 'index', axis: 'y', intersect: false },
       plugins: {
-        legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', font: { size: 11 } } },
-        tooltip: { callbacks: { title: items => rows[items[0].dataIndex]?.name || '' } }
+        legend: { position: 'bottom', labels: { boxWidth: 9, boxHeight: 9, usePointStyle: true, pointStyle: 'circle', padding: mobile ? 8 : 12, font: { size: mobile ? 10 : 11 } } },
+        tooltip: {
+          filter: it => it.dataset.stack === 'target' || it.raw > 0,
+          callbacks: {
+            title: items => rows[items[0].dataIndex]?.name || '',
+            label: it => {
+              const r = rows[it.dataIndex];
+              if (it.dataset.stack === 'target') return ` Target: ${r.target}`;
+              const p = plats[it.datasetIndex - 1];
+              return ` ${it.dataset.label}: ${it.raw}${r.platT[p] ? ' / ' + r.platT[p] : ''}`;
+            }
+          }
+        }
       }
     }
   });
   return true;
 }
 
-/* Target KPI per platform: settings.kpiPlatform = { [akunId]: { instagram: n, tiktok: n, ... } } (per hari) */
-function kpiPlatformTargets(acctId) {
-  const t = state.settings?.kpiPlatform?.[acctId] || {};
-  return Object.keys(PLATFORM_META).filter(p => +t[p] > 0).map(p => ({ id: p, target: +t[p] }));
-}
-
-/* Rincian per platform (di dalam kartu KPI Harian): tabel matriks akun × platform, sel berwarna */
-function renderKpiPlatformList(contents, days) {
-  const accts = getAccounts().map(a => ({ ...a, plats: kpiPlatformTargets(a.id) })).filter(a => a.plats.length);
-  if (!accts.length) return isAdmin()
-    ? '<div class="kpi-plat-empty">Target per platform belum diatur — <a href="#apisetup">atur di API Setup</a></div>'
-    : '';
-  // Kolom = platform yang punya target di salah satu akun (urutan PLATFORM_META)
-  const cols = Object.keys(PLATFORM_META).filter(p => accts.some(a => a.plats.some(x => x.id === p)));
-  const tot = Object.fromEntries(cols.map(p => [p, { actual: 0, target: 0 }]));
-  const cell = (actual, target, label) => {
-    const pct = target ? actual / target : 0;
-    const cls = pct >= 1 ? 'ok' : pct >= .5 ? 'mid' : 'low';
-    return `<td><span class="kpi-mx-cell ${cls}" title="${esc(label)}: ${actual} dari target ${target}">${actual}/${target}</span></td>`;
-  };
-  const body = accts.map(a => {
-    const pub = contents.filter(c => c.account === a.id && c.status === 'Published');
-    return `<tr><th scope="row"><i style="background:${a.color || '#64748b'}"></i>${esc(a.name)}</th>${cols.map(p => {
-      const t = a.plats.find(x => x.id === p);
-      if (!t) return '<td><span class="kpi-mx-cell none">–</span></td>';
-      const target = t.target * days;
-      const actual = pub.filter(c => (c.platforms || []).includes(p)).length;
-      tot[p].actual += actual; tot[p].target += target;
-      return cell(actual, target, `${a.name} · ${PLATFORM_META[p].name}`);
-    }).join('')}</tr>`;
-  }).join('');
-  const totalRow = accts.length > 1
-    ? `<tr class="kpi-mx-total"><th scope="row">Total</th>${cols.map(p => cell(tot[p].actual, tot[p].target, `Total ${PLATFORM_META[p].name}`)).join('')}</tr>`
-    : '';
-  return `<div class="kpi-plat-title">Per platform</div>
-    <div class="kpi-mx-wrap"><table class="kpi-mx">
-      <thead><tr><th></th>${cols.map(p => `<th><i style="background:${PLATFORM_META[p].color}"></i>${esc(PLATFORM_META[p].name)}</th>`).join('')}</tr></thead>
-      <tbody>${body}${totalRow}</tbody>
-    </table></div>
-    <div class="kpi-mx-legend"><span><i class="ok"></i>Tercapai</span><span><i class="mid"></i>≥ 50%</span><span><i class="low"></i>&lt; 50%</span></div>`;
-}
-
 function renderKpiList(monthContents, days = 1) {
-  const kpi  = state.settings?.kpi || {};
   const list = $('kpiList');
   if (!list) return;
-  const data = getAccounts().map(acct => ({
-    name: acct.name,
-    target: +(kpi[acct.id] || 0) * days,
-    actual: monthContents.filter(c => c.account === acct.id && c.status === 'Published').length
-  }));
-  if (data.length && renderKpiChart(data)) { list.innerHTML = renderKpiPlatformList(monthContents, days); return; }
+  let data = kpiRows(monthContents, days);
+  // Di HP: sembunyikan akun tanpa target & tanpa konten (0/0) agar bar lebih lebar
+  if (window.matchMedia('(max-width: 600px)').matches) {
+    const used = data.filter(r => r.target || r.actual);
+    if (used.length) data = used;
+  }
+  if (data.length && renderKpiChart(data)) { list.innerHTML = ''; return; }
   if (!data.length) { $('kpiChart')?.parentElement?.style.setProperty('height', '0px'); }
-  const rows = getAccounts().map(acct => {
-    const target = +(kpi[acct.id] || 0) * days;
-    const actual = monthContents.filter(c => c.account === acct.id && c.status === 'Published').length;
-    const pct    = target ? Math.min(100, Math.round(actual / target * 100)) : 0;
-    const cls    = pct >= 100 ? 'green' : pct >= 50 ? '' : 'yellow';
+  const rows = data.map(r => {
+    const pct = r.target ? Math.min(100, Math.round(r.actual / r.target * 100)) : 0;
+    const cls = pct >= 100 ? 'green' : pct >= 50 ? '' : 'yellow';
     return `<div class="kpi-item">
-      <span class="kpi-acct" title="${esc(acct.name)}">${esc(acct.name)}</span>
+      <span class="kpi-acct" title="${esc(r.name)}">${esc(r.name)}</span>
       <div class="kpi-bar-wrap"><div class="kpi-bar ${cls}" style="width:${pct}%"></div></div>
-      <span class="kpi-fraction">${actual}/${target}</span>
+      <span class="kpi-fraction">${r.actual}/${r.target}</span>
     </div>`;
   }).join('');
-  list.innerHTML = (rows || '<div class="kpi-skeleton">Atur target di API Setup</div>') + renderKpiPlatformList(monthContents, days);
+  list.innerHTML = rows || '<div class="kpi-skeleton">Atur target di API Setup</div>';
 }
 
 /* ── KPI Harian period filter ────────────────────────────────────────────── */
@@ -5491,28 +5486,44 @@ function renderKpiInputs() {
   const kpiP = state.settings?.kpiPlatform || {};
   const plats = Object.entries(PLATFORM_META);
   list.innerHTML = `
-    <div class="kpi-target-note">Target <b>per hari</b>. Kolom <b>Akun</b> = jumlah konten per hari; kolom platform = jumlah konten yang tayang di platform itu per hari (boleh dikosongkan).</div>
+    <div class="kpi-target-note">Target <b>per hari</b>. Isi jumlah tayang per platform; kolom <b>Total</b> terisi otomatis dari jumlah platform di barisnya.</div>
     <div class="table-wrap kpi-target-wrap"><table class="kpi-target-table">
-      <thead><tr><th>Akun</th><th>Akun<small>konten/hari</small></th>${plats.map(([, m]) => `<th><i style="background:${m.color}"></i>${esc(m.name)}</th>`).join('')}</tr></thead>
+      <thead><tr><th>Akun</th>${plats.map(([p, m]) => `<th><i style="background:${KPI_PLAT_COLORS[p] || m.color}"></i>${esc(m.name)}</th>`).join('')}<th>Total<small>per hari</small></th></tr></thead>
       <tbody>${getAccounts().map(a => `<tr>
         <td class="kpi-target-acct">${esc(a.name)}</td>
-        <td><input type="number" class="form-inp kpi-acct-inp" data-acct="${esc(a.id)}" min="0" placeholder="0" value="${kpi[a.id] || ''}" aria-label="Target ${esc(a.name)} per hari" /></td>
-        ${plats.map(([p, m]) => `<td><input type="number" class="form-inp kpi-plat-inp" data-acct="${esc(a.id)}" data-plat="${p}" min="0" placeholder="–" value="${kpiP[a.id]?.[p] || ''}" aria-label="Target ${esc(a.name)} ${esc(m.name)} per hari" /></td>`).join('')}
+        ${plats.map(([p, m]) => `<td><input type="number" class="form-inp kpi-plat-inp" data-acct="${esc(a.id)}" data-plat="${p}" min="0" placeholder="–" value="${kpiP[a.id]?.[p] || ''}" aria-label="Target ${esc(a.name)} ${esc(m.name)} per hari" oninput="kpiSumRow('${esc(a.id)}')" /></td>`).join('')}
+        <td><output class="kpi-acct-total" data-acct="${esc(a.id)}" data-legacy="${+(kpi[a.id] || 0)}"></output></td>
       </tr>`).join('')}</tbody>
     </table></div>`;
+  getAccounts().forEach(a => kpiSumRow(a.id));
+}
+
+/* Total per akun = jumlah kolom platform (otomatis). Akun tanpa rincian platform
+   tetap memakai target lama (ditampilkan abu-abu) sampai platformnya diisi. */
+function kpiSumRow(acctId) {
+  const out = document.querySelector(`.kpi-acct-total[data-acct="${CSS.escape(acctId)}"]`);
+  if (!out) return;
+  const sum = [...document.querySelectorAll(`.kpi-plat-inp[data-acct="${CSS.escape(acctId)}"]`)].reduce((n, i) => n + Math.max(0, +i.value || 0), 0);
+  const legacy = +out.dataset.legacy || 0;
+  out.textContent = sum || legacy || 0;
+  out.classList.toggle('legacy', !sum && legacy > 0);
+  out.title = !sum && legacy > 0 ? 'Target lama (belum dirinci per platform)' : '';
 }
 
 async function saveKpi() {
   const settings = state.settings || { kpi:{}, users:[], analyticsUrls:{} };
-  settings.kpi = {};
-  document.querySelectorAll('.kpi-acct-inp').forEach(inp => {
-    settings.kpi[inp.dataset.acct] = Math.max(0, +inp.value || 0);
-  });
   const kpiP = {};
   document.querySelectorAll('.kpi-plat-inp').forEach(inp => {
     const v = Math.max(0, +inp.value || 0);
     if (!v) return;
     (kpiP[inp.dataset.acct] ||= {})[inp.dataset.plat] = v;
+  });
+  // Target akun = jumlah platform; akun tanpa rincian platform menyimpan target lamanya
+  settings.kpi = {};
+  document.querySelectorAll('.kpi-acct-total').forEach(out => {
+    const id = out.dataset.acct;
+    const sum = Object.values(kpiP[id] || {}).reduce((a, b) => a + b, 0);
+    settings.kpi[id] = sum || (+out.dataset.legacy || 0);
   });
   settings.kpiPlatform = kpiP;
   state.settings = settings;
