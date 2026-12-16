@@ -1,5 +1,21 @@
 [
   {
+    "id": "mxprf2tt0sd9l",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Siapakah Sosok Sunda yang Sebenarnya? Seperti Apakah Tata Ruang Sunda Tradisional 'Panca Wilayah'?\"",
+    "timestamp": "2026-12-16T06:38:54.737Z"
+  },
+  {
+    "id": "mxprf1mpfgu1o",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah Stock Contents",
+    "target": "\"Siapakah Sosok Sunda yang Sebenarnya? Seperti Apakah Tata Ruang Sunda Tradisional 'Panca Wilayah'?\" — Podcast JA",
+    "timestamp": "2026-12-16T06:38:53.185Z"
+  },
+  {
     "id": "mxpreipg5pwpm",
     "user": "Admin",
     "role": "Admin",
@@ -3982,21 +3998,5 @@
     "action": "ubah status",
     "target": "\"32:50–33:43 | Belajar dari Masyarakat Adat untuk Menjaga Lingkungan\" menjadi Published",
     "timestamp": "2026-11-13T05:46:57.521Z"
-  },
-  {
-    "id": "mwek0zjnecoli",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Hukum Jangan Baru Bergerak Setelah Viral\" menjadi Published",
-    "timestamp": "2026-11-13T05:46:49.715Z"
-  },
-  {
-    "id": "mwek0t65fhxhu",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-13T05:46:41.453Z"
   }
 ]
