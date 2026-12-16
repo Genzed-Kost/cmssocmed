@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxpoh1ayoun6g",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus konten",
+    "target": "774 Ribu Keluarga Miskin Belum Tersentuh Bantuan!",
+    "timestamp": "2026-12-16T05:16:27.226Z"
+  },
+  {
     "id": "mxpjaa5gn97e3",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Jangan Ulangi Cara Penjajah Memperlakukan Alam Indonesia\" menjadi Published",
     "timestamp": "2026-11-10T14:06:55.263Z"
-  },
-  {
-    "id": "mwafjfdvu2bub",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Karhutla Memicu Kekecewaan Publik, Mengapa Protes Masyarakat Makin Besar?\" menjadi Published",
-    "timestamp": "2026-11-10T08:30:07.267Z"
   }
 ]
