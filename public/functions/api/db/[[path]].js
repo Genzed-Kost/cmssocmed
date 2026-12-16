@@ -14,6 +14,8 @@
  *   - GEMINI_KEY    (secret, opsional) kunci Gemini untuk fitur AI (tidak lagi di settings.json)
  *   - FONNTE_TOKEN  (secret, opsional) token Fonnte untuk notifikasi WhatsApp
  *   - Binding D1 CHAT_DB (sudah ada untuk pesan) dipakai mencatat percobaan login gagal
+ *   - ABSEN_URL     (secret, opsional) URL Web App Apps Script absen (tools/absen-apps-script.gs)
+ *   - ABSEN_SECRET  (secret, opsional) kunci yang sama dengan Script Property ABSEN_SECRET
  *
  * Rute:
  *   POST /api/db/login             { name, password } → { token, name, role }
@@ -22,6 +24,11 @@
  *   GET  /api/db/status            { ok, configured, gemini, wa } — untuk cek apakah server siap
  *   *    /api/db/gemini/v1beta/…   proksi Gemini (butuh sesi login; kunci ditambahkan server)
  *   POST /api/db/wa                proksi kirim WhatsApp Fonnte (butuh sesi login)
+ *   GET  /api/db/absen/today       absen milik user yang login (shift berjalan + kegiatan per jam)
+ *   POST /api/db/absen/in|out      absen masuk / pulang { photo(jpeg base64), place, lat, lng, acc, force? }
+ *   POST /api/db/absen/activity    { slot, text } rincian kegiatan jam ke-N
+ *   GET  /api/db/absen/list?date=  rekap satu tanggal — hanya Admin / Administrator
+ *   GET  /api/db/geocode?lat=&lng= nama lokasi dari koordinat (OpenStreetMap), butuh sesi login
  *
  * Password: hash PBKDF2-SHA256 (20.000 iterasi, salt acak per orang) berformat
  *   pbkdf2$20000$<salt>$<hash>. Hash lama (SHA-256 + salt tetap) masih diterima dan
@@ -217,6 +224,42 @@ async function upgradeHash(env, settings, sha, name, pw) {
   return res.ok ? newHash : null;
 }
 
+/* ── Absen: diteruskan ke Apps Script (Google Sheets + Drive) ─────────── */
+async function absenCall(env, payload) {
+  const res = await fetch(env.ABSEN_URL, {
+    method: 'POST', redirect: 'follow',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...payload, secret: env.ABSEN_SECRET }),
+  });
+  const text = await res.text();
+  try { return JSON.parse(text); }
+  catch { return { ok: false, error: `Apps Script tidak merespons JSON (HTTP ${res.status}) — cek deployment Web App` }; }
+}
+const MAX_PHOTO_B64 = 3 * 1024 * 1024;   // ±2,2 MB foto JPEG
+function cleanPlace(p) { return String(p || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 300); }
+function cleanNum(n, min, max) { const v = Number(n); return Number.isFinite(v) && v >= min && v <= max ? v : null; }
+
+/* Nama lokasi dari OpenStreetMap Nominatim (gratis; maks ±1 permintaan/detik, disimpan 1 hari) */
+async function geocode(lat, lng) {
+  const key = new Request(`https://geo-cache.local/${lat.toFixed(4)},${lng.toFixed(4)}`);
+  const hit = await caches.default.match(key).catch(() => null);
+  if (hit) return hit.json();
+  const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=id`, {
+    headers: { 'User-Agent': 'cms-penjaga-harapan/1.0 (absen)', Accept: 'application/json' },
+  });
+  if (!r.ok) throw new Error('Nama lokasi tidak tersedia (HTTP ' + r.status + ')');
+  const j = await r.json();
+  const a = j.address || {};
+  const street = [a.road || a.pedestrian || a.footway, a.house_number].filter(Boolean).join(' ');
+  const parts = [a.amenity || a.building || a.shop || a.office || '', street,
+    a.neighbourhood || a.hamlet || '', a.village || a.suburb || a.quarter || '',
+    a.city_district || '', a.city || a.town || a.county || a.regency || '', a.state || '']
+    .map(x => String(x || '').trim()).filter((x, i, arr) => x && arr.indexOf(x) === i);
+  const out = { place: parts.join(', ') || j.display_name || '', full: j.display_name || '' };
+  await caches.default.put(key, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } })).catch(() => {});
+  return out;
+}
+
 const GEMINI_PATH = /^v1beta\/models(\/[\w.-]+:(generateContent|countTokens|streamGenerateContent))?$/;
 const canManageUsers = role => role === 'admin' || role === 'administrator';
 
@@ -234,7 +277,7 @@ export async function onRequest({ request, env, params }) {
       try { await rlEnsure(env.CHAT_DB); await env.CHAT_DB.prepare('SELECT COUNT(*) AS n FROM login_fail').first(); limiter = 'ok'; }
       catch (e) { limiter = 'error: ' + String(e?.message || e).slice(0, 120); }
     }
-    return J({ ok: true, configured, gemini: !!env.GEMINI_KEY, wa: !!env.FONNTE_TOKEN, limiter });
+    return J({ ok: true, configured, gemini: !!env.GEMINI_KEY, wa: !!env.FONNTE_TOKEN, absen: !!(env.ABSEN_URL && env.ABSEN_SECRET), limiter });
   }
   if (!configured) {
     return err('Penyimpanan server belum diaktifkan di Cloudflare (butuh GITHUB_TOKEN & DB_SECRET).', 503, { code: 'not_configured' });
@@ -257,6 +300,46 @@ export async function onRequest({ request, env, params }) {
         if (upgraded) u.hash = upgraded;
       }
       return J({ token: await makeToken(env, u), name: u.name, role: u.role, exp: Date.now() + TOKEN_TTL * 1000 });
+    }
+
+    /* Nama lokasi untuk watermark foto absen */
+    if (route === '/geocode' && method === 'GET') {
+      const me = await requireUser(env, request);
+      if (!me) return err('Sesi habis, silakan login ulang', 401, { code: 'auth' });
+      const lat = cleanNum(url.searchParams.get('lat'), -90, 90), lng = cleanNum(url.searchParams.get('lng'), -180, 180);
+      if (lat == null || lng == null) return err('Koordinat tidak valid');
+      try { return J({ ok: true, ...(await geocode(lat, lng)) }); }
+      catch (e) { return J({ ok: false, error: e.message }); }
+    }
+
+    /* Absen — data di Google Sheets lewat Apps Script */
+    if (route.startsWith('/absen/')) {
+      if (!env.ABSEN_URL || !env.ABSEN_SECRET) return err('Absen belum diaktifkan di server (butuh ABSEN_URL & ABSEN_SECRET)', 503, { code: 'no_absen' });
+      const me = await requireUser(env, request);
+      if (!me) return err('Sesi habis, silakan login ulang', 401, { code: 'auth' });
+      const act = route.slice('/absen/'.length);
+      const base = { user: me.name, role: me.role };
+      let r;
+      if (act === 'today' && method === 'GET') r = await absenCall(env, { ...base, action: 'today' });
+      else if (act === 'list' && method === 'GET') {
+        if (!canManageUsers(me.role)) return err('Rekap absen hanya untuk Admin', 403, { code: 'forbidden' });
+        const date = url.searchParams.get('date') || '';
+        if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return err('Tanggal tidak valid');
+        r = await absenCall(env, { ...base, action: 'list', date });
+      } else if ((act === 'in' || act === 'out') && method === 'POST') {
+        if (+(request.headers.get('Content-Length') || 0) > MAX_PHOTO_B64 + 20000) return err('Foto terlalu besar', 413);
+        const b = await request.json().catch(() => ({}));
+        const m = String(b.photo || '').match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+        if (!m || m[1].length > MAX_PHOTO_B64) return err('Foto absen wajib dari kamera (JPEG)');
+        const place = cleanPlace(b.place);
+        if (!place) return err('Lokasi wajib — izinkan akses lokasi lalu coba lagi');
+        r = await absenCall(env, { ...base, action: act, photo: m[1], place,
+          lat: cleanNum(b.lat, -90, 90), lng: cleanNum(b.lng, -180, 180), acc: cleanNum(b.acc, 0, 100000), force: !!b.force });
+      } else if (act === 'activity' && method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        r = await absenCall(env, { ...base, action: 'activity', slot: Math.floor(+b.slot) || 0, text: String(b.text || '').slice(0, 600) });
+      } else return err('Rute absen tidak dikenal', 404);
+      return J(r, r.ok ? 200 : (r.code ? 409 : 400));
     }
 
     /* Proksi Gemini — kunci hanya ada di server */

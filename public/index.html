@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/styles.css?v=20261216c" />
   <link rel="stylesheet" href="css/ui-github.css?v=20261204a" />
   <link rel="stylesheet" href="css/ui-dashboard.css?v=20261217a" />
+  <link rel="stylesheet" href="css/absen.css?v=20261217a" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -55,6 +56,10 @@
     <a href="#activity"     class="nav-item" data-page="activity">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
       <span>Activity Log</span>
+    </a>
+    <a href="#absen"        class="nav-item" data-page="absen">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span>Absen</span>
     </a>
     <a href="#newpost"      class="nav-item" data-page="newpost">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -747,6 +752,12 @@
     </section>
 
     <!-- ═══ ASSETS & DRIVE ══════════════════════════════════════════════════ -->
+    <section id="page-absen" class="page">
+      <div class="page-inner">
+        <div id="absenRoot"></div>
+      </div>
+    </section>
+
     <section id="page-assets" class="page">
       <div class="page-inner">
         <div id="assetsSection"></div>
@@ -1507,7 +1518,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="js/github-db.js?v=20261217a"></script>
 <script src="js/version.js?v=2.6.5k"></script>
-<script src="js/app.js?v=20261217a"></script>
+<script src="js/app.js?v=20261217b"></script>
+<script src="js/absen.js?v=20261217a"></script>
 <script src="js/chat.js?v=20261116d"></script>
 </body>
 </html>

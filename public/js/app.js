@@ -227,7 +227,8 @@ const PAGE_TITLES = {
   statistics:     'Statistik',
   stockcontents:  'Stock Contents',
   apisetup:       'API Setup',
-  assets:         'Aset & Drive'
+  assets:         'Aset & Drive',
+  absen:          'Absen'
 };
 
 const chartInstances = {};   // canvasId → Chart instance
@@ -1842,6 +1843,7 @@ function renderCurrentPage() {
     case 'stockcontents': renderStockContents(); break;
     case 'apisetup':      renderApiSetup();       break;
     case 'assets':        renderAssets();         break;
+    case 'absen':         window.renderAbsen?.();  break;
   }
 }
 
