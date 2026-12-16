@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxprg2oziltph",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "pindah jadwal Stock Contents",
+    "target": "\"Podcast Heroik Kemenangan Pangeran Jayakarta 22 Juni 1527 H\" — tayang ke Selasa, 29 Desember 2026",
+    "timestamp": "2026-12-16T06:39:41.219Z"
+  },
+  {
     "id": "mxprfon8w6q9f",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"21:24–23:58 | Penjajah Memetakan Pegunungan untuk Menguasai Produksi Perkebunan\" menjadi Published",
     "timestamp": "2026-11-16T04:30:45.630Z"
-  },
-  {
-    "id": "mwewn9e5uaybd",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"Rakyat Miskin Harus Bisa Mendapatkan Bantuan Hukum Gratis\" menjadi Published",
-    "timestamp": "2026-11-13T11:40:04.301Z"
   }
 ]
