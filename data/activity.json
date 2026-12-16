@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxqcawmlrcon0",
+    "user": "Umar",
+    "role": "Publisher",
+    "action": "absen masuk",
+    "target": "Pulo Gebang, Jakarta Timur, Daerah Khusus Ibukota Jakarta",
+    "timestamp": "2026-12-16T16:23:32.013Z"
+  },
+  {
     "id": "mxqc1uz1t0xvj",
     "user": "Umar",
     "role": "Publisher",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan YouTube — Okt 2026",
     "timestamp": "2026-11-16T11:50:52.803Z"
-  },
-  {
-    "id": "mwj77zm66fi3k",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan YouTube — Sep 2026",
-    "timestamp": "2026-11-16T11:47:12.270Z"
   }
 ]
