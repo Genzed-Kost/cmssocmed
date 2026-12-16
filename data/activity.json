@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxprh68t9ceu3",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "pindah jadwal Stock Contents",
+    "target": "\"Podcast Bp. Ibnu Tata Cara Memandikan & Mengkapankan Jenazah\" — tayang ke Selasa, 5 Januari 2027",
+    "timestamp": "2026-12-16T06:40:32.477Z"
+  },
+  {
     "id": "mxprh01jvo9se",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-11-16T08:12:26.291Z"
-  },
-  {
-    "id": "mwizfzdo9g3oz",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"KUHP Nasional Bukan Lagi Hukum Warisan Kolonial\" menjadi Published",
-    "timestamp": "2026-11-16T08:09:28.284Z"
   }
 ]
