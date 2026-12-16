@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxq6szv51hqxd",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Podcast Dewi Kartika\"",
+    "timestamp": "2026-12-16T13:49:38.322Z"
+  },
+  {
     "id": "mxpvsplec5pm4",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-11-16T10:31:11.732Z"
-  },
-  {
-    "id": "mwj4a46ersf38",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "refresh berita Info Presiden",
-    "target": "7 berita, 7 baru (sumber: Server)",
-    "timestamp": "2026-11-16T10:24:52.646Z"
   }
 ]
