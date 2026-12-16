@@ -227,7 +227,15 @@ export async function onRequest({ request, env, params }) {
   const method = request.method;
   const configured = !!(env.GITHUB_TOKEN && secretOf(env));
 
-  if (route === '/status') return J({ ok: true, configured, gemini: !!env.GEMINI_KEY, wa: !!env.FONNTE_TOKEN });
+  if (route === '/status') {
+    // Diagnosis pembatas login (tanpa data sensitif): siap / tidak ada D1 / pesan error singkat
+    let limiter = 'no_d1';
+    if (env.CHAT_DB) {
+      try { await rlEnsure(env.CHAT_DB); await env.CHAT_DB.prepare('SELECT COUNT(*) AS n FROM login_fail').first(); limiter = 'ok'; }
+      catch (e) { limiter = 'error: ' + String(e?.message || e).slice(0, 120); }
+    }
+    return J({ ok: true, configured, gemini: !!env.GEMINI_KEY, wa: !!env.FONNTE_TOKEN, limiter });
+  }
   if (!configured) {
     return err('Penyimpanan server belum diaktifkan di Cloudflare (butuh GITHUB_TOKEN & DB_SECRET).', 503, { code: 'not_configured' });
   }
