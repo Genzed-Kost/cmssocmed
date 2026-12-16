@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxqbv63738ane",
+    "user": "Umar",
+    "role": "Publisher",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Publisher",
+    "timestamp": "2026-12-16T16:11:17.779Z"
+  },
+  {
     "id": "mxq9a42qhiqyb",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "refresh berita Info Presiden",
     "target": "7 berita, 7 baru (sumber: Server)",
     "timestamp": "2026-11-16T11:30:42.693Z"
-  },
-  {
-    "id": "mwj52vlxb0i9z",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-16T10:47:14.565Z"
   }
 ]
