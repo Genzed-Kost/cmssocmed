@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxq9a42qhiqyb",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-16T14:58:56.162Z"
+  },
+  {
     "id": "mxq6szv51hqxd",
     "user": "Bot YouTube",
     "role": "Sistem",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-16T10:47:14.565Z"
-  },
-  {
-    "id": "mwj4i8okvx6w0",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-11-16T10:31:11.732Z"
   }
 ]
