@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxprvoefsitxk",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah Stock Contents",
+    "target": "\"Dosen Unusia\" — Konsultasi Hukum Keluarga",
+    "timestamp": "2026-12-16T06:51:49.191Z"
+  },
+  {
     "id": "mxprpwohqg3ru",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-16T08:39:15.074Z"
-  },
-  {
-    "id": "mwizx3teh3c2v",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "unduh PDF planner",
-    "target": "80 konten · filter: Semua Konten",
-    "timestamp": "2026-11-16T08:22:47.186Z"
   }
 ]
