@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxprpuafsk2bb",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "pindah jadwal Stock Contents",
+    "target": "\"Menyembuhkan Inner Child\" — tayang ke Minggu, 13 Desember 2026",
+    "timestamp": "2026-12-16T06:47:16.887Z"
+  },
+  {
     "id": "mxprh68t9ceu3",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Admin",
     "timestamp": "2026-11-16T08:12:43.847Z"
-  },
-  {
-    "id": "mwizjsqb2pczd",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-11-16T08:12:26.291Z"
   }
 ]
