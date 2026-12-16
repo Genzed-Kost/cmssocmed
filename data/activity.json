@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxprfon8w6q9f",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"Podcast Lenong Betawi\" — Podcast JA",
+    "timestamp": "2026-12-16T06:39:23.012Z"
+  },
+  {
     "id": "mxprf2tt0sd9l",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Rakyat Miskin Harus Bisa Mendapatkan Bantuan Hukum Gratis\" menjadi Published",
     "timestamp": "2026-11-13T11:40:04.301Z"
-  },
-  {
-    "id": "mwek15khfis68",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "ubah status",
-    "target": "\"32:50–33:43 | Belajar dari Masyarakat Adat untuk Menjaga Lingkungan\" menjadi Published",
-    "timestamp": "2026-11-13T05:46:57.521Z"
   }
 ]
