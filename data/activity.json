@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxqedf2klhpzy",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah target KPI",
+    "target": "",
+    "timestamp": "2026-12-16T17:21:28.460Z"
+  },
+  {
     "id": "mxqdzl20a9xkd",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan TikTok — Jul 2026",
     "timestamp": "2026-11-16T12:25:25.989Z"
-  },
-  {
-    "id": "mwj8ifs2i7qr7",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan TikTok — Jun 2026",
-    "timestamp": "2026-11-16T12:23:19.394Z"
   }
 ]
