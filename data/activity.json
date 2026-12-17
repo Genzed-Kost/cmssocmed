@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrq77rbp20zv",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah Stock Contents",
+    "target": "\"Menelusuri Jejak Mbah Jenggot di Masjid Baitul Khoir, Meruya Utara\" — Liputan JA",
+    "timestamp": "2026-12-17T15:40:20.615Z"
+  },
+  {
     "id": "mxrpc58jjcm44",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-11-16T15:16:30.761Z"
-  },
-  {
-    "id": "mwjegur0n3ht6",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-16T15:10:03.180Z"
   }
 ]
