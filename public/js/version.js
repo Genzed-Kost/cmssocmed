@@ -7,8 +7,15 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.6.5',
+  version: '2.6.6',
   changelog: [
+    {
+      version: '2.6.6', date: '2026-12-18',
+      items: ['🏆 Statistik: Top 3 konten Instagram & Facebook semua akun kini diisi otomatis menurut tayangan'],
+      adminItems: [
+        '⚡ Statistik → Top 3: tombol isi otomatis kini juga untuk Instagram & Facebook di semua akun (lewat Meta API, urut menurut tayangan)',
+      ],
+    },
     {
       version: '2.6.5', date: '2026-11-19',
       items: [

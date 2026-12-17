@@ -16,6 +16,11 @@
  *   - Binding D1 CHAT_DB (sudah ada untuk pesan) dipakai mencatat percobaan login gagal
  *   - ABSEN_URL     (secret, opsional) URL Web App Apps Script absen (tools/absen-apps-script.gs)
  *   - ABSEN_SECRET  (secret, opsional) kunci yang sama dengan Script Property ABSEN_SECRET
+ *   - META_TOKEN    (secret, opsional) token Meta Graph API (user/system user/Page) untuk
+ *                                     Top 3 otomatis Instagram & Facebook. Izin: pages_show_list,
+ *                                     pages_read_engagement, read_insights, instagram_basic,
+ *                                     instagram_manage_insights (lihat tools/META-SETUP.md)
+ *   - META_GRAPH_VERSION (opsional)   default v23.0
  *
  * Rute:
  *   POST /api/db/login             { name, password } → { token, name, role }
@@ -24,6 +29,8 @@
  *   GET  /api/db/status            { ok, configured, gemini, wa } — untuk cek apakah server siap
  *   *    /api/db/gemini/v1beta/…   proksi Gemini (butuh sesi login; kunci ditambahkan server)
  *   POST /api/db/wa                proksi kirim WhatsApp Fonnte (butuh sesi login)
+ *   GET  /api/db/meta?platform=instagram|facebook&handle=…&month=YYYY-MM
+ *                                  konten sebulan + tayangan dari Meta Graph API (Admin) — Top 3 otomatis
  *   GET  /api/db/absen/today       absen milik user yang login (shift berjalan + kegiatan per jam)
  *   POST /api/db/absen/in|out      absen masuk / pulang { photo(jpeg base64), place, lat, lng, acc, force? }
  *   POST /api/db/absen/activity    { slot, text } rincian kegiatan jam ke-N
@@ -261,6 +268,167 @@ async function geocode(lat, lng) {
   return out;
 }
 
+/* ── Meta Graph API: konten Instagram / Facebook satu bulan + tayangannya ──
+   Token (META_TOKEN) hanya ada di server. Akun dicari dari halaman Facebook yang bisa
+   diakses token itu: Page dicocokkan dengan username/ID-nya, Instagram dengan username
+   akun Instagram Bisnis yang terhubung ke Page tersebut. */
+const META_MAX_PAGES = 6;   // maks halaman daftar postingan (×100) per permintaan
+class MetaErr extends Error {}
+const metaBase = env => `https://graph.facebook.com/${env.META_GRAPH_VERSION || 'v23.0'}`;
+function metaMsg(e) {
+  const c = e?.code, m = String(e?.message || 'Meta API error').slice(0, 300);
+  if (c === 190) return `Token Meta tidak valid atau kedaluwarsa — buat token baru lalu ganti secret META_TOKEN. (${m})`;
+  if (c === 10 || c === 200 || (c >= 200 && c < 300)) return `Token Meta belum punya izin yang dibutuhkan. (${m})`;
+  if (c === 4 || c === 17 || c === 32 || c === 613) return `Batas permintaan Meta tercapai — coba lagi beberapa menit lagi. (${m})`;
+  return m;
+}
+async function graph(env, path, params = {}, token) {
+  const u = new URL(/^https:/.test(path) ? path : `${metaBase(env)}/${path}`);
+  if (!/^https:/.test(path)) {
+    Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, String(v)));
+    u.searchParams.set('access_token', token || env.META_TOKEN);
+  }
+  const r = await fetch(u, { headers: { Accept: 'application/json' } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) { const e = new MetaErr(metaMsg(j.error || { message: `Meta HTTP ${r.status}` })); e.code = j.error?.code; throw e; }
+  return j;
+}
+/* Banyak permintaan dalam satu panggilan (batch, maks 50) — hemat subrequest Cloudflare */
+async function graphBatch(env, token, relUrls) {
+  const out = [];
+  for (let i = 0; i < relUrls.length; i += 50) {
+    const part = relUrls.slice(i, i + 50);
+    const body = new URLSearchParams({
+      access_token: token || env.META_TOKEN, include_headers: 'false',
+      batch: JSON.stringify(part.map(relative_url => ({ method: 'GET', relative_url }))),
+    });
+    const r = await fetch(metaBase(env), { method: 'POST', body });
+    const j = await r.json().catch(() => null);
+    if (!Array.isArray(j)) throw new MetaErr(metaMsg(j?.error || { message: `Meta batch HTTP ${r.status}` }));
+    j.forEach(x => { let b = null; try { b = JSON.parse(x?.body || 'null'); } catch {} out.push(x?.code === 200 ? b : null); });
+  }
+  return out;
+}
+/* Daftar Page yang bisa diakses token (+ token Page & akun Instagram yang terhubung) */
+async function metaPages(env) {
+  const fields = 'id,name,username,link,instagram_business_account{id,username}';
+  try {
+    const pages = [];
+    let j = await graph(env, 'me/accounts', { fields: fields + ',access_token', limit: 100 });
+    for (let n = 0; j && n < 5; n++) {
+      pages.push(...(j.data || []));
+      j = j.paging?.next ? await graph(env, j.paging.next) : null;
+    }
+    if (pages.length) return pages;
+  } catch (e) { if (e.code === 190) throw e; }
+  // Token Page (bukan token user): /me adalah Page itu sendiri
+  const me = await graph(env, 'me', { fields });
+  return [{ ...me, access_token: env.META_TOKEN }];
+}
+const metaNorm = s => String(s || '').trim().toLowerCase().replace(/^@/, '');
+function metaFind(pages, platform, handle) {
+  const h = metaNorm(handle);
+  if (platform === 'instagram') return pages.find(p => metaNorm(p.instagram_business_account?.username) === h || p.instagram_business_account?.id === h);
+  const slug = p => metaNorm((String(p.link || '').match(/facebook\.com\/([^/?#]+)/i) || [])[1]);
+  const flat = s => metaNorm(s).replace(/[^a-z0-9]/g, '');
+  return pages.find(p => p.id === h || metaNorm(p.username) === h || slug(p) === h)
+      || pages.find(p => flat(p.name) && flat(p.name) === flat(h));
+}
+const metaTitle = s => (String(s || '').split('\n').map(x => x.trim()).find(Boolean) || '').slice(0, 140);
+/* Ambil semua halaman daftar (urut terbaru → terlama) sampai melewati awal bulan */
+async function metaList(env, path, params, token, tsOf, since) {
+  const all = [];
+  let j = await graph(env, path, params, token);
+  for (let n = 0; j && n < META_MAX_PAGES; n++) {
+    const data = j.data || [];
+    all.push(...data);
+    const oldest = Math.min(...data.map(tsOf).filter(Number.isFinite));
+    if (!data.length || oldest < since) break;
+    j = j.paging?.next ? await graph(env, j.paging.next) : null;
+  }
+  return all;
+}
+const insVal = body => {
+  const d = body?.data?.[0];
+  const v = d?.values?.[0]?.value ?? d?.total_value?.value;
+  return typeof v === 'number' ? v : (v && typeof v === 'object' ? Object.values(v).reduce((a, b) => a + (+b || 0), 0) : null);
+};
+/* Isi it.views dari insights; tiap item punya daftar metrik cadangan (dicoba berurutan) */
+async function metaViews(env, token, items) {
+  for (let round = 0; round < 3; round++) {
+    const todo = items.filter(it => it.views == null && it.metrics[round]);
+    if (!todo.length) break;
+    const res = await graphBatch(env, token, todo.map(it => `${it.insId}/${it.insPath}?metric=${it.metrics[round]}`));
+    todo.forEach((it, i) => { const v = insVal(res[i]); if (v != null) { it.views = v; it.metric = 'views'; } });
+  }
+  items.forEach(it => { if (it.views == null) { it.views = it.eng || 0; it.metric = 'engagement'; } });
+}
+async function metaTopPosts(env, platform, handle, month) {
+  const [y, mo] = month.split('-').map(Number);
+  const since = (Date.UTC(y, mo - 1, 1) - 7 * 36e5) / 1000, until = (Date.UTC(y, mo, 1) - 7 * 36e5) / 1000;   // batas bulan WIB
+  const ts = s => Date.parse(s) / 1000;
+  const pages = await metaPages(env);
+  const page = metaFind(pages, platform, handle);
+  if (!page) {
+    const avail = platform === 'instagram'
+      ? pages.map(p => p.instagram_business_account?.username).filter(Boolean).map(u => '@' + u)
+      : pages.map(p => p.username || p.name).filter(Boolean);
+    throw new MetaErr(`Akun ${platform === 'instagram' ? 'Instagram' : 'Facebook'} "${handle}" tidak bisa diakses token Meta.` +
+      (avail.length ? ` Yang bisa diakses: ${avail.slice(0, 15).join(', ')}.` : ' Token tidak punya akses ke Page mana pun.') +
+      (platform === 'instagram' ? ' Pastikan akun Instagram berjenis Bisnis/Kreator dan terhubung ke Page Facebook.' : ''));
+  }
+  const token = page.access_token || env.META_TOKEN;
+  let items;
+  if (platform === 'instagram') {
+    const ig = page.instagram_business_account;
+    const list = await metaList(env, `${ig.id}/media`, {
+      fields: 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count',
+      since, until, limit: 100,
+    }, token, m => ts(m.timestamp), since);
+    items = list.filter(m => ts(m.timestamp) >= since && ts(m.timestamp) < until).map(m => ({
+      id: m.id, title: metaTitle(m.caption) || '(Tanpa caption)', url: m.permalink, published: m.timestamp,
+      format: m.media_product_type === 'REELS' || m.media_type === 'VIDEO' ? 'video' : 'foto',
+      eng: (m.like_count || 0) + (m.comments_count || 0),
+      insId: m.id, insPath: 'insights', metrics: ['views', 'reach'],
+    }));
+    page.handle = ig.username;
+  } else {
+    const list = await metaList(env, `${page.id}/posts`, {
+      fields: 'id,message,permalink_url,created_time,status_type,attachments{media_type,type},shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)',
+      since, until, limit: 100,
+    }, token, p => ts(p.created_time), since);
+    const fmtOf = p => {
+      const a = p.attachments?.data?.[0] || {}, t = `${a.media_type || ''} ${a.type || ''} ${p.status_type || ''}`.toLowerCase();
+      return /video|reel/.test(t) ? 'video' : /photo|album/.test(t) ? 'foto' : '';
+    };
+    items = list.filter(p => ts(p.created_time) >= since && ts(p.created_time) < until).map(p => ({
+      id: p.id, title: metaTitle(p.message) || '(Tanpa teks)', url: p.permalink_url, published: p.created_time, format: fmtOf(p),
+      eng: (p.reactions?.summary?.total_count || 0) + (p.comments?.summary?.total_count || 0) + (p.shares?.count || 0),
+      insId: p.id, insPath: 'insights', metrics: ['post_media_view', 'post_impressions', 'post_video_views'],
+    }));
+    // Reels Facebook tidak selalu muncul di /posts → ambil juga dari /video_reels (bila gagal, abaikan)
+    try {
+      const reels = await metaList(env, `${page.id}/video_reels`, { fields: 'id,description,permalink_url,created_time,post_id', limit: 100 },
+        token, r => ts(r.created_time), since);
+      const have = new Set(items.map(i => i.id));
+      reels.filter(r => ts(r.created_time) >= since && ts(r.created_time) < until && !have.has(r.post_id) && !have.has(`${page.id}_${r.id}`))
+        .forEach(r => items.push({
+          id: r.post_id || r.id, title: metaTitle(r.description) || '(Reel tanpa teks)',
+          url: r.permalink_url ? new URL(r.permalink_url, 'https://www.facebook.com').href : `https://www.facebook.com/reel/${r.id}`,
+          published: r.created_time, format: 'video', eng: 0,
+          insId: r.id, insPath: 'video_insights', metrics: ['blue_reels_play_count', 'total_video_views'],
+        }));
+    } catch (e) { if (e.code === 190) throw e; }
+    page.handle = page.username || page.name;
+  }
+  await metaViews(env, token, items);
+  return {
+    platform, account: { id: platform === 'instagram' ? page.instagram_business_account.id : page.id, name: page.name, handle: page.handle },
+    items: items.map(({ id, title, url, published, format, views, metric }) => ({ id, title, url, published, format, views, metric }))
+      .sort((a, b) => b.views - a.views),
+  };
+}
+
 const GEMINI_PATH = /^v1beta\/models(\/[\w.-]+:(generateContent|countTokens|streamGenerateContent))?$/;
 const canManageUsers = role => role === 'admin' || role === 'administrator';
 
@@ -278,7 +446,7 @@ export async function onRequest({ request, env, params }) {
       try { await rlEnsure(env.CHAT_DB); await env.CHAT_DB.prepare('SELECT COUNT(*) AS n FROM login_fail').first(); limiter = 'ok'; }
       catch (e) { limiter = 'error: ' + String(e?.message || e).slice(0, 120); }
     }
-    return J({ ok: true, configured, gemini: !!env.GEMINI_KEY, wa: !!env.FONNTE_TOKEN, absen: !!(env.ABSEN_URL && env.ABSEN_SECRET), limiter });
+    return J({ ok: true, configured, gemini: !!env.GEMINI_KEY, wa: !!env.FONNTE_TOKEN, meta: !!env.META_TOKEN, absen: !!(env.ABSEN_URL && env.ABSEN_SECRET), limiter });
   }
   if (!configured) {
     return err('Penyimpanan server belum diaktifkan di Cloudflare (butuh GITHUB_TOKEN & DB_SECRET).', 503, { code: 'not_configured' });
@@ -362,6 +530,22 @@ export async function onRequest({ request, env, params }) {
         body: method === 'POST' ? await request.text() : undefined,
       });
       return new Response(res.body, { status: res.status, headers: { 'Content-Type': res.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' } });
+    }
+
+    /* Top 3 otomatis Instagram / Facebook (Meta Graph API) — hanya Admin */
+    if (route === '/meta' && method === 'GET') {
+      if (!env.META_TOKEN) return err('Token Meta belum dipasang di server (secret META_TOKEN di Cloudflare)', 503, { code: 'no_key' });
+      const me = await requireUser(env, request);
+      if (!me) return err('Sesi habis, silakan login ulang', 401, { code: 'auth' });
+      if (!canManageUsers(me.role)) return err('Isi otomatis hanya untuk Admin', 403, { code: 'forbidden' });
+      const platform = url.searchParams.get('platform');
+      const handle = String(url.searchParams.get('handle') || '').trim().slice(0, 100);
+      const month = url.searchParams.get('month') || '';
+      if (!['instagram', 'facebook'].includes(platform)) return err('Platform harus instagram atau facebook');
+      if (!handle) return err('Akun belum diisi');
+      if (!/^\d{4}-\d{2}$/.test(month)) return err('Bulan tidak valid');
+      try { return J({ ok: true, ...(await metaTopPosts(env, platform, handle, month)) }); }
+      catch (e) { if (e instanceof MetaErr) return J({ ok: false, error: e.message }); throw e; }
     }
 
     /* Proksi kirim WhatsApp (Fonnte) */

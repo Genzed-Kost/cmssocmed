@@ -8408,6 +8408,14 @@ function renderStatGoodBad(acctId) {
         </select>
         <button type="button" class="btn-sm top3-auto-btn" id="btnTop3Auto"
         onclick="autoFillTop3('${esc(acctId)}','${selMonth}')" title="Ambil video ${esc(fmtMonth(selMonth))} dari channel YouTube akun ini, urutkan menurut tayangan">⚡ Isi otomatis dari YouTube</button></span>` : ''}
+      ${isAdmin() && TOP3_META_PLATS.includes(platId) ? `<span class="top3-auto">
+        <select class="inp-sm" id="top3AutoSrc" title="Jenis konten yang diambil">
+          <option value="all"${(state.top3MetaSrc || 'all') === 'all' ? ' selected' : ''}>Foto + Video</option>
+          <option value="video"${state.top3MetaSrc === 'video' ? ' selected' : ''}>Video saja</option>
+          <option value="foto"${state.top3MetaSrc === 'foto' ? ' selected' : ''}>Foto saja</option>
+        </select>
+        <button type="button" class="btn-sm top3-auto-btn" id="btnTop3Auto"
+        onclick="autoFillTop3Meta('${esc(acctId)}','${platId}','${selMonth}')" title="Ambil konten ${esc(fmtMonth(selMonth))} akun ${platLabel} ini lewat Meta API, urutkan menurut tayangan">⚡ Isi otomatis dari ${platLabel}</button></span>` : ''}
     </div>`;
 
   function sectionHtml(type, items, label, icon, headCls) {
@@ -8664,6 +8672,71 @@ async function autoFillTop3(acctId, month) {
   } finally {
     const b = $('btnTop3Auto');
     if (b) { b.disabled = false; b.textContent = '⚡ Isi otomatis dari YouTube'; }
+  }
+}
+
+/* ── Top 3 otomatis Instagram & Facebook (Meta Graph API) ─────────────────
+   Server /api/db/meta memakai token Meta (secret META_TOKEN di Cloudflare), mencari Page /
+   akun Instagram Bisnis yang cocok dengan link platform akun ini, lalu mengembalikan semua
+   konten bulan itu + tayangannya. Hasil hanya mengisi form; Admin tetap klik "Simpan". */
+const TOP3_META_PLATS = ['instagram', 'facebook'];
+function _metaHandleOf(acctId, platId) {
+  const url = String(state.settings?.analyticsUrls?.[acctId]?.[platId] || '').trim();
+  if (!url) return '';
+  if (platId === 'instagram') return (url.match(/instagram\.com\/([\w.]+)/i) || [])[1] || url.replace(/^@/, '');
+  const id = url.match(/[?&]id=(\d+)/) || url.match(/facebook\.com\/(?:pages\/[^/]+\/)?(\d{6,})/i);
+  if (id) return id[1];
+  return (url.match(/facebook\.com\/([\w.-]+)/i) || [])[1] || url;
+}
+
+async function autoFillTop3Meta(acctId, platId, month) {
+  if (!statEditGuard()) return;
+  const platLabel = platId === 'instagram' ? 'Instagram' : 'Facebook';
+  const handle = _metaHandleOf(acctId, platId);
+  if (!handle) { toast(`Link ${platLabel} ${getAcctName(acctId)} belum diisi (API Setup → link platform)`, 'error', 5000); return; }
+  const sess = window.db?.getSession?.();
+  if (!sess) { toast('Sesi habis — silakan keluar lalu login ulang', 'error', 5000); return; }
+  const btn = $('btnTop3Auto');
+  if (btn) { btn.disabled = true; btn.textContent = `Mengambil konten ${platLabel}…`; }
+  try {
+    const q = new URLSearchParams({ platform: platId, handle, month });
+    const r = await fetch(`/api/db/meta?${q}`, { headers: { Accept: 'application/json', Authorization: `Bearer ${sess.token}` } });
+    if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('Fitur ini hanya jalan di situs live (butuh server)');
+    const j = await r.json();
+    if (r.status === 401) { window.db.clearSession?.(); throw new Error('Sesi habis — silakan keluar lalu login ulang'); }
+    if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+
+    const src = $('top3AutoSrc')?.value || 'all';
+    state.top3MetaSrc = src;
+    const all = (j.items || []).filter(v => v.url);
+    const list = all.filter(v => src === 'all' || v.format === src).sort((a, b) => b.views - a.views);
+    const srcLbl = { all: 'konten', video: 'video', foto: 'foto' }[src];
+    if (!list.length) { toast(`Tidak ada ${srcLbl} ${platLabel} ${getAcctName(acctId)} yang terbit di ${fmtMonth(month)}`, 'warn', 5000); return; }
+
+    const byEng = list.some(v => v.metric === 'engagement');
+    const toSlot = v => ({
+      title: v.title, link: v.url, format: v.format || '',
+      views: _fmtViews(v.views) + (v.metric === 'engagement' ? ' interaksi' : ''),
+    });
+    const good = list.slice(0, 3);
+    const fresh = Date.now() - TOP3_FRESH_DAYS * 864e5;
+    const bad = list.filter(v => !good.includes(v) && Date.parse(v.published) < fresh)
+      .sort((a, b) => a.views - b.views).slice(0, 3);
+    const pad = arr => [...arr.map(toSlot), ...Array(3 - arr.length).fill(0).map(() => ({ title: '', link: '', views: '', format: '' }))];
+    const data = _ensureTop3(acctId, platId, month);
+    data.good = pad(good);
+    data.bad  = pad(bad);
+    renderStatGoodBad(acctId);
+    const nV = list.filter(v => v.format === 'video').length;
+    toast(`${list.length} ${srcLbl} ${platLabel} ${fmtMonth(month)} ditemukan${src === 'all' ? ` (${nV} video, ${list.length - nV} foto/lainnya)` : ''} — Top 3 terisi. Periksa lalu klik "Simpan Top Content".` +
+      (list.length > 3 && bad.length < 3 ? ` (konten < ${TOP3_FRESH_DAYS} hari tidak masuk "Perlu Perhatian")` : '') +
+      (byEng ? ' ⚠️ Tayangan sebagian konten tidak tersedia dari Meta — diurutkan menurut interaksi (like + komentar + share).' : ''),
+      byEng ? 'warn' : 'success', 10000);
+  } catch (e) {
+    toast('Gagal: ' + e.message, 'error', 8000);
+  } finally {
+    const b = $('btnTop3Auto');
+    if (b) { b.disabled = false; b.textContent = `⚡ Isi otomatis dari ${platLabel}`; }
   }
 }
 
