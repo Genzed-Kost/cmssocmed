@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrdeze268sxg",
+    "user": "Umar",
+    "role": "Publisher",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Publisher",
+    "timestamp": "2026-12-17T09:42:28.010Z"
+  },
+  {
     "id": "mxrdc6cbdungd",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-16T14:49:07.195Z"
-  },
-  {
-    "id": "mwjdpmb89xv5d",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-11-16T14:48:52.532Z"
   }
 ]
