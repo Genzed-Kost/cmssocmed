@@ -440,6 +440,48 @@
               "format": "shorts"
             }
           ]
+        },
+        "2026-08": {
+          "good": [
+            {
+              "title": "Dari Presiden Prabowo untuk Nusantara: Mimpi Besar Trans Sumatera dan Trans Kalimantan",
+              "link": "https://www.youtube.com/watch?v=O08tMhh1QEc",
+              "views": "63,5 rb",
+              "format": "video"
+            },
+            {
+              "title": "Menatap Masa Depan MBG: Bagaimana Strategi Pengelolaan Anggarannya?",
+              "link": "https://www.youtube.com/watch?v=2ipJRjtw_24",
+              "views": "62 rb",
+              "format": "video"
+            },
+            {
+              "title": "2026 Kemiskinan Ekstrem di Indonesia Hilang | Program Keluarga Harapan",
+              "link": "https://www.youtube.com/watch?v=NTmJ6X563ss",
+              "views": "56,8 rb",
+              "format": "video"
+            }
+          ],
+          "bad": [
+            {
+              "title": "Menjaga Harapan Di Bulan Kemerdekaan",
+              "link": "https://www.youtube.com/shorts/L4Xx_DuQs-E",
+              "views": "599",
+              "format": "shorts"
+            },
+            {
+              "title": "Galang Dana Abadi 201 Miliar dalam 10 Menit",
+              "link": "https://www.youtube.com/shorts/7CPHDfn9y7k",
+              "views": "604",
+              "format": "shorts"
+            },
+            {
+              "title": "Saksikan Selengkapnya melalui link di bawah ini",
+              "link": "https://www.youtube.com/shorts/u6_jMjDL230",
+              "views": "641",
+              "format": "shorts"
+            }
+          ]
         }
       },
       "tiktok": {
