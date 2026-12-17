@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrsyeh4bi0fv",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — youtube — Agt 2026",
+    "timestamp": "2026-12-17T16:57:28.264Z"
+  },
+  {
     "id": "mxrsxqnvu4bwt",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "refresh berita Info Presiden",
     "target": "7 berita, 7 baru (sumber: Server)",
     "timestamp": "2026-11-16T16:49:40.253Z"
-  },
-  {
-    "id": "mwji0bwjlpxrr",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-16T16:49:10.723Z"
   }
 ]
