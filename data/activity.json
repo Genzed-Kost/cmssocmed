@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrvratyqefmn",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-17T18:15:55.798Z"
+  },
+  {
     "id": "mxrvkhgpcqwz1",
     "user": "Umar",
     "role": "Publisher",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Presiden Punya Hak Prerogatif Mengusulkan Dua Nama\" (tema: Podcast Pakar HTN) untuk akun 33 Official dijadwalkan 22 Nov 2026",
     "timestamp": "2026-11-18T03:30:48.660Z"
-  },
-  {
-    "id": "mwlkc194fzoab",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Kalau MPR Deadlock, Presiden Punya Jalan Keluar\" (tema: Podcast Pakar HTN) untuk akun 33 Official dijadwalkan 21 Nov 2026",
-    "timestamp": "2026-11-18T03:29:48.376Z"
   }
 ]
