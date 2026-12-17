@@ -32,6 +32,8 @@
  *   POST /api/db/wa                proksi kirim WhatsApp Fonnte (butuh sesi login)
  *   GET  /api/db/meta?platform=instagram|facebook&handle=…&month=YYYY-MM
  *                                  konten sebulan + tayangan dari Meta Graph API (Admin) — Top 3 otomatis
+ *   GET  /api/db/meta/insights?platform=…&handle=…&from=YYYY-MM&to=YYYY-MM
+ *                                  total views akun per bulan dari Meta (Admin) — cek angka Statistik
  *   GET  /api/db/absen/today       absen milik user yang login (shift berjalan + kegiatan per jam)
  *   POST /api/db/absen/in|out      absen masuk / pulang { photo(jpeg base64), place, lat, lng, acc, force? }
  *   POST /api/db/absen/activity    { slot, text } rincian kegiatan jam ke-N
@@ -306,7 +308,7 @@ async function graphBatch(env, token, relUrls) {
     const r = await fetch(metaBase(env), { method: 'POST', body });
     const j = await r.json().catch(() => null);
     if (!Array.isArray(j)) throw new MetaErr(metaMsg(j?.error || { message: `Meta batch HTTP ${r.status}` }));
-    j.forEach(x => { let b = null; try { b = JSON.parse(x?.body || 'null'); } catch {} out.push(x?.code === 200 ? b : null); });
+    j.forEach(x => { let b = null; try { b = JSON.parse(x?.body || 'null'); } catch {} out.push(x?.code === 200 ? b : { __error: b?.error?.message || `HTTP ${x?.code}` }); });
   }
   return out;
 }
@@ -449,6 +451,57 @@ async function metaTopPosts(env, platform, handle, month) {
   };
 }
 
+/* Total views tingkat akun per bulan (batas bulan WIB) — untuk mencocokkan angka Statistik.
+   Instagram: /{ig}/insights metric=views (total_value), rentang ≤ 30 hari → tiap bulan dipecah 2.
+   Facebook : /{page}/insights metric=page_media_view (cadangan page_impressions), nilai harian dijumlah. */
+async function metaMonthlyViews(env, platform, handle, from, to) {
+  const months = [];
+  for (let [y, m] = from.split('-').map(Number); `${y}-${String(m).padStart(2, '0')}` <= to && months.length < 24; m === 12 ? (y++, m = 1) : m++)
+    months.push(`${y}-${String(m).padStart(2, '0')}`);
+  const pages = await metaPages(env);
+  const page = metaFind(pages, platform, handle);
+  if (!page) throw new MetaErr(`Akun ${platform === 'instagram' ? 'Instagram' : 'Facebook'} "${handle}" tidak bisa diakses token Meta.`);
+  const token = page.access_token;
+  const bound = (ym, day) => { const [y, m] = ym.split('-').map(Number); return (Date.UTC(y, m - 1, day) - 7 * 36e5) / 1000; };
+  const nowS = Math.floor(Date.now() / 1000);
+  const nextMonthStart = ym => { const [y, m] = ym.split('-').map(Number); return (Date.UTC(y, m, 1) - 7 * 36e5) / 1000; };
+  const parts = [];   // { month, url }
+  months.forEach(ym => {
+    const start = bound(ym, 1), end = Math.min(nextMonthStart(ym), nowS);
+    if (end <= start) return;
+    if (platform === 'instagram') {
+      const mid = Math.min(start + 15 * 86400, end);
+      [[start, mid], [mid, end]].filter(([a, b]) => b > a).forEach(([a, b]) => parts.push({ month: ym,
+        url: `${page.instagram_business_account.id}/insights?metric=views&period=day&metric_type=total_value&since=${a}&until=${b}` }));
+    } else {
+      parts.push({ month: ym, url: `${page.id}/insights?metric=page_media_view&period=day&since=${start}&until=${end}`,
+        alt: `${page.id}/insights?metric=page_impressions&period=day&since=${start}&until=${end}` });
+    }
+  });
+  const val = b => {
+    const d = b?.data?.[0];
+    if (!d) return null;
+    if (d.total_value) return +d.total_value.value || 0;
+    return (d.values || []).reduce((s, v) => s + (+v.value || 0), 0);
+  };
+  let res = await graphBatch(env, token, parts.map(p => p.url));
+  let metric = platform === 'instagram' ? 'views' : 'page_media_view';
+  if (platform === 'facebook' && res.length && res.every(r => r?.__error)) {
+    res = await graphBatch(env, token, parts.map(p => p.alt));
+    metric = 'page_impressions';
+  }
+  const out = months.map(ym => {
+    const idx = parts.map((p, i) => p.month === ym ? i : -1).filter(i => i >= 0);
+    if (!idx.length) return { month: ym, views: null, error: 'bulan belum berjalan' };
+    const errs = idx.map(i => res[i]?.__error).filter(Boolean);
+    const vals = idx.map(i => val(res[i]));
+    if (errs.length || vals.some(v => v === null)) return { month: ym, views: null, error: errs[0] || 'tidak ada data dari Meta' };
+    return { month: ym, views: vals.reduce((a, b) => a + b, 0), partial: nextMonthStart(ym) > nowS };
+  });
+  return { platform, metric, account: { id: platform === 'instagram' ? page.instagram_business_account.id : page.id, name: page.name },
+    months: out };
+}
+
 const GEMINI_PATH = /^v1beta\/models(\/[\w.-]+:(generateContent|countTokens|streamGenerateContent))?$/;
 const canManageUsers = role => role === 'admin' || role === 'administrator';
 
@@ -550,6 +603,22 @@ export async function onRequest({ request, env, params }) {
         body: method === 'POST' ? await request.text() : undefined,
       });
       return new Response(res.body, { status: res.status, headers: { 'Content-Type': res.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' } });
+    }
+
+    /* Total views akun per bulan dari Meta — cek angka Statistik (Admin) */
+    if (route === '/meta/insights' && method === 'GET') {
+      if (!env.META_TOKEN) return err('Token Meta belum dipasang di server (secret META_TOKEN di Cloudflare)', 503, { code: 'no_key' });
+      const me = await requireUser(env, request);
+      if (!me) return err('Sesi habis, silakan login ulang', 401, { code: 'auth' });
+      if (!canManageUsers(me.role)) return err('Hanya untuk Admin', 403, { code: 'forbidden' });
+      const platform = url.searchParams.get('platform');
+      const handle = String(url.searchParams.get('handle') || '').trim().slice(0, 100);
+      const from = url.searchParams.get('from') || '', to = url.searchParams.get('to') || '';
+      if (!['instagram', 'facebook'].includes(platform)) return err('Platform harus instagram atau facebook');
+      if (!handle) return err('Akun belum diisi');
+      if (!/^\d{4}-\d{2}$/.test(from) || !/^\d{4}-\d{2}$/.test(to) || from > to) return err('Rentang bulan tidak valid (from/to = YYYY-MM)');
+      try { return J({ ok: true, ...(await metaMonthlyViews(env, platform, handle, from, to)) }); }
+      catch (e) { if (e instanceof MetaErr) return J({ ok: false, error: e.message }); throw e; }
     }
 
     /* Top 3 otomatis Instagram / Facebook (Meta Graph API) — hanya Admin */
