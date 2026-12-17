@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrva8h46c4d9",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Jaga Asa — youtube — Okt 2026",
+    "timestamp": "2026-12-17T18:02:39.592Z"
+  },
+  {
     "id": "mxrva50w5yczb",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Siapa yang Berhak Menentukan Pengganti Wakil Presiden?\" (tema: Podcast Pakar HTN) untuk akun 33 Official dijadwalkan 18 Nov 2026",
     "timestamp": "2026-11-18T03:23:57.139Z"
-  },
-  {
-    "id": "mwlk2gumivmpu",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-18T03:22:22.030Z"
   }
 ]
