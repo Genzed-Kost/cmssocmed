@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrbnb1xzfgq0",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Kirim WA Stock Contents",
+    "target": "ke Umar — 59 item",
+    "timestamp": "2026-12-17T08:52:57.141Z"
+  },
+  {
     "id": "mxrbgmdvv6028",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-16T13:46:39.672Z"
-  },
-  {
-    "id": "mwjbhhdycuizf",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-11-16T13:46:33.670Z"
   }
 ]
