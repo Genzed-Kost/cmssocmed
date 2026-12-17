@@ -312,7 +312,12 @@ async function graphBatch(env, token, relUrls) {
 }
 /* META_TOKEN boleh berisi beberapa token dipisah koma / spasi / baris baru
    (mis. satu token Page per akun), atau satu token user / system user. */
-const metaTokens = env => [...new Set(String(env.META_TOKEN || '').split(/[\s,;]+/).filter(Boolean))];
+const metaTokens = env => {
+  // Toleran salin-tempel: ambil token "EAA…" saja (kutip, label "access_token":, spasi ikut terbuang)
+  const raw = String(env.META_TOKEN || '');
+  const eaa = raw.match(/EAA[A-Za-z0-9]{20,}/g);
+  return [...new Set(eaa || raw.split(/[\s,;"'`]+/).filter(Boolean))];
+};
 /* Page yang bisa diakses satu token (+ token Page & akun Instagram yang terhubung) */
 async function metaPagesOf(env, token) {
   const fields = 'id,name,username,link,instagram_business_account{id,username}';
