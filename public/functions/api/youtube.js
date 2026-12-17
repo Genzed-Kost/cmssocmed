@@ -250,6 +250,25 @@ async function videoMeta(id) {
       if (published) return { id, published, views };
     } else err = `HTTP ${r.status}`;
   } catch (e) { err = e.message; }
+  // Cadangan 1: API "next" (data halaman tonton) — sering tetap jalan saat API pemutar diblokir
+  // untuk IP server. Tanggal berupa teks "Dec 16, 2026" (hl=en).
+  try {
+    const r = await fetch('https://www.youtube.com/youtubei/v1/next?prettyPrint=false', {
+      method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/json', 'Accept-Language': 'en-US,en;q=0.9' },
+      body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion: '2.20241201.00.00', hl: 'en', gl: 'US' } }, videoId: id }),
+    });
+    if (r.ok) {
+      const t = await r.text();
+      const dt = (t.match(/"dateText":\{"simpleText":"([^"]+)"/) || [])[1] || '';
+      const m = dt.match(/([A-Z][a-z]{2})[a-z]* (\d{1,2}), (\d{4})/);
+      if (m) {
+        const mo = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[1]) / 3;
+        const published = `${m[3]}-${String(mo + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}T12:00:00+07:00`;
+        const views = +(((t.match(/"videoViewCountRenderer":\{"viewCount":\{"simpleText":"([^"]+)"/) || [])[1] || '').replace(/\D/g, '') || 0);
+        return { id, published, views };
+      }
+    } else if (!err) err = `HTTP ${r.status}`;
+  } catch (e) { if (!err) err = e.message; }
   try {
     const r = await fetch(`https://www.youtube.com/watch?v=${id}`, { headers: YT_HEADERS });
     if (!r.ok) return { id, error: err || `HTTP ${r.status}` };
