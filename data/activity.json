@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrbckren1h82",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "pindah jadwal Stock Contents",
+    "target": "\"Stafsus Kemenko Pangan\" — tayang ke Sabtu, 26 Desember 2026",
+    "timestamp": "2026-12-17T08:44:36.506Z"
+  },
+  {
     "id": "mxrazozrrinlu",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "refresh berita Info Presiden",
     "target": "7 berita, 7 baru (sumber: Server)",
     "timestamp": "2026-11-16T13:14:14.176Z"
-  },
-  {
-    "id": "mwj9tg7efrhkz",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan TikTok — 12-18 Okt '26",
-    "timestamp": "2026-11-16T12:59:52.778Z"
   }
 ]
