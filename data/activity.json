@@ -1,5 +1,21 @@
 [
   {
+    "id": "mxrv4df8rpz9h",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — instagram — Okt 2026",
+    "timestamp": "2026-12-17T17:58:06.068Z"
+  },
+  {
+    "id": "mxrv3r0702pvp",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — instagram — Nov 2026",
+    "timestamp": "2026-12-17T17:57:37.015Z"
+  },
+  {
     "id": "mxrv3clgdtpj3",
     "user": "Admin",
     "role": "Admin",
@@ -3982,21 +3998,5 @@
     "action": "refresh berita Info Presiden",
     "target": "7 berita, 7 baru (sumber: Server)",
     "timestamp": "2026-11-17T06:43:02.876Z"
-  },
-  {
-    "id": "mwkbbrvbxxvrv",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "refresh berita Info Presiden",
-    "target": "7 berita, 6 baru (sumber: Server)",
-    "timestamp": "2026-11-17T06:29:53.495Z"
-  },
-  {
-    "id": "mwkb2nqg1rd3k",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "refresh berita Info Presiden",
-    "target": "7 berita, 7 baru (sumber: Server)",
-    "timestamp": "2026-11-17T06:22:48.232Z"
   }
 ]
