@@ -302,6 +302,90 @@
               "link": ""
             }
           ]
+        },
+        "2026-12": {
+          "good": [
+            {
+              "title": "Analogi pencuri kambing",
+              "link": "https://www.youtube.com/shorts/HPSnRAn4OAQ",
+              "views": "584,2 rb",
+              "format": "shorts"
+            },
+            {
+              "title": "Indonesia Punya Pasar Halal Terbesar, Kenapa Produk Impor Masih Mendominasi?",
+              "link": "https://www.youtube.com/watch?v=Efdp1E5YysA",
+              "views": "89,7 rb",
+              "format": "video"
+            },
+            {
+              "title": "PRESIDEN PRABOWO DORONG KEMANDIRIAN NELAYAN LEWAT BANK TABUNGAN IKAN",
+              "link": "https://www.youtube.com/watch?v=usAZabnjoh0",
+              "views": "78,3 rb",
+              "format": "video"
+            }
+          ],
+          "bad": [
+            {
+              "title": "Pesan Menkok PMK di Hari Jadi KorpRi",
+              "link": "https://www.youtube.com/shorts/Y8qgebpR9j4",
+              "views": "33",
+              "format": "shorts"
+            },
+            {
+              "title": "Konflik Timur Tengah, Peluang untuk Indonesia? #Shorts",
+              "link": "https://www.youtube.com/shorts/9vOGdhAh8_g",
+              "views": "51",
+              "format": "shorts"
+            },
+            {
+              "title": "Pasar Halal Dunia Tembus 2,6 Triliun Dolar #Shorts",
+              "link": "https://www.youtube.com/shorts/P8wmmxx4VSE",
+              "views": "59",
+              "format": "shorts"
+            }
+          ]
+        },
+        "2026-09": {
+          "good": [
+            {
+              "title": "BBM Subsidi Solar Jadi Penopang Nelayan: Cerita dari Laut di Era Prabowo",
+              "link": "https://www.youtube.com/watch?v=pC3Hw7Ck_5c",
+              "views": "60,8 rb",
+              "format": "video"
+            },
+            {
+              "title": "Mendukung Bukan Berarti Berhenti Kritis | Productive Hangout Eps. 33",
+              "link": "https://www.youtube.com/watch?v=8Fe62DHyknk",
+              "views": "53,3 rb",
+              "format": "video"
+            },
+            {
+              "title": "Ekonomi Kerakyatan Presiden Prabowo: Bunga Kredit Turun & Pemerintah Wajib Hadir untuk UMKM",
+              "link": "https://www.youtube.com/watch?v=4GR0q1TVQ8A",
+              "views": "50,3 rb",
+              "format": "video"
+            }
+          ],
+          "bad": [
+            {
+              "title": "Perintah Presiden ke Dirjen Bea Cukai",
+              "link": "https://www.youtube.com/shorts/5ZJLuc4exLw",
+              "views": "128",
+              "format": "shorts"
+            },
+            {
+              "title": "Sosialisme Indonesia",
+              "link": "https://www.youtube.com/shorts/HQQ9keBEuoI",
+              "views": "248",
+              "format": "shorts"
+            },
+            {
+              "title": "Presiden Ungkap Rings of Fire di Indonesia",
+              "link": "https://www.youtube.com/shorts/ujPIy5BOVsI",
+              "views": "466",
+              "format": "shorts"
+            }
+          ]
         }
       },
       "tiktok": {
@@ -402,6 +486,36 @@
           ]
         },
         "2026-08": {
+          "good": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ],
+          "bad": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ]
+        },
+        "2026-12": {
           "good": [
             {
               "title": "",
@@ -566,6 +680,68 @@
               "views": "349"
             }
           ]
+        },
+        "2026-12": {
+          "good": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ],
+          "bad": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ]
+        }
+      },
+      "twitter": {
+        "2026-12": {
+          "good": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ],
+          "bad": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ]
         }
       }
     },
@@ -700,64 +876,168 @@
       }
     },
     "jaga-asa": {
-      "good": [
-        {
-          "title": "",
-          "link": ""
-        },
-        {
-          "title": "",
-          "link": ""
-        },
-        {
-          "title": "",
-          "link": ""
+      "youtube": {
+        "2026-12": {
+          "good": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ],
+          "bad": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ]
         }
-      ],
-      "bad": [
-        {
-          "title": "",
-          "link": ""
-        },
-        {
-          "title": "",
-          "link": ""
-        },
-        {
-          "title": "",
-          "link": ""
+      },
+      "instagram": {
+        "2026-12": {
+          "good": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ],
+          "bad": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ]
         }
-      ]
+      },
+      "twitter": {
+        "2026-12": {
+          "good": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ],
+          "bad": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ]
+        }
+      }
     },
     "warga-negara": {
-      "good": [
-        {
-          "title": "",
-          "link": ""
-        },
-        {
-          "title": "",
-          "link": ""
-        },
-        {
-          "title": "",
-          "link": ""
+      "youtube": {
+        "2026-12": {
+          "good": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ],
+          "bad": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ]
         }
-      ],
-      "bad": [
-        {
-          "title": "",
-          "link": ""
-        },
-        {
-          "title": "",
-          "link": ""
-        },
-        {
-          "title": "",
-          "link": ""
+      },
+      "twitter": {
+        "2026-12": {
+          "good": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ],
+          "bad": [
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            },
+            {
+              "title": "",
+              "link": ""
+            }
+          ]
         }
-      ]
+      }
     },
     "republik-receh": {
       "good": [
