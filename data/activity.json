@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrva50w5yczb",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Jaga Asa — youtube — Okt 2026",
+    "timestamp": "2026-12-17T18:02:35.120Z"
+  },
+  {
     "id": "mxrv7l6ttgosr",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-18T03:22:22.030Z"
-  },
-  {
-    "id": "mwksaz5ccffyv",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-17T14:25:09.744Z"
   }
 ]
