@@ -1347,6 +1347,92 @@
         "2026-12": {
           "good": [
             {
+              "title": "Siapakah Sosok Sunda yang Sebenarnya? Seperti Apakah Tata Ruang Sunda Tradisional 'Panca Wilayah'?",
+              "link": "https://www.youtube.com/watch?v=XfPGNX_cJag",
+              "views": "84 rb",
+              "format": "video"
+            },
+            {
+              "title": "PENGKHIANATAN DI MAJAPAHIT! Siapa Sebenarnya yang Bermain di Balik Takhta? | PETA PARA PEWARIS",
+              "link": "https://www.youtube.com/watch?v=0HjIJs-QBHY",
+              "views": "35,3 rb",
+              "format": "video"
+            },
+            {
+              "title": "KHK Eps 3 | Sembuh Sebelum Mengasuh: Merawat Inner Child untuk Memutus Rantai Pola Asuh Toksik",
+              "link": "https://www.youtube.com/watch?v=KvaKr_EnSiY",
+              "views": "15,5 rb",
+              "format": "video"
+            }
+          ],
+          "bad": [
+            {
+              "title": "Mengenang Jasa & Mendoakan Guru Mughni | Bersahaja, & Tegas Dalam Prinsip Agama",
+              "link": "https://www.youtube.com/watch?v=ChVTRxgtILI",
+              "views": "536",
+              "format": "video"
+            },
+            {
+              "title": "Gagasan Pasar Induk & Pusat Kulinarik Produk Khas Jawa Tengah di Jakarta.",
+              "link": "https://www.youtube.com/shorts/NSDphaM5w34",
+              "views": "841",
+              "format": "shorts"
+            },
+            {
+              "title": "Menelusuri Jejak Sejarah di Makam Keramat Pangeran Wijaya Kusuma",
+              "link": "https://www.youtube.com/watch?v=h6lYWQpYhrs",
+              "views": "979",
+              "format": "video"
+            }
+          ]
+        },
+        "2026-10": {
+          "good": [
+            {
+              "title": "Ngobrol (Ndopok) Budaya Tegal dan Al-Qur'an Basa Jawa Ngapak Tegalan",
+              "link": "https://www.youtube.com/watch?v=P2gwHcfqvLg",
+              "views": "50,9 rb",
+              "format": "video"
+            },
+            {
+              "title": "Rahasia Makam Keramat Masjid Nurul Abror Mangga Dua",
+              "link": "https://www.youtube.com/watch?v=8iMyz2ttGFM",
+              "views": "14,5 rb",
+              "format": "video"
+            },
+            {
+              "title": "SOWAN KE MAKAM ULAMA BETAWI | Ziarah KH. Rahmatullah Sidiq Kebon Jeruk 🤲✨",
+              "link": "https://www.youtube.com/watch?v=Knnbn9GFcE0",
+              "views": "7,3 rb",
+              "format": "video"
+            }
+          ],
+          "bad": [
+            {
+              "title": "Tanpa kehadiran para pedagang bendera di pinggir-pinggir jalan, sudut-sudut Kota dan Pemukiman",
+              "link": "https://www.youtube.com/shorts/TaMwvEARsR4",
+              "views": "80",
+              "format": "shorts"
+            },
+            {
+              "title": "Generasi Semakin Meninggalkan",
+              "link": "https://www.youtube.com/shorts/A0kNnsBF344",
+              "views": "696",
+              "format": "shorts"
+            },
+            {
+              "title": "Kata Pantun Berasala dari Bahasa Minangkabau",
+              "link": "https://www.youtube.com/shorts/38Xe-tmFosU",
+              "views": "895",
+              "format": "shorts"
+            }
+          ]
+        }
+      },
+      "instagram": {
+        "2026-12": {
+          "good": [
+            {
               "title": "",
               "link": ""
             },
@@ -1373,10 +1459,8 @@
               "link": ""
             }
           ]
-        }
-      },
-      "instagram": {
-        "2026-12": {
+        },
+        "2026-03": {
           "good": [
             {
               "title": "",
