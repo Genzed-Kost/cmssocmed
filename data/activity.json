@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrbfyek37uu6",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Mengenang Jasa & Mendoakan Guru Mughni | Bersahaja, & Tegas Dalam Prinsip Agama\"",
+    "timestamp": "2026-12-17T08:47:14.156Z"
+  },
+  {
     "id": "mxrbfezepex47",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Admin",
     "timestamp": "2026-11-16T13:46:02.532Z"
-  },
-  {
-    "id": "mwjbgo7xee2dk",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-11-16T13:45:55.869Z"
   }
 ]
