@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrbtmbammut5",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "jadwalkan tayang Stock Contents",
+    "target": "\"Dosen Unusia\" — Konsultasi Hukum Keluarga Minggu, 27 Desember 2026",
+    "timestamp": "2026-12-17T08:57:51.670Z"
+  },
+  {
     "id": "mxrbtix192hu0",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-11-16T14:42:10.742Z"
-  },
-  {
-    "id": "mwjbu5k4l2093",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-16T13:56:24.868Z"
   }
 ]
