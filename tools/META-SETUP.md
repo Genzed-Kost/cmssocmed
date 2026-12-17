@@ -1,39 +1,39 @@
 # Setup Meta API — Top 3 otomatis Instagram & Facebook
 
 Tombol **⚡ Isi otomatis dari Instagram / Facebook** (Statistik → Top 3) memanggil
-`/api/db/meta`. Server memakai satu token Meta yang disimpan sebagai secret di Cloudflare
+`/api/db/meta`. Server memakai token Meta yang disimpan sebagai secret di Cloudflare
 (`META_TOKEN`), tidak pernah dikirim ke browser atau ke repo.
+
+App Meta yang dipakai: **API CMSSOCMED** (App ID `2141959133911672`, tipe Business,
+mode Development, produk Instagram → *API setup with Facebook login*). Jangan dihapus.
 
 ## Syarat akun
 
-- Setiap akun Instagram harus berjenis **Bisnis** atau **Kreator** dan **terhubung ke Page Facebook**
-  (Instagram → Pengaturan → Jenis akun dan alat / Meta Business Suite → Pengaturan → Akun Instagram).
-- Orang yang membuat token harus punya akses (Admin/Editor) ke semua Page tersebut, atau Page
-  itu sudah dimasukkan ke Business Manager yang sama.
-- Link platform tiap akun di **API Setup** harus terisi (mis. `https://www.instagram.com/penjaga_harapan/`,
-  `https://www.facebook.com/officialpenjagaharapan/`). Server mencocokkan akun lewat link ini.
+- Akun Instagram harus berjenis **Bisnis** atau **Kreator** dan **terhubung ke Page Facebook**.
+- Akun Facebook pembuat token harus admin (akses penuh) di Page tersebut, dan admin di app.
+- Link platform tiap akun di **API Setup** CMS harus terisi (mis. `https://www.instagram.com/penjaga_harapan/`).
+  Server mencocokkan akun lewat link ini.
 
-## Membuat token (disarankan: System User, tidak kedaluwarsa)
+## Cara C — token Page (dipakai sekarang, tanpa Business portfolio)
 
-1. Buka <https://developers.facebook.com/apps> → **Create App** → tipe **Business**
-   (hubungkan ke Business Manager perusahaan).
-2. Di app, tambahkan produk **Instagram** (API setup with Facebook login) bila diminta.
-3. Buka **Business Settings** (<https://business.facebook.com/settings>) → **Users → System users** →
-   **Add** (role Admin).
-4. Pada system user itu: **Assign assets** → pilih semua Page (dan akun Instagram) yang dipakai CMS,
-   beri akses **View performance / Full control**.
-5. **Generate new token** → pilih app tadi → masa berlaku **Never** → centang izin:
-   - `pages_show_list`
-   - `pages_read_engagement`
-   - `read_insights`
-   - `instagram_basic`
-   - `instagram_manage_insights`
-   - `business_management`
-6. Salin token.
+Satu token per Page. Token Page yang dibuat dari token user *long-lived* **tidak kedaluwarsa**
+(berhenti berlaku hanya bila password Facebook diganti atau pembuatnya dicopot dari admin Page).
 
-> Alternatif cepat untuk uji coba: **Graph API Explorer** → pilih app → *Get User Access Token*
-> dengan izin di atas. Token ini kedaluwarsa ±1–2 jam (atau 60 hari bila ditukar menjadi
-> long-lived), jadi hanya untuk tes.
+1. **Token user** — buka <https://developers.facebook.com/tools/explorer/>
+   - *Meta App*: **API CMSSOCMED**
+   - *User or Page*: **Get User Access Token**
+   - *Permissions*: `pages_show_list`, `pages_read_engagement`, `read_insights`,
+     `instagram_basic`, `instagram_manage_insights`
+   - Klik **Generate Access Token** → di jendela login pilih **semua Page & akun Instagram** yang dipakai CMS.
+2. **Jadikan long-lived** — salin token → buka <https://developers.facebook.com/tools/debug/accesstoken/>
+   → tempel → **Debug** → di bawah klik **Extend Access Token** → salin token baru (berlaku ±60 hari).
+3. **Ambil token Page** — kembali ke Graph API Explorer, tempel token long-lived di kolom *Access Token*,
+   jalankan:
+   ```
+   me/accounts?fields=name,username,instagram_business_account{username},access_token
+   ```
+   Setiap Page punya `access_token` sendiri. Salin semuanya.
+4. **Cek** (opsional) — tempel salah satu token Page di Access Token Debugger: *Expires* harus **Never**.
 
 ## Memasang di Cloudflare
 
@@ -42,11 +42,20 @@ Cloudflare Dashboard → **Workers & Pages** → project CMS → **Settings → 
 
 | Nama | Isi |
 |---|---|
-| `META_TOKEN` | token dari langkah di atas |
+| `META_TOKEN` | semua token Page, **dipisah koma** (`tokenPH,token33,tokenJA`) |
 | `META_GRAPH_VERSION` | (opsional) default `v23.0` |
 
-Lalu **redeploy** (Deployments → ⋯ → Retry deployment) agar secret terbaca.
-Cek: buka `/api/db/status` → harus ada `"meta": true`.
+Lalu **redeploy** (Deployments → ⋯ → Retry deployment). Cek: `/api/db/status` harus berisi `"meta": true`.
+
+Menambah akun baru nanti: buat token Page akun itu (langkah 1–3), tambahkan ke `META_TOKEN`
+dengan koma, redeploy.
+
+## Alternatif — System User (bila Business portfolio bisa dipakai)
+
+Business Settings → Accounts → Apps → *Connect an app ID* → Users → System users → Add (Admin) →
+Assign assets (semua Page & Instagram) → Generate token (masa berlaku **Never**, izin di atas +
+`business_management`). Satu token ini menggantikan semua token Page di `META_TOKEN`.
+Saat ini tidak bisa karena akun pembuat sedang dibatasi Meta (iklan politik).
 
 ## Cara kerja & batasan
 
@@ -57,4 +66,5 @@ Cek: buka `/api/db/status` → harus ada `"meta": true`.
 - "Perlu Perhatian" tidak memasukkan konten berumur < 3 hari (sama seperti YouTube).
 - Hasil hanya mengisi form — Admin tetap memeriksa lalu klik **Simpan Top Content**.
 - Hanya role Admin/Administrator yang bisa memanggil endpoint ini.
+- Token yang tidak valid dilewati; pesan error menyebut berapa token yang perlu dibuat ulang.
 - TikTok & X belum didukung (API resmi butuh persetujuan / berbayar) — isi manual.

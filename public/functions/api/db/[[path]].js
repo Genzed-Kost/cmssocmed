@@ -16,7 +16,8 @@
  *   - Binding D1 CHAT_DB (sudah ada untuk pesan) dipakai mencatat percobaan login gagal
  *   - ABSEN_URL     (secret, opsional) URL Web App Apps Script absen (tools/absen-apps-script.gs)
  *   - ABSEN_SECRET  (secret, opsional) kunci yang sama dengan Script Property ABSEN_SECRET
- *   - META_TOKEN    (secret, opsional) token Meta Graph API (user/system user/Page) untuk
+ *   - META_TOKEN    (secret, opsional) token Meta Graph API (system user, atau beberapa token
+ *                                     Page dipisah koma — satu per akun) untuk
  *                                     Top 3 otomatis Instagram & Facebook. Izin: pages_show_list,
  *                                     pages_read_engagement, read_insights, instagram_basic,
  *                                     instagram_manage_insights (lihat tools/META-SETUP.md)
@@ -286,7 +287,7 @@ async function graph(env, path, params = {}, token) {
   const u = new URL(/^https:/.test(path) ? path : `${metaBase(env)}/${path}`);
   if (!/^https:/.test(path)) {
     Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, String(v)));
-    u.searchParams.set('access_token', token || env.META_TOKEN);
+    u.searchParams.set('access_token', token || metaTokens(env)[0]);
   }
   const r = await fetch(u, { headers: { Accept: 'application/json' } });
   const j = await r.json().catch(() => ({}));
@@ -299,7 +300,7 @@ async function graphBatch(env, token, relUrls) {
   for (let i = 0; i < relUrls.length; i += 50) {
     const part = relUrls.slice(i, i + 50);
     const body = new URLSearchParams({
-      access_token: token || env.META_TOKEN, include_headers: 'false',
+      access_token: token || metaTokens(env)[0], include_headers: 'false',
       batch: JSON.stringify(part.map(relative_url => ({ method: 'GET', relative_url }))),
     });
     const r = await fetch(metaBase(env), { method: 'POST', body });
@@ -309,21 +310,34 @@ async function graphBatch(env, token, relUrls) {
   }
   return out;
 }
-/* Daftar Page yang bisa diakses token (+ token Page & akun Instagram yang terhubung) */
-async function metaPages(env) {
+/* META_TOKEN boleh berisi beberapa token dipisah koma / spasi / baris baru
+   (mis. satu token Page per akun), atau satu token user / system user. */
+const metaTokens = env => [...new Set(String(env.META_TOKEN || '').split(/[\s,;]+/).filter(Boolean))];
+/* Page yang bisa diakses satu token (+ token Page & akun Instagram yang terhubung) */
+async function metaPagesOf(env, token) {
   const fields = 'id,name,username,link,instagram_business_account{id,username}';
   try {
     const pages = [];
-    let j = await graph(env, 'me/accounts', { fields: fields + ',access_token', limit: 100 });
+    let j = await graph(env, 'me/accounts', { fields: fields + ',access_token', limit: 100 }, token);
     for (let n = 0; j && n < 5; n++) {
       pages.push(...(j.data || []));
       j = j.paging?.next ? await graph(env, j.paging.next) : null;
     }
-    if (pages.length) return pages;
+    if (pages.length) return pages.map(p => ({ ...p, access_token: p.access_token || token }));
   } catch (e) { if (e.code === 190) throw e; }
   // Token Page (bukan token user): /me adalah Page itu sendiri
-  const me = await graph(env, 'me', { fields });
-  return [{ ...me, access_token: env.META_TOKEN }];
+  const me = await graph(env, 'me', { fields }, token);
+  return [{ ...me, access_token: token }];
+}
+/* Gabungan Page dari semua token; token yang tidak valid dilewati (dicatat di .bad) */
+async function metaPages(env) {
+  const res = await Promise.all(metaTokens(env).map(t => metaPagesOf(env, t).then(p => ({ p }), e => ({ e }))));
+  const byId = new Map();
+  res.forEach(r => (r.p || []).forEach(p => { if (p?.id && !byId.has(p.id)) byId.set(p.id, p); }));
+  const pages = [...byId.values()], errs = res.filter(r => r.e).map(r => r.e);
+  if (!pages.length && errs.length) throw errs[0];
+  pages.bad = errs.length;
+  return pages;
 }
 const metaNorm = s => String(s || '').trim().toLowerCase().replace(/^@/, '');
 function metaFind(pages, platform, handle) {
@@ -375,9 +389,10 @@ async function metaTopPosts(env, platform, handle, month) {
       : pages.map(p => p.username || p.name).filter(Boolean);
     throw new MetaErr(`Akun ${platform === 'instagram' ? 'Instagram' : 'Facebook'} "${handle}" tidak bisa diakses token Meta.` +
       (avail.length ? ` Yang bisa diakses: ${avail.slice(0, 15).join(', ')}.` : ' Token tidak punya akses ke Page mana pun.') +
-      (platform === 'instagram' ? ' Pastikan akun Instagram berjenis Bisnis/Kreator dan terhubung ke Page Facebook.' : ''));
+      (platform === 'instagram' ? ' Pastikan akun Instagram berjenis Bisnis/Kreator dan terhubung ke Page Facebook.' : '') +
+      (pages.bad ? ` ${pages.bad} token di META_TOKEN tidak valid/kedaluwarsa — buat ulang token Page akun ini.` : ''));
   }
-  const token = page.access_token || env.META_TOKEN;
+  const token = page.access_token;
   let items;
   if (platform === 'instagram') {
     const ig = page.instagram_business_account;
