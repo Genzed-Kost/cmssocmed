@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20261217d" />
+  <link rel="stylesheet" href="css/styles.css?v=20261218c" />
   <link rel="stylesheet" href="css/ui-github.css?v=20261204a" />
   <link rel="stylesheet" href="css/ui-dashboard.css?v=20261217a" />
   <link rel="stylesheet" href="css/absen.css?v=20261217c" />
@@ -692,8 +692,11 @@
         </div><!-- /stat-header-card -->
 
         <!-- Chart container -->
-        <div class="stat-chart-wrap" id="statChartWrap">
-          <canvas id="statBarChart"></canvas>
+        <div class="stat-chart-row">
+          <div class="stat-chart-wrap" id="statChartWrap">
+            <canvas id="statBarChart"></canvas>
+          </div>
+          <aside class="stat-week-card hidden" id="statWeekCard" aria-label="Views per minggu"></aside>
         </div>
 
         <!-- Monthly data table (admin only) -->
@@ -1493,8 +1496,8 @@
 <!-- Scripts -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="js/github-db.js?v=20261217b"></script>
-<script src="js/version.js?v=2.6.6b"></script>
-<script src="js/app.js?v=20261218b"></script>
+<script src="js/version.js?v=2.6.6c"></script>
+<script src="js/app.js?v=20261218c"></script>
 <script src="js/absen.js?v=20261217c"></script>
 <script src="js/chat.js?v=20261116d"></script>
 </body>

@@ -11,7 +11,10 @@ window.APP_INFO = {
   changelog: [
     {
       version: '2.6.6', date: '2026-12-18',
-      items: ['🏆 Statistik: Top 3 konten Instagram & Facebook semua akun kini diisi otomatis menurut tayangan'],
+      items: [
+        '🏆 Statistik: Top 3 konten Instagram & Facebook semua akun kini diisi otomatis menurut tayangan',
+        '📈 Statistik: grafik bisa dipilih Views (garis) atau Followers (batang), plus rincian views per minggu di samping grafik',
+      ],
       adminItems: [
         '⚡ Statistik → Top 3: tombol isi otomatis kini juga untuk Instagram & Facebook di semua akun (lewat Meta API, urut menurut tayangan)',
         '👥 Followers mingguan Instagram & Facebook kini memakai angka asli yang diisi/diimpor; rumus "minggu lalu + Follows" hanya perkiraan (≈) bila kolom kosong',

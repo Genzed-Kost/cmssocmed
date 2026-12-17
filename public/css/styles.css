@@ -4171,3 +4171,27 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
 .sgb-format-shorts { background: #fef2f2; color: #dc2626; }
 .sgb-format-foto { background: #ecfdf5; color: #047857; }
 .top3-auto-btn:disabled { opacity: .7; cursor: progress; }
+
+/* ── Statistik: grafik + kartu mingguan berdampingan, toggle Views/Followers ── */
+.stat-chart-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; margin-bottom: 20px; }
+.stat-chart-row > .stat-chart-wrap { flex: 999 1 560px; min-width: 0; margin-bottom: 0; }
+.stat-week-card {
+  flex: 1 1 260px; background: var(--surface); border: 1.5px solid var(--bd);
+  border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
+}
+.stat-week-card.hidden { display: none; }
+.stat-week-title { font-size: .95rem; font-weight: 700; color: var(--text); }
+.stat-week-sub { font-size: .72rem; color: var(--muted); margin-top: -10px; }
+.stat-week-row { display: flex; flex-direction: column; gap: 5px; }
+.stat-week-lbl { display: flex; justify-content: space-between; gap: 8px; font-size: .78rem; color: var(--muted); }
+.stat-week-lbl b { color: var(--text); font-weight: 700; }
+.stat-week-track { height: 8px; background: var(--hover, #f1f5f9); border-radius: 99px; overflow: hidden; }
+.stat-week-fill { height: 100%; border-radius: 99px; }
+.stat-week-note { font-size: .68rem; color: var(--muted); line-height: 1.5; margin-top: auto; }
+.stat-metric-seg { display: inline-flex; background: var(--hover, #f1f5f9); border-radius: 9px; padding: 3px; gap: 2px; margin-left: auto; margin-right: 6px; }
+.stat-metric-seg button {
+  border: 0; background: transparent; color: var(--muted); font-size: .74rem; font-weight: 600;
+  padding: 4px 12px; border-radius: 7px; cursor: pointer;
+}
+.stat-metric-seg button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+.stat-metric-seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }

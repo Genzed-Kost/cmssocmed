@@ -488,6 +488,7 @@ let state = {
   statActiveAcct: 'penjaga-harapan',
   statActivePlat: 'youtube',
   statViewMode:   'monthly',   // 'monthly' | 'weekly'
+  statChartMetric: (() => { try { return localStorage.getItem('cms_stat_metric') === 'followers' ? 'followers' : 'views'; } catch { return 'views'; } })(),
   top3Month:      null,         // selected month for Top 3 (null = latest)
   dashMonth:      null,       // null = current month (used only when no date range)
   dashDateFrom:   null,       // ISO date string or null
@@ -6803,6 +6804,7 @@ function renderStatChart() {
     </div>`;
     if (window._statChart) { window._statChart.destroy(); window._statChart = null; }
     const dt = $('statDataTable'); if (dt) dt.innerHTML = '';
+    renderStatWeekCard(acctId, platId, null);
     return;
   }
 
@@ -7012,6 +7014,7 @@ function renderStatChart() {
 
   // Bersihkan konten lama
   chartWrap.innerHTML = '<canvas id="statBarChart"></canvas>';
+  const metric = state.statChartMetric === 'followers' ? 'followers' : 'views';
 
   // Header row: toggle Bulanan/Mingguan + tombol expand
   const headerRow = document.createElement('div');
@@ -7020,6 +7023,10 @@ function renderStatChart() {
     <div style="display:flex;gap:4px">
       <button class="stat-view-btn${!isWeekly?' active':''}" data-mode="monthly" onclick="setStatViewMode('monthly')">Bulanan</button>
       <button class="stat-view-btn${isWeekly?' active':''}" data-mode="weekly" onclick="setStatViewMode('weekly')">Mingguan</button>
+    </div>
+    <div class="stat-metric-seg" role="tablist" aria-label="Pilih grafik">
+      <button role="tab" aria-selected="${metric==='views'}" class="${metric==='views'?'active':''}" onclick="setStatChartMetric('views')">Views</button>
+      <button role="tab" aria-selected="${metric==='followers'}" class="${metric==='followers'?'active':''}" onclick="setStatChartMetric('followers')">${follLabel}</button>
     </div>
     <button class="chart-expand-btn" id="chartExpandBtn" title="Perbesar / Perkecil">
       <svg class="icon-expand" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -7057,7 +7064,7 @@ function renderStatChart() {
   window._statChart = new Chart(ctx, {
     data: {
       labels,
-      datasets: [
+      datasets: metric === 'followers' ? [
         {
           type: 'bar',
           label: follLabel,
@@ -7068,9 +7075,9 @@ function renderStatChart() {
           borderRadius: 8,
           borderSkipped: false,
           maxBarThickness: 46,
-          yAxisID: 'yFoll',
-          order: 3
-        },
+          yAxisID: 'yFoll'
+        }
+      ] : [
         {
           type: 'line',
           label: 'Views',
@@ -7166,22 +7173,29 @@ function renderStatChart() {
           padding: 12, cornerRadius: 10, boxPadding: 4, usePointStyle: true,
           titleFont: { weight: '700' },
           callbacks: {
-            label: ctx => ` ${ctx.dataset.label}: ${fmtNum(ctx.parsed.y)}`
+            label: ctx => ` ${ctx.dataset.label}: ${fmtNum(ctx.parsed.y)}`,
+            afterLabel: ctx => {
+              if (metric !== 'followers' || !ctx.dataIndex) return '';
+              const prev = follData[ctx.dataIndex - 1];
+              if (!prev || !ctx.parsed.y) return '';
+              const d = ctx.parsed.y - prev;
+              return ` ${d >= 0 ? '+' : '−'}${Math.abs(d).toLocaleString('id-ID')} dari ${isWeekly ? 'minggu' : 'bulan'} sebelumnya`;
+            }
           }
         }
       },
       scales: {
         yFoll: {
-          type: 'linear', position: 'left',
+          type: 'linear', position: 'left', display: metric === 'followers', beginAtZero: true,
           title: { display: false },
           ticks: { callback: v => fmtNum(v), font: { size: isMobile ? 8 : 10 }, maxTicksLimit: 5, color: '#94a3b8' },
           grid: { color: 'rgba(148,163,184,.15)' }, border: { display: false }
         },
         yView: {
-          type: 'linear', position: 'right',
+          type: 'linear', position: 'left', display: metric === 'views', beginAtZero: true,
           title: { display: false },
           ticks: { callback: v => fmtNum(v), font: { size: isMobile ? 8 : 10 }, maxTicksLimit: 5, color: '#94a3b8' },
-          grid: { drawOnChartArea: false }, border: { display: false }
+          grid: { color: 'rgba(148,163,184,.15)' }, border: { display: false }
         },
         x: { ticks: { font: { size: isMobile ? 8 : 10 }, color: '#64748b', maxRotation: 45, autoSkip: true, maxTicksLimit: isMobile ? 6 : 12 }, grid: { display: false }, border: { display: false } }
       }
@@ -7241,8 +7255,48 @@ function renderStatChart() {
     document.body.style.overflow = isFs ? 'hidden' : '';
   }
 
+  // Kartu "Minggu di <bulan>" di samping grafik (mode Bulanan)
+  renderStatWeekCard(acctId, platId, isWeekly ? null : latestRow?.month);
+
   // Render admin-only data table below chart
   renderStatDataTable(acctId, platId, rows);
+}
+
+function setStatChartMetric(m) {
+  state.statChartMetric = m === 'followers' ? 'followers' : 'views';
+  try { localStorage.setItem('cms_stat_metric', state.statChartMetric); } catch {}
+  const fs = $('statChartWrap')?.classList.contains('fullscreen');
+  renderStatChart();
+  if (fs) {   // tetap layar penuh setelah grafik digambar ulang
+    const w = $('statChartWrap');
+    w?.classList.add('fullscreen'); $('statChartBackdrop')?.classList.add('active');
+    requestAnimationFrame(() => requestAnimationFrame(() => window._statChart?.resize()));
+  }
+}
+
+/* Rincian views per minggu untuk bulan yang sedang tampil (minggu → bulan Kamis-nya) */
+function renderStatWeekCard(acctId, platId, month) {
+  const card = $('statWeekCard');
+  if (!card) return;
+  const platM = PLATFORM_FIELDS[platId];
+  const weeks = month && platM ? (state.analytics?.[acctId]?.[platId + '_w'] || [])
+    .filter(w => weekMonthKey(w.week) === month)
+    .sort((a, b) => (a.week || '').localeCompare(b.week || '')) : [];
+  if (!weeks.length) { card.innerHTML = ''; card.classList.add('hidden'); return; }
+  const vk  = platM.viewKey;
+  const max = Math.max(...weeks.map(w => +w[vk] || 0), 1);
+  card.classList.remove('hidden');
+  card.innerHTML = `
+    <div class="stat-week-title">Minggu di ${esc(fmtMonth(month))}</div>
+    <div class="stat-week-sub">Views per minggu</div>
+    ${weeks.map(w => {
+      const v = +w[vk] || 0;
+      return `<div class="stat-week-row">
+        <div class="stat-week-lbl"><span>${esc(fmtWeek(w.week))}</span><b>${v ? v.toLocaleString('id-ID') : '—'}</b></div>
+        <div class="stat-week-track"><div class="stat-week-fill" style="width:${Math.round(v / max * 100)}%;background:${platM.color}"></div></div>
+      </div>`;
+    }).join('')}
+    <div class="stat-week-note">Minggu masuk ke bulan tempat hari Kamisnya jatuh.</div>`;
 }
 
 /* ── Admin-only monthly data table ─────────────────────────────────────── */
