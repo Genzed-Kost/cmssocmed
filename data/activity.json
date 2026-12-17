@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrbgmdvv6028",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah Stock Contents",
+    "target": "\"Swasembada Pangan\" — Liputan PH",
+    "timestamp": "2026-12-17T08:47:45.235Z"
+  },
+  {
     "id": "mxrbfyek37uu6",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-11-16T13:46:33.670Z"
-  },
-  {
-    "id": "mwjbgtd059iu4",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-16T13:46:02.532Z"
   }
 ]
