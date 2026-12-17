@@ -386,6 +386,48 @@
               "format": "shorts"
             }
           ]
+        },
+        "2026-10": {
+          "good": [
+            {
+              "title": "Ekonom Legendaris Dibedah Anak Muda | Productive Hangout Eps. 34",
+              "link": "https://www.youtube.com/watch?v=UW6jtgAEotA",
+              "views": "67,7 rb",
+              "format": "video"
+            },
+            {
+              "title": "SEPORSI MIE AYAM SEBELUM HAJI | DANA HAJI BPKH",
+              "link": "https://www.youtube.com/watch?v=Eo0ZZPJVBao",
+              "views": "63,5 rb",
+              "format": "video"
+            },
+            {
+              "title": "Stafsus Presiden Buka-Bukaan | Masa Depan UMKM Ada di Tangan Teknologi!",
+              "link": "https://www.youtube.com/watch?v=-anYliVDc1w",
+              "views": "62,5 rb",
+              "format": "video"
+            }
+          ],
+          "bad": [
+            {
+              "title": "Anggaran Rp400 T Langsung Ke Petani & Nelayan",
+              "link": "https://www.youtube.com/shorts/YP3k_c7XzQk",
+              "views": "115",
+              "format": "shorts"
+            },
+            {
+              "title": "Pertemuan Strategis Presiden & Gubernur URI Di Hambalang",
+              "link": "https://www.youtube.com/shorts/RkbIUQsi6pM",
+              "views": "130",
+              "format": "shorts"
+            },
+            {
+              "title": "Warga Negara! Harapan itu ada Lewat KDMP",
+              "link": "https://www.youtube.com/shorts/zDsY92HAKq8",
+              "views": "140",
+              "format": "shorts"
+            }
+          ]
         }
       },
       "tiktok": {
