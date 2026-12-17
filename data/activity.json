@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxqx30s8ys83q",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Azis Gagap\"",
+    "timestamp": "2026-12-17T02:05:16.088Z"
+  },
+  {
     "id": "mxqf7su6389o3",
     "user": "Umar",
     "role": "Publisher",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan TikTok — 19-25 Okt '26",
     "timestamp": "2026-11-16T12:45:03.152Z"
-  },
-  {
-    "id": "mwj94vk7l4okw",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan TikTok — 26 Okt-1 Nov '26",
-    "timestamp": "2026-11-16T12:40:46.279Z"
   }
 ]
