@@ -3998,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Admin",
     "timestamp": "2026-11-16T14:46:28.950Z"
-  },
-  {
-    "id": "mwjdhaesyqrac",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-16T14:42:23.860Z"
   }
 ]
