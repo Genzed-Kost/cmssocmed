@@ -6715,15 +6715,17 @@ function rollupWeeklyAll() {
 }
 
 /* ── Kolom efektif per mode tampilan ──
-   Field ber-weeklyAuto (mis. Follows) menjadi kolom otomatis saat mode Mingguan,
-   dan kolom isian manual biasa saat mode Bulanan. */
+   Field ber-weeklyAuto (Followers) tetap kolom isian biasa di mode Mingguan; hanya bila
+   kosong CMS memperkirakannya (lihat applyWeeklyFollowers). */
 function statFields(platId, weekly) {
   const platM = PLATFORM_FIELDS[platId];
   if (!platM) return [];
-  return platM.fields.map(f => weekly && f.weeklyAuto ? { ...f, auto: 'calc', calcKind: f.weeklyAuto } : f);
+  return platM.fields.map(f => weekly && f.weeklyAuto ? { ...f, calcKind: f.weeklyAuto } : f);
 }
-/* Followers mingguan (otomatis) = followers minggu sebelumnya + Follows minggu ini.
-   Minggu tanpa data minggu sebelumnya / tanpa Follows: angka yang tersimpan dipakai (titik awal). */
+/* Followers mingguan: angka yang diisi / diimpor (mis. dari Business Suite) SELALU dipakai.
+   Hanya minggu yang Followers-nya kosong diperkirakan = followers minggu sebelumnya + Follows
+   minggu ini, ditandai r._fEst. (Follows = follow baru, belum dikurangi unfollow — jadi
+   perkiraan ini cenderung lebih tinggi dari angka asli; jangan dipakai menimpa angka asli.) */
 function prevWeekFollowers(rows, week, fk) {
   return (rows || []).filter(r => (r.week || '') < week && +r[fk])
     .sort((a, b) => a.week.localeCompare(b.week)).pop() || null;
@@ -6734,9 +6736,11 @@ function applyWeeklyFollowers(acctId, platId) {
   if (!platM?.fields.some(f => f.weeklyAuto === 'cum') || !Array.isArray(rows)) return;
   const fk = platM.followerKey;
   rows.slice().sort((a, b) => (a.week || '').localeCompare(b.week || '')).forEach(r => {
+    if (!r._fEst && !_isEmptyVal(r[fk])) return;          // angka asli → jangan diubah
     const prev = prevWeekFollowers(rows, r.week || '', fk);
     const gain = r.followersGained;
-    if (prev && gain !== undefined && gain !== null && gain !== '' && !isNaN(+gain)) r[fk] = +prev[fk] + +gain;
+    if (prev && gain !== undefined && gain !== null && gain !== '' && !isNaN(+gain)) { r[fk] = +prev[fk] + +gain; r._fEst = true; }
+    else { delete r[fk]; delete r._fEst; }
   });
 }
 
@@ -7257,7 +7261,7 @@ function renderStatDataTable(acctId, platId, rows) {
   const sorted   = [...rows].sort((a, b) => (b[rKey]||'').localeCompare(a[rKey]||''));
 
   const headerCells = FIELDS.map(f => f.auto === 'calc'
-    ? `<th class="stat-th-calc" title="${f.calcKind === 'cum' ? 'Dihitung otomatis: followers minggu sebelumnya + Follows minggu ini' : 'Dihitung otomatis: Total Engagement ÷ Views × 100'}">${f.label} <span class="stat-calc-tag">AUTO</span></th>`
+    ? `<th class="stat-th-calc" title="Dihitung otomatis: Total Engagement ÷ Views × 100">${f.label} <span class="stat-calc-tag">AUTO</span></th>`
     : `<th>${f.label}</th>`).join('');
   const bodyRows = sorted.map(r => {
     const cells = FIELDS.map(f => {
@@ -7271,8 +7275,11 @@ function renderStatDataTable(acctId, platId, rows) {
       if (!isWeekly && (r._fromWeekly || []).includes(f.key)) {
         return `<td class="stat-td-wk" title="Otomatis dari Data Mingguan">${fmtStatVal(val, f.fmt)}</td>`;
       }
+      if (f.calcKind === 'cum' && r._fEst && !empty) {
+        return `<td class="stat-td-calc" title="Perkiraan (Followers minggu ini belum diisi): followers minggu sebelumnya + Follows. Isi angka asli dari Insights agar akurat.">≈ ${fmtStatVal(val, f.fmt)}</td>`;
+      }
       if (f.auto === 'calc') {
-        return `<td class="stat-td-calc" title="${f.calcKind === 'cum' ? 'Otomatis: followers minggu sebelumnya + Follows minggu ini (minggu pertama diisi manual)' : 'Otomatis: Total Engagement ÷ Views × 100'}">${empty ? '—' : fmtStatVal(val, f.fmt)}</td>`;
+        return `<td class="stat-td-calc" title="Otomatis: Total Engagement ÷ Views × 100">${empty ? '—' : fmtStatVal(val, f.fmt)}</td>`;
       }
       const display = empty && !isAuto ? '—' : fmtStatVal(val, f.fmt);
       return `<td style="${style}" title="${!isAuto && empty ? 'Isi manual' : ''}">${display}</td>`;
@@ -9155,7 +9162,7 @@ function renderStatInputFields(acctId, platIdOverride, prefill) {
   })();
 
   const field = f => {
-    const v0   = prefill?.[f.key];
+    const v0   = f.calcKind === 'cum' && prefill?._fEst ? '' : prefill?.[f.key];   // perkiraan ≠ isian
     const val  = v0 === 0 || v0 === '0' ? '' : v0;   // 0 = belum diisi (sama seperti tabel)
     const hint = !prefill && last?.[f.key] != null && last[f.key] !== ''
       ? `sebelumnya ${fmtStatVal(last[f.key], f.fmt)}` : (f.fmt === 'pct' ? '0.00' : '0');
@@ -9198,22 +9205,19 @@ function statEditCount() {
     const er = calcER(platId, row);
     out.textContent = er === null ? '—' : er.toFixed(2) + '%';
   }
-  // Followers mingguan: followers minggu sebelumnya + Follows isian (otomatis).
-  // Tanpa minggu sebelumnya / Follows kosong → Followers diisi manual (titik awal).
+  // Followers mingguan: diisi angka asli (Insights / Business Suite). Bila dikosongkan,
+  // CMS memakai perkiraan = followers minggu sebelumnya + Follows (ditampilkan sebagai petunjuk).
   const cumInp = document.querySelector('#statInputFields input[data-cum]');
   if (cumInp && platId) {
     const pm    = PLATFORM_FIELDS[platId];
-    const prev  = prevWeekFollowers(state.analytics?.[state.statActiveAcct]?.[platId + '_w'], $('statMonth')?.value || '', pm.followerKey);
+    const prev  = prevWeekFollowers((state.analytics?.[state.statActiveAcct]?.[platId + '_w'] || []).filter(r => !r._fEst),
+      $('statMonth')?.value || '', pm.followerKey);
     const gRaw  = $('sif_followersGained')?.value ?? '';
-    const isAuto = !!prev && gRaw !== '';
-    if (isAuto) cumInp.value = +prev[pm.followerKey] + +gRaw;
-    else if (cumInp.readOnly) cumInp.value = '';
-    cumInp.readOnly = isAuto;
-    cumInp.closest('.sef-row')?.classList.toggle('sef-cum-auto', isAuto);
-    const tag = $('sif_cum_tag'); if (tag) tag.hidden = !isAuto;
-    cumInp.closest('.sef-row').title = prev
-      ? `Otomatis: followers ${fmtWeek(prev.week)} (${(+prev[pm.followerKey]).toLocaleString('id-ID')}) + Follows minggu ini` + (isAuto ? '' : ' — isi Follows dulu, atau isi Followers manual')
-      : 'Belum ada data minggu sebelumnya — isi Followers manual sebagai titik awal';
+    const est   = prev && gRaw !== '' ? +prev[pm.followerKey] + +gRaw : null;
+    cumInp.readOnly = false;
+    cumInp.placeholder = est !== null ? `≈ ${est.toLocaleString('id-ID')} (perkiraan)` : '0';
+    const tag = $('sif_cum_tag'); if (tag) tag.hidden = true;
+    cumInp.closest('.sef-row').title = 'Isi jumlah followers akhir minggu dari Insights. Bila dikosongkan, CMS memakai perkiraan: followers minggu sebelumnya + Follows (belum dikurangi unfollow).';
   }
   const inputs = [...document.querySelectorAll('#statInputFields input.sef-inp')];
   const filled = inputs.filter(i => i.value !== '').length;

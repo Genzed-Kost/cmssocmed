@@ -14,6 +14,7 @@ window.APP_INFO = {
       items: ['🏆 Statistik: Top 3 konten Instagram & Facebook semua akun kini diisi otomatis menurut tayangan'],
       adminItems: [
         '⚡ Statistik → Top 3: tombol isi otomatis kini juga untuk Instagram & Facebook di semua akun (lewat Meta API, urut menurut tayangan)',
+        '👥 Followers mingguan Instagram & Facebook kini memakai angka asli yang diisi/diimpor; rumus "minggu lalu + Follows" hanya perkiraan (≈) bila kolom kosong',
       ],
     },
     {
