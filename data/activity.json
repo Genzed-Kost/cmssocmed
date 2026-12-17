@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrbco60sgzh0",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "jadwalkan tayang Stock Contents",
+    "target": "\"Prof Anhar Gonggong\" — Productive Hangout Sabtu, 19 Desember 2026",
+    "timestamp": "2026-12-17T08:44:40.920Z"
+  },
+  {
     "id": "mxrbckren1h82",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-16T13:24:19.412Z"
-  },
-  {
-    "id": "mwjabwv4tzqd1",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "refresh berita Info Presiden",
-    "target": "7 berita, 7 baru (sumber: Server)",
-    "timestamp": "2026-11-16T13:14:14.176Z"
   }
 ]
