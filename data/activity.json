@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrt11pfkoqhi",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — youtube — Jun 2026",
+    "timestamp": "2026-12-17T16:59:31.683Z"
+  },
+  {
     "id": "mxrt0jall1xzj",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "refresh berita Info Presiden",
     "target": "7 berita, 7 baru (sumber: Server)",
     "timestamp": "2026-11-16T17:14:56.455Z"
-  },
-  {
-    "id": "mwjic2amfrmce",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "hapus anggota",
-    "target": "Luthfi",
-    "timestamp": "2026-11-16T16:58:18.142Z"
   }
 ]
