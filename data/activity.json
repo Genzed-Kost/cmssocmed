@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrsioz1keysw",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-17T16:45:15.373Z"
+  },
+  {
     "id": "mxrs6nubi3ley",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "unduh PDF planner",
     "target": "80 konten · filter: Semua Konten",
     "timestamp": "2026-11-16T15:26:18.129Z"
-  },
-  {
-    "id": "mwjevrf0w2sfj",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "unduh PDF planner",
-    "target": "80 konten · filter: Semua Konten",
-    "timestamp": "2026-11-16T15:21:38.700Z"
   }
 ]
