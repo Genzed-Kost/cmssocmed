@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrbeuytg6wvb",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus Stock Contents",
+    "target": "\"Sejarah Makam Habib Alwi Kampung Bandan\"",
+    "timestamp": "2026-12-17T08:46:23.045Z"
+  },
+  {
     "id": "mxrbcur9z7c4g",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-16T13:45:47.665Z"
-  },
-  {
-    "id": "mwjbgdkdn73ek",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-11-16T13:45:42.061Z"
   }
 ]
