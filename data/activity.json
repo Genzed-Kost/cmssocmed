@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrt0fjbxpjm3",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — youtube — Jun 2026",
+    "timestamp": "2026-12-17T16:59:02.951Z"
+  },
+  {
     "id": "mxrszhea0g4y4",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah anggota",
     "target": "Sehan (Designer)",
     "timestamp": "2026-11-16T16:57:53.122Z"
-  },
-  {
-    "id": "mwji9n0bfrz7m",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-16T16:56:25.019Z"
   }
 ]
