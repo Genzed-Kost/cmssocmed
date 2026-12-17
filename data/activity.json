@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrbfezepex47",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah Stock Contents",
+    "target": "\"Mengenang Jasa & Mendoakan Guru Mughni | Bersahaja, & Tegas Dalam Prinsip Agama\" — Liputan JA",
+    "timestamp": "2026-12-17T08:46:48.986Z"
+  },
+  {
     "id": "mxrbeuytg6wvb",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-11-16T13:45:55.869Z"
-  },
-  {
-    "id": "mwjbghw1jmb7q",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-16T13:45:47.665Z"
   }
 ]
