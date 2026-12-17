@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrv3clgdtpj3",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — instagram — Sep 2026",
+    "timestamp": "2026-12-17T17:57:18.340Z"
+  },
+  {
     "id": "mxrv374pnyz8s",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "refresh berita Info Presiden",
     "target": "7 berita, 7 baru (sumber: Server)",
     "timestamp": "2026-11-17T06:22:48.232Z"
-  },
-  {
-    "id": "mwk5jubehvikt",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-11-17T03:48:12.218Z"
   }
 ]
