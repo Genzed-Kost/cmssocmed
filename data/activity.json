@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrvkhgpcqwz1",
+    "user": "Umar",
+    "role": "Publisher",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Publisher",
+    "timestamp": "2026-12-17T18:10:37.801Z"
+  },
+  {
     "id": "mxrve8bnp7o81",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Kalau MPR Deadlock, Presiden Punya Jalan Keluar\" (tema: Podcast Pakar HTN) untuk akun 33 Official dijadwalkan 21 Nov 2026",
     "timestamp": "2026-11-18T03:29:48.376Z"
-  },
-  {
-    "id": "mwlkaooc0ye3i",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Mekanisme MPR, Benarkah Suara Rakyat Tetap Terwakili?\" (tema: Podcast Pakar HTN) untuk akun 33 Official dijadwalkan 20 Nov 2026",
-    "timestamp": "2026-11-18T03:28:45.420Z"
   }
 ]
