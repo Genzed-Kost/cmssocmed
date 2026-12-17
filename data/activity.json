@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxrbcur9z7c4g",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "jadwalkan tayang Stock Contents",
+    "target": "\"Stafsus Mendes\" — Productive Hangout Sabtu, 2 Januari 2027",
+    "timestamp": "2026-12-17T08:44:49.461Z"
+  },
+  {
     "id": "mxrbco60sgzh0",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-11-16T13:45:42.061Z"
-  },
-  {
-    "id": "mwjaovv8h6na2",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-16T13:24:19.412Z"
   }
 ]
