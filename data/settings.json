@@ -1553,6 +1553,48 @@
               "format": "video"
             }
           ]
+        },
+        "2026-03": {
+          "good": [
+            {
+              "title": "PODCAST BETAWI | Cerita di Balik Nama, Karena Setiap Tikungan Jalan Punya Cerita.",
+              "link": "https://www.youtube.com/watch?v=ncj2xue2OxU",
+              "views": "20,3 rb",
+              "format": "video"
+            },
+            {
+              "title": "Warisan Abadi Guru Ma’mun Rawabuaya untuk Warga Betawi",
+              "link": "https://www.youtube.com/watch?v=z5sjpAr6dUg",
+              "views": "8,3 rb",
+              "format": "video"
+            },
+            {
+              "title": "Tokoh Pejuang Betawi: Sejarah H. Darip dan Pasukan BARA",
+              "link": "https://www.youtube.com/watch?v=aRJEf-1vAs0",
+              "views": "4,9 rb",
+              "format": "video"
+            }
+          ],
+          "bad": [
+            {
+              "title": "PODCAST BETAWI | Sejarah dan Teknik Bermain Tehyang Bersama Maestro Betawi Generasi Terakhir",
+              "link": "https://www.youtube.com/watch?v=GzFXn-MiNXs",
+              "views": "3,4 rb",
+              "format": "video"
+            },
+            {
+              "title": "Rahasia Keikhlasan Guru Din: Meneladani Perjuangan KH. Ahmad Zainuddin Kebon Tebu Tebet",
+              "link": "https://www.youtube.com/watch?v=Bs-XX5uf_U0",
+              "views": "4,5 rb",
+              "format": "video"
+            },
+            {
+              "title": "PODCAST BETAWI | Belajar Jurus Pantun Spontan Langsung dari Ahlinya",
+              "link": "https://www.youtube.com/watch?v=bZFGMK3p5No",
+              "views": "4,5 rb",
+              "format": "video"
+            }
+          ]
         }
       },
       "instagram": {
