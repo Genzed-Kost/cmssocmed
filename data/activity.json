@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxsfqcpndnm2p",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Jaga Asa — youtube — Mei 2026",
+    "timestamp": "2026-12-18T03:35:03.899Z"
+  },
+  {
     "id": "mxsfpy2nd8w0u",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan YouTube — 5-11 Okt '26",
     "timestamp": "2026-11-18T07:50:21.737Z"
-  },
-  {
-    "id": "mwltfqjw7ewye",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan YouTube — 28 Sep-4 Okt '26",
-    "timestamp": "2026-11-18T07:44:37.676Z"
   }
 ]
