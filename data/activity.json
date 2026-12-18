@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxsfati98rrmz",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-18T03:22:59.169Z"
+  },
+  {
     "id": "mxsf9lis1tta7",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Petani dan Mahasiswa Bisa Menggugat Undang-Undang ke MK\" (tema: Podcast Pakar HTN) untuk akun 33 Official dijadwalkan 25 Nov 2026",
     "timestamp": "2026-11-18T03:33:36.871Z"
-  },
-  {
-    "id": "mwlkfbs5zeb6l",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Kompromi Politik Dibutuhkan untuk Menjalankan Agenda Negara\" (tema: Podcast Pakar HTN) untuk akun 33 Official dijadwalkan 24 Nov 2026",
-    "timestamp": "2026-11-18T03:32:21.989Z"
   }
 ]
