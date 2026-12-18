@@ -1469,6 +1469,48 @@
               "format": "shorts"
             }
           ]
+        },
+        "2026-01": {
+          "good": [
+            {
+              "title": "PODCAST BETAW I Inilah Sosok Poros Ulama Betawi & 6 Muridnya yg Sangat Masyhur 'Penjaga Iman Betawi'",
+              "link": "https://www.youtube.com/watch?v=JT0pds-F-Kc",
+              "views": "44,5 rb",
+              "format": "video"
+            },
+            {
+              "title": "PODCAST BETAWI | Asal Usul Suku Betawi di Jakarta !!! Sudah ada Sebelum Abad ke-2 Masehi",
+              "link": "https://www.youtube.com/watch?v=_AuZyPIn-FM",
+              "views": "42,3 rb",
+              "format": "video"
+            },
+            {
+              "title": "AJAIB!!! Makam Habib Cikini Keluar Mata Air, Hingga Sekarang Belum Pernah Kering!! SUBHANALLAH",
+              "link": "https://www.youtube.com/watch?v=P23rXnkq7Cw",
+              "views": "14,3 rb",
+              "format": "video"
+            }
+          ],
+          "bad": [
+            {
+              "title": "RT sedunia Berpesan",
+              "link": "https://www.youtube.com/shorts/4EDUtoJqeUA",
+              "views": "1,5 rb",
+              "format": "shorts"
+            },
+            {
+              "title": "Ulama Astronomi (Ilmu Falaq) Betawi Asli",
+              "link": "https://www.youtube.com/shorts/9rx-736JH5Q",
+              "views": "1,5 rb",
+              "format": "shorts"
+            },
+            {
+              "title": "RT viral sedunia. Motivasi para RT muda",
+              "link": "https://www.youtube.com/shorts/sFqGYNQPeJw",
+              "views": "1,7 rb",
+              "format": "shorts"
+            }
+          ]
         }
       },
       "instagram": {
