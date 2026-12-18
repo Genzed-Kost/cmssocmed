@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxscu7ppbobv4",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Menelusuri Jejak Mbah Jenggot di Masjid Baitul Khoir, Meruya Utara\"",
+    "timestamp": "2026-12-18T02:14:05.197Z"
+  },
+  {
     "id": "mxrvratyqefmn",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Mengapa Tidak Pemilu Ulang? Ini Alasan Konstitusionalnya\" (tema: Podcast Pakar HTN) untuk akun 33 Official dijadwalkan 23 Nov 2026",
     "timestamp": "2026-11-18T03:31:44.061Z"
-  },
-  {
-    "id": "mwlkdbro9nstw",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Presiden Punya Hak Prerogatif Mengusulkan Dua Nama\" (tema: Podcast Pakar HTN) untuk akun 33 Official dijadwalkan 22 Nov 2026",
-    "timestamp": "2026-11-18T03:30:48.660Z"
   }
 ]
