@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxsf9lis1tta7",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-18T03:22:02.164Z"
+  },
+  {
     "id": "mxscu7ppbobv4",
     "user": "Bot YouTube",
     "role": "Sistem",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Kompromi Politik Dibutuhkan untuk Menjalankan Agenda Negara\" (tema: Podcast Pakar HTN) untuk akun 33 Official dijadwalkan 24 Nov 2026",
     "timestamp": "2026-11-18T03:32:21.989Z"
-  },
-  {
-    "id": "mwlkeiilff1ac",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Mengapa Tidak Pemilu Ulang? Ini Alasan Konstitusionalnya\" (tema: Podcast Pakar HTN) untuk akun 33 Official dijadwalkan 23 Nov 2026",
-    "timestamp": "2026-11-18T03:31:44.061Z"
   }
 ]
