@@ -404,19 +404,20 @@ async function metaTopPosts(env, platform, handle, month) {
   if (platform === 'instagram') {
     const ig = page.instagram_business_account;
     const list = await metaList(env, `${ig.id}/media`, {
-      fields: 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count',
+      fields: 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url,media_url',
       since, until, limit: 100,
     }, token, m => ts(m.timestamp), since);
     items = list.filter(m => ts(m.timestamp) >= since && ts(m.timestamp) < until).map(m => ({
       id: m.id, title: metaTitle(m.caption) || '(Tanpa caption)', url: m.permalink, published: m.timestamp,
       format: m.media_product_type === 'REELS' || m.media_type === 'VIDEO' ? 'video' : 'foto',
       eng: (m.like_count || 0) + (m.comments_count || 0),
+      thumb: m.thumbnail_url || (m.media_type !== 'VIDEO' ? m.media_url : '') || '', mid: m.id, mk: 'ig',
       insId: m.id, insPath: 'insights', metrics: ['views', 'reach'],
     }));
     page.handle = ig.username;
   } else {
     const list = await metaList(env, `${page.id}/posts`, {
-      fields: 'id,message,permalink_url,created_time,status_type,attachments{media_type,type},shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)',
+      fields: 'id,message,permalink_url,created_time,status_type,full_picture,attachments{media_type,type},shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)',
       since, until, limit: 100,
     }, token, p => ts(p.created_time), since);
     const fmtOf = p => {
@@ -426,18 +427,19 @@ async function metaTopPosts(env, platform, handle, month) {
     items = list.filter(p => ts(p.created_time) >= since && ts(p.created_time) < until).map(p => ({
       id: p.id, title: metaTitle(p.message) || '(Tanpa teks)', url: p.permalink_url, published: p.created_time, format: fmtOf(p),
       eng: (p.reactions?.summary?.total_count || 0) + (p.comments?.summary?.total_count || 0) + (p.shares?.count || 0),
+      thumb: p.full_picture || '', mid: p.id, mk: 'post',
       insId: p.id, insPath: 'insights', metrics: ['post_media_view', 'post_impressions', 'post_video_views'],
     }));
     // Reels Facebook tidak selalu muncul di /posts → ambil juga dari /video_reels (bila gagal, abaikan)
     try {
-      const reels = await metaList(env, `${page.id}/video_reels`, { fields: 'id,description,permalink_url,created_time,post_id', limit: 100 },
+      const reels = await metaList(env, `${page.id}/video_reels`, { fields: 'id,description,permalink_url,created_time,post_id,picture', limit: 100 },
         token, r => ts(r.created_time), since);
       const have = new Set(items.map(i => i.id));
       reels.filter(r => ts(r.created_time) >= since && ts(r.created_time) < until && !have.has(r.post_id) && !have.has(`${page.id}_${r.id}`))
         .forEach(r => items.push({
           id: r.post_id || r.id, title: metaTitle(r.description) || '(Reel tanpa teks)',
           url: r.permalink_url ? new URL(r.permalink_url, 'https://www.facebook.com').href : `https://www.facebook.com/reel/${r.id}`,
-          published: r.created_time, format: 'video', eng: 0,
+          published: r.created_time, format: 'video', eng: 0, thumb: r.picture || '', mid: r.id, mk: 'video',
           insId: r.id, insPath: 'video_insights', metrics: ['blue_reels_play_count', 'total_video_views'],
         }));
     } catch (e) { if (e.code === 190) throw e; }
@@ -446,9 +448,31 @@ async function metaTopPosts(env, platform, handle, month) {
   await metaViews(env, token, items);
   return {
     platform, account: { id: platform === 'instagram' ? page.instagram_business_account.id : page.id, name: page.name, handle: page.handle },
-    items: items.map(({ id, title, url, published, format, views, metric }) => ({ id, title, url, published, format, views, metric }))
+    items: items.map(({ id, title, url, published, format, views, metric, thumb, mid, mk }) => ({ id, title, url, published, format, views, metric, thumb, mid, mk }))
       .sort((a, b) => b.views - a.views),
   };
+}
+
+/* Thumbnail terbaru untuk konten Top 3 (URL gambar Meta kedaluwarsa, jadi diambil ulang).
+   items: [{ mid, mk: 'ig'|'post'|'video' }] → { thumbs: { mid: url } } */
+async function metaThumbs(env, platform, handle, items) {
+  const pages = await metaPages(env);
+  const page = metaFind(pages, platform, handle);
+  if (!page) throw new MetaErr(`Akun "${handle}" tidak bisa diakses token Meta`);
+  const FIELDS = { ig: 'thumbnail_url,media_url,media_type', post: 'full_picture', video: 'picture' };
+  const thumbs = {};
+  for (const mk of Object.keys(FIELDS)) {
+    const ids = items.filter(i => i.mk === mk).map(i => i.mid);
+    if (!ids.length) continue;
+    try {
+      const j = await graph(env, '', { ids: ids.join(','), fields: FIELDS[mk] }, page.access_token);
+      for (const [id, n] of Object.entries(j || {})) {
+        const u = n.thumbnail_url || (n.media_type !== 'VIDEO' && n.media_url) || n.full_picture || n.picture;
+        if (u) thumbs[id] = u;
+      }
+    } catch (e) { if (e.code === 190) throw e; }
+  }
+  return { thumbs };
 }
 
 /* Total views tingkat akun per bulan (batas bulan WIB) — untuk mencocokkan angka Statistik.
@@ -618,6 +642,23 @@ export async function onRequest({ request, env, params }) {
       if (!handle) return err('Akun belum diisi');
       if (!/^\d{4}-\d{2}$/.test(from) || !/^\d{4}-\d{2}$/.test(to) || from > to) return err('Rentang bulan tidak valid (from/to = YYYY-MM)');
       try { return J({ ok: true, ...(await metaMonthlyViews(env, platform, handle, from, to)) }); }
+      catch (e) { if (e instanceof MetaErr) return J({ ok: false, error: e.message }); throw e; }
+    }
+
+    /* Thumbnail konten Top 3 Instagram / Facebook — semua user yang login */
+    if (route === '/meta/thumbs' && method === 'GET') {
+      if (!env.META_TOKEN) return err('Token Meta belum dipasang di server', 503, { code: 'no_key' });
+      const me = await requireUser(env, request);
+      if (!me) return err('Sesi habis, silakan login ulang', 401, { code: 'auth' });
+      const platform = url.searchParams.get('platform');
+      const handle = String(url.searchParams.get('handle') || '').trim().slice(0, 100);
+      if (!['instagram', 'facebook'].includes(platform)) return err('Platform harus instagram atau facebook');
+      if (!handle) return err('Akun belum diisi');
+      const items = String(url.searchParams.get('items') || '').split(',').slice(0, 12)
+        .map(x => { const [mk, mid] = x.split(':'); return { mk, mid }; })
+        .filter(i => ['ig', 'post', 'video'].includes(i.mk) && /^\d+(_\d+)?$/.test(i.mid || ''));
+      if (!items.length) return J({ ok: true, thumbs: {} });
+      try { return J({ ok: true, ...(await metaThumbs(env, platform, handle, items)) }); }
       catch (e) { if (e instanceof MetaErr) return J({ ok: false, error: e.message }); throw e; }
     }
 

@@ -6888,7 +6888,11 @@ function renderStatChart() {
     return displayRows.length > 0 && k < (isWeekly ? displayRows[0].week : displayRows[0].month);
   }).slice(-displayRows.length);
 
-  if (summaryWrap) summaryWrap.innerHTML = statKpiHtml(platId, latestRow, rows, isWeekly, false);
+  const kpiRange = { rows: displayRows, prevRows, label: rangeLabel };
+  window._statKpiRange = kpiRange;
+  if (summaryWrap) summaryWrap.innerHTML = displayRows.length > 1
+    ? statKpiRangeHtml(platId, kpiRange, rows, isWeekly)
+    : statKpiHtml(platId, latestRow, rows, isWeekly, false);
 
   /* ── Judul halaman + catatan pembaruan (kecil, di bawah judul) ───── */
   $('statNarrative')?.remove(); $('statUpdateBanner')?.remove();
@@ -7139,6 +7143,47 @@ function renderStatChart() {
 }
 
 /* ── 5 kartu KPI (sama untuk semua platform): nilai satu bulan/minggu vs sebelumnya ── */
+/* KPI untuk rentang Periode (sama dengan grafik): jumlah selama periode,
+   dibanding periode sebelumnya dengan panjang sama. Followers = angka akhir periode. */
+function statKpiRangeHtml(platId, range, rows, isWeekly) {
+  const platM = PLATFORM_FIELDS[platId];
+  const cur = range?.rows || [];
+  if (!platM || !cur.length) return '';
+  const rk = isWeekly ? 'week' : 'month';
+  const prev = (range.prevRows || []).length === cur.length ? range.prevRows : null;   // pembanding hanya jika sepanjang periode
+  const keys = platM.fields.map(f => f.key);
+  const postKey = ['jmlPost', 'jmlVideo', 'totalPost'].find(k => keys.includes(k));
+  const sum = (rs, f) => rs.reduce((a, r) => a + (f(r) || 0), 0);
+  const lastF = rs => { for (let i = rs.length - 1; i >= 0; i--) { const v = +rs[i][platM.followerKey] || 0; if (v) return v; } return 0; };
+  const views = rs => sum(rs, r => +r[platM.viewKey] || 0);
+  const eng   = rs => sum(rs, r => calcEngagement(r));
+  const er    = rs => { const v = views(rs), e = eng(rs); return v && e ? Math.round(e / v * 10000) / 100 : null; };
+  const before = rows.filter(r => (r[rk] || '') < (cur[0][rk] || ''));
+  const fEnd = lastF(cur), fStart = lastF(before);
+  const n = cur.length, unit = isWeekly ? 'minggu' : 'bulan';
+  const pct = (v, pv) => `${Math.abs((v - pv) / pv * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`;
+  const cmp = `vs ${n} ${unit} sebelumnya`;
+  const trend = (up, txt, sub) => `<span class="stat-kpi-trend ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${txt} <span>${esc(sub)}</span></span>`;
+  const none = `<span class="stat-kpi-trend none">belum ada data ${n} ${unit} sebelumnya</span>`;
+  const card = (label, v, fmt, tr) => `<div class="stat-kpi"><span class="stat-kpi-lbl">${label}</span><span class="stat-kpi-val">${v === null || (!v && fmt !== 'pt') ? '—' : fmt === 'pt' ? v.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : v.toLocaleString('id-ID')}</span>${tr}</div>`;
+  const pctCard = (label, f) => { const v = f(cur), pv = prev ? f(prev) : 0;
+    return card(label, v, '', v && pv ? trend(v >= pv, pct(v, pv), cmp) : none); };
+  const erV = er(cur), erP = prev ? er(prev) : null;
+  const cards = [
+    pctCard('Views', views),
+    pctCard('Interaksi', eng),
+    card(`${platId === 'youtube' ? 'Subscribers' : 'Followers'}`, fEnd || null, '',
+      fEnd && fStart ? trend(fEnd >= fStart, `${Math.abs(fEnd - fStart).toLocaleString('id-ID')} bersih`, 'selama periode')
+        : `<span class="stat-kpi-trend none">angka akhir periode</span>`),
+    card('ER', erV, 'pt', erV !== null && erP !== null
+      ? trend(erV >= erP, `${Math.abs(erV - erP).toLocaleString('id-ID', { maximumFractionDigits: 2 })} poin`, cmp) : none),
+    ...(postKey ? [pctCard('Konten', rs => sum(rs, r => +r[postKey] || 0))] : []),
+  ].join('');
+  const running = cur.some(r => isWeekly ? r.week === dateToISOWeek(new Date()) : r.month === getCurrentYM());
+  return `<div class="stat-kpi-head">Total <b>${esc(range.label)}</b> (${n} ${unit})${running ? ` · <span class="stat-kpi-run">termasuk ${unit} berjalan</span>` : ''}</div>
+    <div class="stat-kpi-row">${cards}</div>`;
+}
+
 function statKpiHtml(platId, row, rows, isWeekly, picked) {
   const platM = PLATFORM_FIELDS[platId];
   if (!platM || !row) return '';
@@ -7171,7 +7216,7 @@ function statKpiHtml(platId, row, rows, isWeekly, picked) {
     return `<div class="stat-kpi${picked ? ' picked' : ''}"><span class="stat-kpi-lbl">${d.label}</span><span class="stat-kpi-val"${exact}>${val}</span>${trend}</div>`;
   }).join('');
   const running = isWeekly ? row.week === dateToISOWeek(new Date()) : row.month === getCurrentYM();
-  return `<div class="stat-kpi-head">${picked ? 'Dipilih dari grafik: ' : ''}<b>${esc(fmtP(row[rk] || ''))}</b>${running ? ` · <span class="stat-kpi-run">${isWeekly ? 'minggu' : 'bulan'} berjalan, angka belum penuh</span>` : ''}${picked ? ' · <button type="button" class="stat-kpi-reset" onclick="renderStatChart()">kembali ke terbaru</button>' : ''}</div>
+  return `<div class="stat-kpi-head">${picked ? 'Dipilih dari grafik: ' : ''}<b>${esc(fmtP(row[rk] || ''))}</b>${running ? ` · <span class="stat-kpi-run">${isWeekly ? 'minggu' : 'bulan'} berjalan, angka belum penuh</span>` : ''}${picked ? ' · <button type="button" class="stat-kpi-reset" onclick="renderStatChart()">kembali ke periode</button>' : ''}</div>
     <div class="stat-kpi-row">${cards}</div>`;
 }
 
@@ -8392,19 +8437,20 @@ function renderStatGoodBad(acctId) {
     </div>`;
 
   function sectionHtml(type, items, label) {
-    // Daftar ringkas: nomor · judul (link) · format · views — semua user
+    // Grid ala profil Reels: thumbnail 9:16, peringkat, views di atas gambar — semua user
     const rows = [0, 1, 2].map(i => {
       const it = items[i] || {};
       const fmtLbl = _top3FormatLabel(it.format).replace(/^\S+\s/, '');
       const filled = it.title || it.link;
-      const titleHtml = !filled ? '<span class="t3-empty">Belum diisi</span>'
-        : it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.title || it.link)}</a>`
-        : esc(it.title);
-      return `<li class="t3-item t3-${type}${filled ? '' : ' is-empty'}">
-        <span class="t3-num">${i + 1}</span>
-        <span class="t3-title">${titleHtml}</span>
-        ${fmtLbl ? `<span class="t3-fmt">${fmtLbl}</span>` : ''}
-        <span class="t3-views">${it.views ? esc(it.views) : ''}</span>
+      if (!filled) return `<li class="t3-tile t3-${type} is-empty"><div class="t3-media"><span class="t3-rank">${i + 1}</span><span class="t3-empty">Belum diisi</span></div></li>`;
+      const thumb = _top3ThumbUrl(platId, it);
+      const ph = `<span class="t3-ph" style="--pc:${PLATFORM_FIELDS[platId]?.color || '#64748b'}">${esc(platLabel)}</span>`;
+      const media = `${ph}${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"${it.mid ? ` data-mid="${esc(it.mid)}"` : ''} onerror="this.remove()">` : ''}
+          <span class="t3-rank">${i + 1}</span>
+          ${it.views ? `<span class="t3-tview"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>${esc(it.views)}</span>` : ''}`;
+      return `<li class="t3-tile t3-${type}">
+        ${it.link ? `<a class="t3-media" href="${esc(it.link)}" target="_blank" rel="noopener" title="${esc(it.title || it.link)}">${media}</a>` : `<div class="t3-media">${media}</div>`}
+        <div class="t3-cap"><span class="t3-cap-ttl">${esc(it.title || it.link)}</span>${fmtLbl ? `<span class="t3-fmt">${fmtLbl}</span>` : ''}</div>
       </li>`;
     }).join('');
 
@@ -8439,7 +8485,7 @@ function renderStatGoodBad(acctId) {
 
     return `<section class="t3-card t3-card--${type}" aria-label="${label}">
       <h2 class="t3-head">${label}</h2>
-      <ol class="t3-list">${rows}</ol>
+      <ol class="t3-grid">${rows}</ol>
       ${editHtml}
     </section>`;
   }
@@ -8450,6 +8496,43 @@ function renderStatGoodBad(acctId) {
       ${sectionHtml('good', topData.good, 'Top 3 konten terbaik')}
       ${sectionHtml('bad',  topData.bad,  'Top 3 perlu perhatian')}
     </div>`;
+  _top3LoadMetaThumbs(acctId, platId, [...topData.good, ...topData.bad]);
+}
+
+/* Thumbnail Top 3: YouTube dari ID video; IG/FB dari Meta (diambil ulang karena URL Meta kedaluwarsa) */
+const _top3ThumbCache = {};
+function _top3ThumbUrl(platId, it) {
+  const link = String(it.link || '');
+  if (platId === 'youtube') {
+    const id = (link.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/)([\w-]{11})/) || [])[1];
+    if (!id) return '';
+    // Shorts: hqdefault (bingkai tegak di tengah); video: mqdefault (16:9 tanpa garis hitam)
+    return `https://i.ytimg.com/vi/${id}/${it.format === 'shorts' || /\/shorts\//.test(link) ? 'hqdefault' : 'mqdefault'}.jpg`;
+  }
+  return (it.mid && _top3ThumbCache[it.mid]) || it.thumb || '';
+}
+async function _top3LoadMetaThumbs(acctId, platId, items) {
+  if (!['instagram', 'facebook'].includes(platId)) return;
+  const need = items.filter(it => it?.mid && it.mk && !(it.mid in _top3ThumbCache));
+  const handle = _metaHandleOf(acctId, platId);
+  const sess = window.db?.getSession?.();
+  if (!need.length || !handle || !sess) return;
+  need.forEach(it => { _top3ThumbCache[it.mid] = it.thumb || ''; });   // cegah permintaan ganda
+  try {
+    const q = new URLSearchParams({ platform: platId, handle, items: need.map(it => `${it.mk}:${it.mid}`).join(',') });
+    const r = await fetch(`/api/db/meta/thumbs?${q}`, { headers: { Accept: 'application/json', Authorization: `Bearer ${sess.token}` } });
+    const j = await r.json();
+    if (!j.ok) return;
+    Object.assign(_top3ThumbCache, j.thumbs || {});
+    if (state.statActiveAcct !== acctId || (state.statActivePlat || 'youtube') !== platId) return;
+    need.forEach(it => {
+      const u = j.thumbs?.[it.mid];
+      if (!u) return;
+      document.querySelectorAll(`#statGoodBadWrap img[data-mid="${CSS.escape(it.mid)}"]`).forEach(img => { if (img.src !== u) img.src = u; });
+    });
+    // Gambar yang tadinya kosong/gagal → gambar ulang daftar
+    if (need.some(it => j.thumbs?.[it.mid] && !document.querySelector(`#statGoodBadWrap img[data-mid="${CSS.escape(it.mid)}"]`))) renderStatGoodBad(acctId);
+  } catch {}
 }
 
 /* ── Top 3 otomatis dari YouTube (tanpa API key) ──────────────────────────
@@ -8673,7 +8756,7 @@ async function autoFillTop3Meta(acctId, platId, month) {
 
     const byEng = list.some(v => v.metric === 'engagement');
     const toSlot = v => ({
-      title: v.title, link: v.url, format: v.format || '',
+      title: v.title, link: v.url, format: v.format || '', thumb: v.thumb || '', mid: v.mid || '', mk: v.mk || '',
       views: _fmtViews(v.views) + (v.metric === 'engagement' ? ' interaksi' : ''),
     });
     const good = list.slice(0, 3);
@@ -8707,7 +8790,9 @@ function updateTopSlot(acctId, platId, type, idx, field, val, month) {
   const p = platId || state.statActivePlat || 'youtube';
   const m = month  || state.top3Month     || getCurrentYM();
   _ensureTop3(acctId, p, m);
-  state.settings.topContent[acctId][p][m][type][idx][field] = val;
+  const slot = state.settings.topContent[acctId][p][m][type][idx];
+  slot[field] = val;
+  if (field === 'link') { delete slot.thumb; delete slot.mid; delete slot.mk; }   // link diganti → thumbnail lama tak berlaku
 }
 
 async function saveTopContent(acctId, platId, month) {
