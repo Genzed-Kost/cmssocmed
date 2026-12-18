@@ -3998,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Siapa yang Berhak Menentukan Pengganti Wakil Presiden?\" menjadi Published",
     "timestamp": "2026-11-18T07:25:46.501Z"
-  },
-  {
-    "id": "mwlmnsiglrewi",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-18T04:34:56.152Z"
   }
 ]
