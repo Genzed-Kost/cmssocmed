@@ -4332,6 +4332,27 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
 #page-statistics .t3-card--bad .t3-head::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e11d48; margin-right: 8px; vertical-align: middle; }
 #page-statistics .t3-card--good .t3-head::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; margin-right: 8px; vertical-align: middle; }
 
+/* Top 3 YouTube: kartu ala tampilan video YouTube */
+#page-statistics .t3-grid--yt { gap: 14px 12px; }
+#page-statistics .t3-grid--yt .t3-tile { gap: 8px; }
+#page-statistics .t3-grid--yt .t3-media { aspect-ratio: 16 / 9; border-radius: 12px; }
+#page-statistics .t3-grid--yt .t3-media::after { display: none; }
+#page-statistics .t3-grid--yt a.t3-media:hover img { transform: none; }
+#page-statistics .t3-grid--yt a.t3-media:hover { box-shadow: 0 0 0 2px color-mix(in srgb, #ff0000 45%, transparent); }
+#page-statistics .t3-grid--yt .t3-rank { top: 6px; left: 6px; height: 20px; min-width: 20px; font-size: .7rem; background: rgba(0,0,0,.72); color: #fff; }
+#page-statistics .t3-grid--yt .t3-bad .t3-rank { background: #be123c; color: #fff; }
+#page-statistics .t3-yt-badge {
+  position: absolute; right: 6px; bottom: 6px; z-index: 1; display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 5px; border-radius: 4px; background: rgba(0,0,0,.8); color: #fff; font-size: .64rem; font-weight: 700; letter-spacing: .02em;
+}
+#page-statistics .t3-grid--yt .t3-cap { padding: 0; gap: 3px; }
+#page-statistics .t3-grid--yt .t3-cap-ttl { font-size: .82rem; font-weight: 700; line-height: 1.35; text-decoration: none; }
+#page-statistics .t3-grid--yt a.t3-cap-ttl:hover { color: var(--blue); }
+#page-statistics .t3-yt-meta { font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+#page-statistics .t3-grid--yt .is-empty .t3-media { aspect-ratio: 16 / 9; }
+#page-statistics .t3-grid--yt .t3-tile.t3-bad { background: transparent; border: 0; }
+#page-statistics .t3-grid--yt .t3-tile.is-empty .t3-media { background: transparent; }
+
 /* Kirim WA Stock Contents */
 #scWaModal .scwa-lbl { display: flex; align-items: center; gap: 8px; font-size: .74rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
 #scWaModal .scwa-lbl span { text-transform: none; letter-spacing: 0; font-weight: 500; }
