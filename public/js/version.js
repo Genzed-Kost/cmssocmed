@@ -16,7 +16,7 @@ window.APP_INFO = {
         '📈 Statistik: grafik bisa dipilih Views (garis) atau Followers (batang), plus rincian views per minggu di samping grafik',
         '🎨 Statistik: tampilan baru — filter dalam satu kartu, 5 angka utama dibanding bulan lalu, Top 3 dalam daftar ringkas',
         '🖼️ Statistik: Top 3 tampil sebagai thumbnail ala Reels; angka utama mengikuti Periode yang dipilih (total periode vs periode sebelumnya)',
-        '📉 Statistik YouTube: tab Retention — rata-rata persentase ditonton tiap video panjang (tanpa Shorts) per periode, klik batang untuk melihat kurva Audience retention-nya',
+        '📉 Statistik YouTube: tab Retention — rata-rata persentase ditonton tiap video panjang (tanpa Shorts) per periode, klik batang untuk membuka kurva Audience retention-nya dalam popup',
         '💬 Kirim WA Stock Contents: pilih isi (jadwal hari ini / semua stok) dan pilih sendiri penerimanya, bisa lebih dari satu',
         '🧮 Statistik: interaksi = Likes + Comments + Shares di semua platform (otomatis); YouTube Impressions kini tertulis Thumbnail Impressions',
       ],

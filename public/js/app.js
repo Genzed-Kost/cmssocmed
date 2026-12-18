@@ -7061,6 +7061,7 @@ function renderStatChart() {
   const barColor   = platM.color;
 
   if (window._statChart) { window._statChart.destroy(); window._statChart = null; }
+  document.getElementById('retCurveModal')?.remove();
   if (window._retCurveChart) { window._retCurveChart.destroy(); window._retCurveChart = null; }
 
   const canvas = $('statBarChart');
@@ -7438,31 +7439,51 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
   });
   return chart;
 }
+function closeRetentionCurve() {
+  const m = document.getElementById('retCurveModal');
+  if (!m || m.classList.contains('closing')) return;
+  m.classList.add('closing');
+  document.removeEventListener('keydown', _retCurveKey, true);
+  setTimeout(() => { window._retCurveChart?.destroy(); window._retCurveChart = null; m.remove(); }, 200);
+}
+function _retCurveKey(e) { if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); closeRetentionCurve(); } }
+/* Kurva Audience retention satu video — tampil sebagai popup di atas halaman (halaman tidak bergeser) */
 function showRetentionCurve(wrap, R, v) {
-  let box = wrap.querySelector('.stat-ret-curve');
-  if (!box) { box = document.createElement('div'); box.className = 'stat-ret-curve'; wrap.appendChild(box); }
+  document.getElementById('retCurveModal')?.remove();
   if (window._retCurveChart) { window._retCurveChart.destroy(); window._retCurveChart = null; }
-  if (!v.curve?.length) { box.innerHTML = `<div class="stat-ret-curve-head"><b>${esc(v.title)}</b></div><div class="stat-ret-note">Kurva retensi belum tersedia untuk video ini.</div>`; return; }
+  const pctTxt = v.pct.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+  const m = document.createElement('div');
+  m.id = 'retCurveModal';
+  m.className = 'ret-curve-modal';
+  m.innerHTML = `<div class="ret-curve-card" role="dialog" aria-modal="true" aria-label="Audience retention">
+      <div class="ret-curve-head">
+        <div><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a>
+        <span>Audience retention · durasi ${fmtDur(v.len)} · rata-rata ditonton ${fmtDur(v.avg)} (${pctTxt}%) · ${(+v.views || 0).toLocaleString('id-ID')} views · terbit ${esc(v.date.split('-').reverse().join('/'))}</span></div>
+        <button type="button" class="ret-curve-close" aria-label="Tutup" onclick="closeRetentionCurve()">✕</button>
+      </div>
+      ${v.curve?.length ? '<div class="ret-curve-canvas"><canvas></canvas></div>' : '<div class="ret-curve-empty">Kurva retensi belum tersedia untuk video ini (YouTube masih memproses data).</div>'}
+    </div>`;
+  m.addEventListener('click', e => { if (e.target === m) closeRetentionCurve(); });
+  document.body.appendChild(m);
+  document.addEventListener('keydown', _retCurveKey, true);
+  m.querySelector('.ret-curve-close').focus({ preventScroll: true });
+  if (!v.curve?.length) return;
   const pts = R.pts || [];
-  box.innerHTML = `<div class="stat-ret-curve-head">
-      <div><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a>
-      <span>Audience retention · durasi ${fmtDur(v.len)} · rata-rata ditonton ${fmtDur(v.avg)} (${v.pct.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%) · ${(+v.views || 0).toLocaleString('id-ID')} views</span></div>
-      <button type="button" class="stat-ret-close" aria-label="Tutup kurva" onclick="this.closest('.stat-ret-curve').remove(); window._retCurveChart?.destroy(); window._retCurveChart = null;">✕</button>
-    </div><canvas></canvas>`;
-  window._retCurveChart = new Chart(box.querySelector('canvas').getContext('2d'), {
+  window._retCurveChart = new Chart(m.querySelector('canvas').getContext('2d'), {
     type: 'line',
     data: { labels: pts.map(p => fmtDur(v.len * p / 100)), datasets: [{ label: 'Penonton yang masih menonton', data: v.curve, borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,.12)', fill: true, tension: .3, pointRadius: 0, borderWidth: 2.5, spanGaps: true }] },
     options: {
-      responsive: true, maintainAspectRatio: true, aspectRatio: window.innerWidth <= 640 ? 1.8 : 3,
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 600 },
       interaction: { mode: 'index', intersect: false },
       plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0f172a', padding: 10, cornerRadius: 8,
         callbacks: { title: it => `Menit ${it[0].label} (${pts[it[0].dataIndex]}% video)`, label: it => `${it.parsed.y.toLocaleString('id-ID', { maximumFractionDigits: 1 })}% penonton masih menonton (relatif terhadap awal video)` } } },
-      scales: { y: { beginAtZero: true, ticks: { callback: x => x + '%', color: '#94a3b8', maxTicksLimit: 6 }, grid: { color: 'rgba(148,163,184,.15)' }, border: { display: false } },
+      scales: { y: { beginAtZero: true, max: Math.ceil(Math.max(100, ...v.curve.filter(x => x != null)) / 10) * 10, ticks: { stepSize: 20, callback: x => x + '%', color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,.15)' }, border: { display: false } },
         x: { ticks: { color: '#64748b', maxTicksLimit: 10 }, grid: { display: false }, border: { display: false } } }
     }
   });
-  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+window.closeRetentionCurve = closeRetentionCurve;
 
 /* Rincian views per minggu untuk bulan yang sedang tampil (minggu → bulan Kamis-nya) */
 function renderStatWeekCard(acctId, platId, month) {

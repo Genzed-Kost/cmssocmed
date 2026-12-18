@@ -4354,9 +4354,23 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
 /* Retention video panjang (YouTube) */
 #page-statistics .stat-ret-note { font-size: .78rem; color: var(--muted); margin: 4px 4px 0; }
 #page-statistics .stat-ret-note b { color: var(--text); }
-#page-statistics .stat-ret-curve { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--bd); }
-#page-statistics .stat-ret-curve-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-#page-statistics .stat-ret-curve-head a { font-weight: 700; font-size: .9rem; color: var(--text); text-decoration: none; }
-#page-statistics .stat-ret-curve-head a:hover { color: var(--blue); text-decoration: underline; }
-#page-statistics .stat-ret-curve-head span { display: block; font-size: .74rem; color: var(--muted); margin-top: 2px; }
-#page-statistics .stat-ret-close { border: 1px solid var(--bd); background: var(--surface); border-radius: 8px; width: 28px; height: 28px; cursor: pointer; flex-shrink: 0; color: var(--muted); }
+/* Popup kurva Audience retention */
+.ret-curve-modal { position: fixed; inset: 0; z-index: 10050; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(15, 23, 42, .55); backdrop-filter: blur(3px); animation: retFadeIn .2s ease-out; }
+.ret-curve-modal.closing { animation: retFadeOut .2s ease-in forwards; }
+.ret-curve-card { width: min(860px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--surface); border-radius: 18px;
+  padding: 18px 18px 14px; box-shadow: 0 24px 60px rgba(15, 23, 42, .35); animation: retPopIn .28s cubic-bezier(.2, .9, .3, 1.2); }
+.ret-curve-modal.closing .ret-curve-card { animation: retPopOut .2s ease-in forwards; }
+.ret-curve-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.ret-curve-head a { font-weight: 700; font-size: .95rem; color: var(--text); text-decoration: none; line-height: 1.35; }
+.ret-curve-head a:hover { color: var(--blue); text-decoration: underline; }
+.ret-curve-head span { display: block; font-size: .75rem; color: var(--muted); margin-top: 4px; }
+.ret-curve-close { border: 1px solid var(--bd); background: var(--surface); border-radius: 10px; width: 32px; height: 32px; cursor: pointer; flex-shrink: 0; color: var(--muted); transition: background .15s, color .15s; }
+.ret-curve-close:hover { background: #f1f5f9; color: var(--text); }
+.ret-curve-canvas { position: relative; height: min(340px, 52vh); }
+.ret-curve-empty { padding: 28px 8px; text-align: center; font-size: .85rem; color: var(--muted); }
+@keyframes retFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes retFadeOut { to { opacity: 0; } }
+@keyframes retPopIn { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes retPopOut { to { opacity: 0; transform: translateY(10px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .ret-curve-modal, .ret-curve-card, .ret-curve-modal.closing, .ret-curve-modal.closing .ret-curve-card { animation-duration: .01s; } }
