@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxsfpuwlp1bbr",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Jaga Asa — youtube — Apr 2026",
+    "timestamp": "2026-12-18T03:34:40.821Z"
+  },
+  {
     "id": "mxsfmuj90qxpi",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan YouTube — 21-27 Sep '26",
     "timestamp": "2026-11-18T07:41:33.523Z"
-  },
-  {
-    "id": "mwlsrhqdwliua",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"Siapa yang Berhak Menentukan Pengganti Wakil Presiden?\" menjadi Published",
-    "timestamp": "2026-11-18T07:25:46.501Z"
   }
 ]
