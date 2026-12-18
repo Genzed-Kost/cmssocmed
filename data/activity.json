@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxskugvd888ar",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — youtube — Okt 2025",
+    "timestamp": "2026-12-18T05:58:13.993Z"
+  },
+  {
     "id": "mxskudvz4b0ib",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan YouTube — 2-8 Nov '26",
     "timestamp": "2026-11-18T08:02:52.724Z"
-  },
-  {
-    "id": "mwltz0v3br6ni",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan YouTube — 26 Okt-1 Nov '26",
-    "timestamp": "2026-11-18T07:59:37.503Z"
   }
 ]
