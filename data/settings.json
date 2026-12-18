@@ -1637,6 +1637,48 @@
               "format": "video"
             }
           ]
+        },
+        "2026-05": {
+          "good": [
+            {
+              "title": "PODCAST NGAPAK | TEGAL NGAPAK GO INTERNATIONAL, \"KOK BISA ?!!!\"",
+              "link": "https://www.youtube.com/watch?v=blBVPFvKHl0",
+              "views": "23,5 rb",
+              "format": "video"
+            },
+            {
+              "title": "JALAN-JALAN SEJARAH: Ziarah ke Makam Tokoh di Balik Nama Jalan Terkenal Jakarta!",
+              "link": "https://www.youtube.com/watch?v=qz_ahy7wk-0",
+              "views": "23,5 rb",
+              "format": "video"
+            },
+            {
+              "title": "Mbah Panggung: Ulama Karismatik Penyebar Islam di Tanah Tegal",
+              "link": "https://www.youtube.com/watch?v=dTeBdsif4l0",
+              "views": "17,7 rb",
+              "format": "video"
+            }
+          ],
+          "bad": [
+            {
+              "title": "Aki Tirem muncul secara mendetail dalam naskah Wangsakerta, yang disusun pada abad ke-17 di Cirebon.",
+              "link": "https://www.youtube.com/shorts/62jVBmmK3Hs",
+              "views": "322",
+              "format": "shorts"
+            },
+            {
+              "title": "Simak !!! Tips memilih sekolah untuk masadepan anak",
+              "link": "https://www.youtube.com/shorts/TKhYDBSMpIY",
+              "views": "517",
+              "format": "shorts"
+            },
+            {
+              "title": "Pohon Ketepeng (Senna alata) bukan sekadar tanaman liar bagi orang Betawi.",
+              "link": "https://www.youtube.com/shorts/rnOn5EZJN0c",
+              "views": "785",
+              "format": "shorts"
+            }
+          ]
         }
       },
       "instagram": {
