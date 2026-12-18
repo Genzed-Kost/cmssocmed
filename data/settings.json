@@ -1595,6 +1595,48 @@
               "format": "video"
             }
           ]
+        },
+        "2026-04": {
+          "good": [
+            {
+              "title": "Ziarah ke makam Mbah Rubi, Ulama yang Melegenda di Brebes",
+              "link": "https://www.youtube.com/watch?v=7i9G8qgIRqE",
+              "views": "33,6 rb",
+              "format": "video"
+            },
+            {
+              "title": "NKRI Terancam Pecah? Ini Pelajaran Penting dari Film yang Bisa Menyatukan Kita! #BPIP",
+              "link": "https://www.youtube.com/watch?v=ftuiM1CZ8hQ",
+              "views": "23,8 rb",
+              "format": "video"
+            },
+            {
+              "title": "Kita yang Sempurna, Atau Mereka yang Lebih \"Pancasila\"? Sebuah Renungan Nyata #BPIP",
+              "link": "https://www.youtube.com/watch?v=B_3y00HmTpw",
+              "views": "20,7 rb",
+              "format": "video"
+            }
+          ],
+          "bad": [
+            {
+              "title": "Peran Pemuda dalam Pemerataan Ekonomi: Membangun Kesejahteraan Masyarakat Pesisir & NKRI",
+              "link": "https://www.youtube.com/shorts/z1k0v7Kse3M",
+              "views": "438",
+              "format": "shorts"
+            },
+            {
+              "title": "Menjadi Indonesia: Ideologi di Meja Kopi",
+              "link": "https://www.youtube.com/shorts/59neLCsgp4U",
+              "views": "608",
+              "format": "shorts"
+            },
+            {
+              "title": "Kontroversial Tapi Nyata: Mengapa Pancasila Butuh Pengawal Seperti Mereka? #BPIP",
+              "link": "https://www.youtube.com/watch?v=XhcknF-f_WY",
+              "views": "628",
+              "format": "video"
+            }
+          ]
         }
       },
       "instagram": {
