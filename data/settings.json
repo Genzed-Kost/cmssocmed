@@ -1511,6 +1511,48 @@
               "format": "shorts"
             }
           ]
+        },
+        "2026-02": {
+          "good": [
+            {
+              "title": "Misteri Kesaktian Si Pitung, FAKTA atau LEGENDA ???",
+              "link": "https://www.youtube.com/watch?v=LEljHOye8xs",
+              "views": "20,1 rb",
+              "format": "video"
+            },
+            {
+              "title": "Jejak Sejarah Mama Falak: Ulama Besar, Guru Bangsa, dan Ahli Astronomi Islam",
+              "link": "https://www.youtube.com/watch?v=_Dpdtrx2YIg",
+              "views": "8 rb",
+              "format": "video"
+            },
+            {
+              "title": "Ulama, Astronom, Pejuang: Riwayat Hidup KH. Muhammad Mansur Jembatan Lima Betawi",
+              "link": "https://www.youtube.com/watch?v=s45Xe1BBIeM",
+              "views": "5,1 rb",
+              "format": "video"
+            }
+          ],
+          "bad": [
+            {
+              "title": "Hujan Imlek Sudah 'Didesain' Sejak Dulu !?",
+              "link": "https://www.youtube.com/watch?v=LaLSEHD2Eo0",
+              "views": "522",
+              "format": "video"
+            },
+            {
+              "title": "Hilangnya Rasa Hormat, Mengapa Kekerasan di Sekolah Makin Marak?",
+              "link": "https://www.youtube.com/watch?v=hWnhntJNy6E",
+              "views": "3,1 rb",
+              "format": "video"
+            },
+            {
+              "title": "PODCAST BETAWI | Filosofi Gigi Balang di Arsitektur Rumah Tradisional Betawi",
+              "link": "https://www.youtube.com/watch?v=Y6I7N8y7vVk",
+              "views": "3,6 rb",
+              "format": "video"
+            }
+          ]
         }
       },
       "instagram": {
