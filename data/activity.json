@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxsg5io3jd4zc",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Analisis AI statistik",
+    "target": "Penjaga Harapan YouTube",
+    "timestamp": "2026-12-18T03:46:51.459Z"
+  },
+  {
     "id": "mxsfqft9g1gae",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan YouTube — 19-25 Okt '26",
     "timestamp": "2026-11-18T07:56:40.335Z"
-  },
-  {
-    "id": "mwltr9fwgk1kr",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan YouTube — 12-18 Okt '26",
-    "timestamp": "2026-11-18T07:53:35.372Z"
   }
 ]
