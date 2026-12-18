@@ -6554,6 +6554,7 @@ async function openStatInputForImport(acctId, platId, periodVal, data) {
 }
 
 function renderStatistics() {
+  $$('.stat-view-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === (state.statViewMode || 'monthly')));
   renderStatAcctBar();
   renderStatPlatBar();
   // Init period dropdown ke 12 bulan (default)
@@ -6568,13 +6569,8 @@ function renderStatAcctBar() {
   const active = state.statActiveAcct;
   bar.innerHTML = getAccounts().map(a => {
     const isAct = a.id === active;
-    const style = isAct
-      ? `background:${a.color};border-color:${a.color};color:#fff;box-shadow:0 2px 10px ${a.color}44`
-      : `--acct-color:${a.color};border-color:${a.color}55;color:${a.color}`;
-    return `<button class="stat-acct-tab${isAct?' active':''}"
-      style="${style}" onclick="switchStatAcct('${a.id}')">
-      <span class="stat-acct-dot" style="background:${isAct?'rgba(255,255,255,.7)':a.color}"></span>
-      ${a.name}
+    return `<button type="button" class="stat-chip${isAct?' active':''}" aria-pressed="${isAct}" onclick="switchStatAcct('${a.id}')">
+      <span class="stat-chip-dot" style="background:${a.color}"></span>${esc(a.name)}
     </button>`;
   }).join('');
 }
@@ -6584,8 +6580,7 @@ function renderStatPlatBar() {
   if (!bar) return;
   const ap = state.statActivePlat || 'youtube';
   bar.innerHTML = Object.entries(PLATFORM_FIELDS).map(([id, m]) =>
-    `<button class="stat-plat-tab ${id===ap?'active':''}"
-       style="${id===ap?`border-color:${m.color};color:${m.color};background:${m.color}18`:''}"
+    `<button type="button" class="stat-chip stat-chip--plat${id===ap?' active':''}" aria-pressed="${id===ap}"
        onclick="switchStatPlat('${id}')">${m.label}</button>`
   ).join('');
 }
@@ -6893,113 +6888,22 @@ function renderStatChart() {
     return displayRows.length > 0 && k < (isWeekly ? displayRows[0].week : displayRows[0].month);
   }).slice(-displayRows.length);
 
-  if (summaryWrap) summaryWrap.innerHTML = `<div class="stat-summary-row">
-    ${summaryDefs.map(card => {
-      const fDef  = platM.fields.find(f => f.key === card.key) || { key: card.key, fmt: card.fmt || 'num' };
-      const isPt  = !!card.eom;
-      const val   = isPt
-        ? (+latestRow?.[card.key] || 0)
-        : displayRows.reduce((s, r) => s + (+r[card.key] || 0), 0);
-      // Trend vs periode sebelumnya
-      const prevVal = isPt
-        ? (+(prevRows[prevRows.length-1]?.[card.key]) || 0)
-        : prevRows.reduce((s, r) => s + (+r[card.key] || 0), 0);
-      let trendHtml = '';
-      if (prevVal > 0 && !isPt) {
-        const pct      = ((val - prevVal) / prevVal * 100);
-        const up       = pct >= 0;
-        const color    = up ? '#16a34a' : '#dc2626';
-        const arrow    = up ? '↑' : '↓';
-        const prevFrom = prevRows[0]?.[isWeekly?'week':'month'] || '';
-        const prevTo   = prevRows[prevRows.length-1]?.[isWeekly?'week':'month'] || '';
-        const fmt      = v => isWeekly ? fmtWeek(v) : fmtMonth(v);
-        const prevLabel = prevFrom ? `vs ${fmt(prevFrom)}${prevTo && prevTo!==prevFrom ? ' – '+fmt(prevTo) : ''}` : 'vs periode sebelumnya';
-        trendHtml = `<span class="stat-trend ${up ? 'up' : 'down'}" title="${prevLabel}">${arrow}${Math.abs(pct).toFixed(1)}%</span>`;
-      }
-      const period = isPt
-        ? `${isWeekly ? 'Minggu' : 'Bulan'} ${fmtPeriod(latestRow?.[isWeekly?'week':'month'] || '')}`
-        : `Total ${rangeLabel}`;
-      const exactNum = val.toLocaleString('id-ID');
-      const desc = STAT_FIELD_DESC[card.key] || '';
-      return `
-        <div class="stat-summary-card">
-          <div class="stat-sum-label">
-            ${card.label}
-            ${desc ? `<span class="stat-info-wrap"><svg class="stat-info-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="stat-info-tip">${esc(desc)}</span></span>` : ''}
-          </div>
-          <div style="display:flex;align-items:baseline;gap:2px">
-            <div class="stat-sum-val" style="color:${platM.color};cursor:default" title="${exactNum}">${fmtStatVal(val, fDef.fmt || card.fmt || 'num')}</div>
-            ${trendHtml}
-          </div>
-          <div class="stat-sum-period">${period}</div>
-        </div>`;
-    }).join('')}
-  </div>`;
+  if (summaryWrap) summaryWrap.innerHTML = statKpiHtml(platId, latestRow, rows, isWeekly, false);
 
-  /* ── Info + Narrative (digabung jadi satu kotak) ────────────────── */
-  // Hapus elemen narrative lama jika ada (sebelumnya terpisah)
-  $('statNarrative')?.remove();
-
-  const meta = _getAnalyticsMeta(acctId, platId);
-  let infoBanner = $('statUpdateBanner');
-  if (!infoBanner) {
-    infoBanner = document.createElement('div');
-    infoBanner.id = 'statUpdateBanner';
-    chartWrap?.parentNode?.insertBefore(infoBanner, chartWrap);
+  /* ── Judul halaman + catatan pembaruan (kecil, di bawah judul) ───── */
+  $('statNarrative')?.remove(); $('statUpdateBanner')?.remove();
+  const ttl = $('statPageTitle');
+  if (ttl) ttl.textContent = `${getAcctName(acctId)} · ${platM.label}`;
+  const upd = $('statUpdatedLine');
+  if (upd) {
+    const meta = _getAnalyticsMeta(acctId, platId);
+    if (meta?.updatedAt) {
+      const d = new Date(meta.updatedAt);
+      const days = Math.floor((Date.now() - d) / 86400000);
+      upd.innerHTML = `Diperbarui ${d.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}`
+        + (days > 7 ? ` · <b class="stat-upd-stale">${days} hari belum diperbarui</b>` : '');
+    } else upd.textContent = 'Belum ada catatan pembaruan';
   }
-
-  // ── Bagian update status ──────────────────────────────────────────
-  let updateHtml = '';
-  if (meta?.updatedAt) {
-    const d        = new Date(meta.updatedAt);
-    const daysDiff = Math.floor((Date.now() - d) / 86400000);
-    const tgl      = d.toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
-    const jam      = d.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
-    const stale    = daysDiff > 7;
-    const staleTxt = stale
-      ? `<span style="color:#b45309;font-weight:600"> · ⚠ Sudah ${daysDiff} hari belum diperbarui</span>`
-      : `<span style="color:#f59e0b"> · Data platform dapat berubah retroaktif</span>`;
-    updateHtml = `<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        style="color:#16a34a;flex-shrink:0"><polyline points="23 4 23 10 17 10"/>
-        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-      <span>Diperbarui: <strong style="color:var(--text)">${tgl}, ${jam}</strong>${staleTxt}</span>
-    </div>`;
-  } else {
-    updateHtml = `<div style="display:flex;align-items:center;gap:5px">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        style="color:#f59e0b;flex-shrink:0"><circle cx="12" cy="12" r="10"/>
-        <line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <span>Belum ada catatan pembaruan.</span>
-    </div>`;
-  }
-
-  // ── Bagian narrative ringkasan ────────────────────────────────────
-  const viewKey  = platM.viewKey;
-  const totalV   = displayRows.reduce((s,r) => s + (+r[viewKey]||0), 0);
-  const totalEng = displayRows.reduce((s,r) => s + (+r.totalEngagement||0), 0);
-  const avgER    = displayRows.reduce((s,r) => s + (+r.erPct||0), 0) / displayRows.length;
-  const bestRow  = displayRows.reduce((b,r) => (+r[viewKey]||0) > (+b[viewKey]||0) ? r : b, displayRows[0]);
-  const bestLbl  = isWeekly ? fmtWeek(bestRow?.week||'') : fmtMonth(bestRow?.month||'');
-  const narrativeHtml = `<span>
-    📊 <strong>${fmtNum(totalV)}</strong> total views · <strong>${fmtNum(totalEng)}</strong> total engagement
-    dalam <strong>${displayRows.length}</strong> ${isWeekly?'minggu':'bulan'} terakhir.
-    Periode terbaik: <strong>${bestLbl}</strong> (${fmtNum(+bestRow?.[viewKey]||0)} views).
-    Rata-rata ER: <strong>${avgER.toFixed(2)}%</strong>.
-    <button onclick="copyStatNarrative(this)" style="margin-left:4px;font-size:.68rem;color:var(--blue);background:none;border:none;cursor:pointer;text-decoration:underline">📋 Salin</button>
-  </span>`;
-
-  // ── Satu baris: kiri = status update · garis | · kanan = narrative ──
-  const bgColor = meta?.updatedAt && Math.floor((Date.now() - new Date(meta.updatedAt)) / 86400000) > 7 ? '#fef3c7' : meta?.updatedAt ? 'var(--surface)' : '#fffbeb';
-  const border  = meta?.updatedAt && Math.floor((Date.now() - new Date(meta.updatedAt)) / 86400000) > 7 ? '#fde68a' : meta?.updatedAt ? 'var(--bd)' : '#fde68a';
-  infoBanner.innerHTML = `
-    <div style="font-size:.72rem;color:var(--muted);background:${bgColor};border:1px solid ${border};
-      border-radius:8px;padding:7px 12px;margin-bottom:8px;line-height:1.55;
-      display:flex;flex-direction:column;gap:4px">
-      <span style="flex-shrink:0">${updateHtml.replace(/^<div[^>]*>/, '').replace(/<\/div>$/, '')}</span>
-      ${narrativeHtml}
-    </div>`;
-  infoBanner.style.display = '';
 
   /* ── Label Followers/Subs per platform (EOM) ────────────────────── */
   const FOLL_LABEL = {
@@ -7020,10 +6924,7 @@ function renderStatChart() {
   const headerRow = document.createElement('div');
   headerRow.className = 'chart-view-toggle chart-fs-header';
   headerRow.innerHTML = `
-    <div style="display:flex;gap:4px">
-      <button class="stat-view-btn${!isWeekly?' active':''}" data-mode="monthly" onclick="setStatViewMode('monthly')">Bulanan</button>
-      <button class="stat-view-btn${isWeekly?' active':''}" data-mode="weekly" onclick="setStatViewMode('weekly')">Mingguan</button>
-    </div>
+    <div class="stat-chart-ttl">${metric === 'followers' ? follLabel : 'Views'} per ${isWeekly ? 'minggu' : 'bulan'}<span>${esc(rangeLabel)}</span></div>
     <div class="stat-metric-seg" role="tablist" aria-label="Pilih grafik">
       <button role="tab" aria-selected="${metric==='views'}" class="${metric==='views'?'active':''}" onclick="setStatChartMetric('views')">Views</button>
       <button role="tab" aria-selected="${metric==='followers'}" class="${metric==='followers'?'active':''}" onclick="setStatChartMetric('followers')">${follLabel}</button>
@@ -7137,32 +7038,7 @@ function renderStatChart() {
         if (!row) return;
         const mLabel = isWeekly ? (row.week||'') : fmtMonth(row.month||'');
         // Render summary cards untuk bulan/minggu yang diklik
-        if (summaryWrap) summaryWrap.innerHTML = `<div class="stat-summary-row">
-          ${summaryDefs.map(card => {
-            const fDef = platM.fields.find(f => f.key === card.key) || { key: card.key, fmt: card.fmt||'num' };
-            const val  = +(row[card.key] || 0);
-            // Bandingkan dengan baris sebelumnya
-            const prevRow = displayRows[idx - 1];
-            const prevVal = prevRow ? +(prevRow[card.key] || 0) : 0;
-            let trendHtml = '';
-            if (prevVal > 0 && !card.eom) {
-              const pct   = ((val - prevVal) / prevVal * 100);
-              const up    = pct >= 0;
-              const color = up ? '#16a34a' : '#dc2626';
-              const prevLabel = `vs ${isWeekly ? (prevRow.week||'') : fmtMonth(prevRow.month||'')}`;
-              trendHtml = `<span class="stat-trend ${up ? 'up' : 'down'}" title="${prevLabel}">${up?'↑':'↓'}${Math.abs(pct).toFixed(1)}%</span>`;
-            }
-            const desc = STAT_FIELD_DESC[card.key] || '';
-            return `<div class="stat-summary-card" style="outline:2px solid ${platM.color}33">
-              <div class="stat-sum-label">${card.label}${desc ? `<span class="stat-info-wrap"><svg class="stat-info-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="stat-info-tip">${esc(desc)}</span></span>` : ''}</div>
-              <div style="display:flex;align-items:baseline;gap:2px">
-                <div class="stat-sum-val" style="color:${platM.color}">${fmtStatVal(val, fDef.fmt||card.fmt||'num')}</div>
-                ${trendHtml}
-              </div>
-              <div class="stat-sum-period">${mLabel} <span style="font-size:.6rem;color:var(--muted)">(klik kosong untuk reset)</span></div>
-            </div>`;
-          }).join('')}
-        </div>`;
+        if (summaryWrap) summaryWrap.innerHTML = statKpiHtml(platId, row, rows, isWeekly, true);
       },
       plugins: {
         legend: { display: true, position: 'top', align: 'end',
@@ -7260,6 +7136,43 @@ function renderStatChart() {
 
   // Render admin-only data table below chart
   renderStatDataTable(acctId, platId, rows);
+}
+
+/* ── 5 kartu KPI (sama untuk semua platform): nilai satu bulan/minggu vs sebelumnya ── */
+function statKpiHtml(platId, row, rows, isWeekly, picked) {
+  const platM = PLATFORM_FIELDS[platId];
+  if (!platM || !row) return '';
+  const rk   = isWeekly ? 'week' : 'month';
+  const prev = (rows || []).filter(r => (r[rk] || '') < (row[rk] || '')).pop() || null;
+  const fmtP = v => isWeekly ? fmtWeek(v) : fmtMonth(v);
+  const prevLbl = prev ? (isWeekly ? 'minggu lalu' : fmtMonth(prev.month).split(' ')[0]) : '';
+  const keys = platM.fields.map(f => f.key);
+  const postKey = ['jmlPost', 'jmlVideo', 'totalPost'].find(k => keys.includes(k));
+  const defs = [
+    { label: 'Views',     get: r => +r[platM.viewKey] || 0, kind: 'pct' },
+    { label: 'Interaksi', get: r => calcEngagement(r),      kind: 'pct' },
+    { label: platId === 'youtube' ? 'Subscribers' : 'Followers', get: r => +r[platM.followerKey] || 0, kind: 'abs' },
+    { label: 'ER',        get: r => calcER(platId, r),      kind: 'pt', fmt: v => v.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' },
+    ...(postKey ? [{ label: 'Konten', get: r => +r[postKey] || 0, kind: 'pct' }] : []),
+  ];
+  const cards = defs.map(d => {
+    const v = d.get(row), pv = prev ? d.get(prev) : null;
+    const has = v !== null && v !== undefined && !(d.kind !== 'pt' && !v);
+    const val = !has ? '—' : d.fmt ? d.fmt(v) : v.toLocaleString('id-ID');
+    let trend = '';
+    if (has && pv) {
+      const diff = v - pv, up = diff >= 0;
+      const txt = d.kind === 'abs' ? `${Math.abs(diff).toLocaleString('id-ID')}${d.kind === 'abs' ? ' bersih' : ''}`
+        : d.kind === 'pt' ? `${Math.abs(diff).toLocaleString('id-ID', { maximumFractionDigits: 2 })} poin`
+        : `${Math.abs(diff / pv * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`;
+      trend = `<span class="stat-kpi-trend ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${txt} <span>vs ${esc(prevLbl)}</span></span>`;
+    } else trend = `<span class="stat-kpi-trend none">${prev ? 'tidak ada pembanding' : 'data pertama'}</span>`;
+    const exact = '';
+    return `<div class="stat-kpi${picked ? ' picked' : ''}"><span class="stat-kpi-lbl">${d.label}</span><span class="stat-kpi-val"${exact}>${val}</span>${trend}</div>`;
+  }).join('');
+  const running = isWeekly ? row.week === dateToISOWeek(new Date()) : row.month === getCurrentYM();
+  return `<div class="stat-kpi-head">${picked ? 'Dipilih dari grafik: ' : ''}<b>${esc(fmtP(row[rk] || ''))}</b>${running ? ` · <span class="stat-kpi-run">${isWeekly ? 'minggu' : 'bulan'} berjalan, angka belum penuh</span>` : ''}${picked ? ' · <button type="button" class="stat-kpi-reset" onclick="renderStatChart()">kembali ke terbaru</button>' : ''}</div>
+    <div class="stat-kpi-row">${cards}</div>`;
 }
 
 function setStatChartMetric(m) {
@@ -8449,7 +8362,7 @@ function renderStatGoodBad(acctId) {
   // Month selector HTML — calendar picker dropdown
   const monthSelHtml = `
     <div class="top3-month-bar">
-      <span style="font-size:.75rem;color:var(--muted);font-weight:500;flex-shrink:0">📅 Bulan:</span>
+      <span class="t3-bar-ttl">Top 3 · ${esc(acct?.name || '')} ${esc(platLabel)}</span>
       <div class="top3-mopicker-wrap" id="top3MoPickerWrap">
         <button class="top3-mopicker-trigger" id="top3MoPickerTrigger"
           onclick="toggleTop3MoPicker(event)">
@@ -8460,7 +8373,6 @@ function renderStatGoodBad(acctId) {
           ${_buildTop3MoPickerHtml(months, selMonth)}
         </div>
       </div>
-      <span class="badge-status" style="font-size:.72rem;padding:2px 8px;background:var(--bg2);border-radius:99px;flex-shrink:0">${platLabel}</span>
       ${isAdmin() && platId === 'youtube' ? `<span class="top3-auto">
         <select class="inp-sm" id="top3AutoSrc" title="Jenis konten yang diambil">
           <option value="all"${state.top3AutoSrc === 'all' || !state.top3AutoSrc ? ' selected' : ''}>Video + Shorts</option>
@@ -8479,81 +8391,64 @@ function renderStatGoodBad(acctId) {
         onclick="autoFillTop3Meta('${esc(acctId)}','${platId}','${selMonth}')" title="Ambil konten ${esc(fmtMonth(selMonth))} akun ${platLabel} ini lewat Meta API, urutkan menurut tayangan">⚡ Isi otomatis dari ${platLabel}</button></span>` : ''}
     </div>`;
 
-  function sectionHtml(type, items, label, icon, headCls) {
-    const acctColor = acct?.color || '#6366f1';
-    const adminBadge = isAdmin()
-      ? `<span class="badge-status ok" style="font-size:.68rem">Admin Only</span>`
-      : '';
-    const head = `<div class="sgb-section-head ${headCls}">
-      <span class="sgb-icon">${icon}</span>
-      <span>${label}</span>
-      <span class="sgb-acct" style="color:${acctColor}">${acct?.name||''} · ${platLabel} · ${fmtMonth(selMonth)}</span>
-      ${adminBadge}
-    </div>`;
+  function sectionHtml(type, items, label) {
+    // Daftar ringkas: nomor · judul (link) · format · views — semua user
+    const rows = [0, 1, 2].map(i => {
+      const it = items[i] || {};
+      const fmtLbl = _top3FormatLabel(it.format).replace(/^\S+\s/, '');
+      const filled = it.title || it.link;
+      const titleHtml = !filled ? '<span class="t3-empty">Belum diisi</span>'
+        : it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.title || it.link)}</a>`
+        : esc(it.title);
+      return `<li class="t3-item t3-${type}${filled ? '' : ' is-empty'}">
+        <span class="t3-num">${i + 1}</span>
+        <span class="t3-title">${titleHtml}</span>
+        ${fmtLbl ? `<span class="t3-fmt">${fmtLbl}</span>` : ''}
+        <span class="t3-views">${it.views ? esc(it.views) : ''}</span>
+      </li>`;
+    }).join('');
 
-    // Preview cards (semua user bisa lihat) — klik kartu langsung buka link
-    const valid = items.filter(it => it.link);
-    const cards = valid.length
-      ? valid.map(it => {
-          const viewsHtml = it.views
-            ? `<div class="sgb-card-views">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                ${esc(it.views)}
-               </div>`
-            : '';
-          const fmtLbl = _top3FormatLabel(it.format);
-          return `<a href="${esc(it.link)}" target="_blank" rel="noopener" class="sgb-card sgb-${type}">
-            ${fmtLbl ? `<span class="sgb-format sgb-format-${esc(it.format)}">${fmtLbl}</span>` : ''}
-            <div class="sgb-card-title">${esc(it.title || '(Tanpa Judul)')}</div>
-            ${viewsHtml}
-          </a>`;
-        }).join('')
-      : '';
-
-    // Form edit hanya untuk admin
+    // Form edit — Admin saja, dilipat
+    let editHtml = '';
     if (isAdmin()) {
       const inputRows = items.map((item, i) => `
         <div class="sgb-input-row">
-          <input type="text" class="inp-sm" placeholder="Judul konten…"
+          <input type="text" class="inp-sm" placeholder="Judul konten…" aria-label="Judul konten ${i + 1}"
             value="${esc(item.title||'')}" style="flex:2;min-width:0"
             oninput="updateTopSlot('${esc(acctId)}','${esc(platId)}','${type}',${i},'title',this.value,'${selMonth}')" />
-          <input type="url" class="inp-sm" placeholder="https://link…"
+          <input type="url" class="inp-sm" placeholder="https://link…" aria-label="Link konten ${i + 1}"
             value="${esc(item.link||'')}" style="flex:2;min-width:0"
             oninput="updateTopSlot('${esc(acctId)}','${esc(platId)}','${type}',${i},'link',this.value,'${selMonth}');top3DetectFormat(this,'${esc(acctId)}','${esc(platId)}','${type}',${i},'${selMonth}')" />
-          <input type="text" class="inp-sm" placeholder="▷ views (mis. 1.3M)"
+          <input type="text" class="inp-sm" placeholder="views (mis. 1.3M)" aria-label="Views konten ${i + 1}"
             value="${esc(item.views||'')}" style="flex:1;min-width:60px;max-width:100px"
             oninput="updateTopSlot('${esc(acctId)}','${esc(platId)}','${type}',${i},'views',this.value,'${selMonth}')" />
-          <select class="inp-sm sgb-format-sel" title="Format konten"
+          <select class="inp-sm sgb-format-sel" title="Format konten" aria-label="Format konten ${i + 1}"
             onchange="updateTopSlot('${esc(acctId)}','${esc(platId)}','${type}',${i},'format',this.value,'${selMonth}')">
             <option value="">Format…</option>
             ${_top3Formats(platId).map(f => `<option value="${f}"${item.format === f ? ' selected' : ''}>${_top3FormatLabel(f)}</option>`).join('')}
           </select>
         </div>`).join('');
-
-      return `<div class="sgb-col">
-        ${head}
+      editHtml = `<details class="t3-edit" ${state.top3EditOpen ? 'open' : ''} ontoggle="state.top3EditOpen = this.open">
+        <summary>Edit daftar (Admin)</summary>
         <div class="sgb-admin-form">${inputRows}
           <button class="btn-xs blue" style="margin-top:6px"
-            onclick="saveTopContent('${esc(acctId)}','${esc(platId)}','${selMonth}')">💾 Simpan Top Content</button>
+            onclick="saveTopContent('${esc(acctId)}','${esc(platId)}','${selMonth}')">Simpan Top 3</button>
         </div>
-        ${cards ? `<div class="sgb-list" style="margin-top:8px">${cards}</div>` : ''}
-      </div>`;
+      </details>`;
     }
 
-    // Tampilan user biasa: hanya preview cards
-    return `<div class="sgb-col">
-      ${head}
-      ${cards
-        ? `<div class="sgb-list">${cards}</div>`
-        : `<div class="sgb-empty-user">Belum ada data untuk bulan ini</div>`}
-    </div>`;
+    return `<section class="t3-card t3-card--${type}" aria-label="${label}">
+      <h2 class="t3-head">${label}</h2>
+      <ol class="t3-list">${rows}</ol>
+      ${editHtml}
+    </section>`;
   }
 
   wrap.innerHTML = `
     ${monthSelHtml}
-    <div class="sgb-row">
-      ${sectionHtml('good', topData.good, 'Top 3 Good Content',     '🏆', 'good')}
-      ${sectionHtml('bad',  topData.bad,  'Top 3 Perlu Perhatian',  '⚠️', 'bad')}
+    <div class="t3-row">
+      ${sectionHtml('good', topData.good, 'Top 3 konten terbaik')}
+      ${sectionHtml('bad',  topData.bad,  'Top 3 perlu perhatian')}
     </div>`;
 }
 
@@ -8663,6 +8558,7 @@ async function _monthSlice(items, month, getJson, setBtn, label) {
 }
 
 async function autoFillTop3(acctId, month) {
+  state.top3EditOpen = true;   // hasil isi otomatis tampil di form, Admin tinggal Simpan
   if (!statEditGuard()) return;
   const handle = _ytHandleOf(acctId);
   if (!handle) { toast(`Link YouTube ${getAcctName(acctId)} belum diisi (API Setup → link platform)`, 'error', 5000); return; }
@@ -8751,6 +8647,7 @@ function _metaHandleOf(acctId, platId) {
 }
 
 async function autoFillTop3Meta(acctId, platId, month) {
+  state.top3EditOpen = true;   // hasil isi otomatis tampil di form, Admin tinggal Simpan
   if (!statEditGuard()) return;
   const platLabel = platId === 'instagram' ? 'Instagram' : 'Facebook';
   const handle = _metaHandleOf(acctId, platId);

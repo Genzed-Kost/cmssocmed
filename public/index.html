@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20261218c" />
+  <link rel="stylesheet" href="css/styles.css?v=20261218d" />
   <link rel="stylesheet" href="css/ui-github.css?v=20261204a" />
   <link rel="stylesheet" href="css/ui-dashboard.css?v=20261217a" />
   <link rel="stylesheet" href="css/absen.css?v=20261217c" />
@@ -615,36 +615,13 @@
     <section id="page-statistics" class="page">
       <div class="page-inner">
 
-        <!-- ── Statistik Header Card ───────────────────────────── -->
-        <div class="stat-header-card">
-
-          <!-- Row 1: Account tabs -->
-          <div class="stat-header-row stat-header-row--acct">
-            <div class="stat-acct-bar" id="statAcctBar"></div>
+        <!-- ── Judul + aksi ─────────────────────────────────── -->
+        <div class="stat-titlebar">
+          <div class="stat-title-txt">
+            <div class="stat-eyebrow">Statistik</div>
+            <h1 class="stat-title" id="statPageTitle">Statistik</h1>
+            <div class="stat-updated" id="statUpdatedLine"></div>
           </div>
-
-          <!-- Divider -->
-          <div class="stat-header-divider"></div>
-
-          <!-- Row 2: Platform tabs -->
-          <div class="stat-header-row stat-header-row--plat">
-            <div class="stat-plat-bar" id="statPlatBar"></div>
-          </div>
-
-          <!-- Row 3: Period dropdown + actions -->
-          <div class="stat-header-row stat-header-row--actions">
-            <div class="stat-range-group">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <select id="statPeriodSel" class="inp-sm" style="min-width:150px" onchange="onStatPeriodChange(this.value)">
-                <option value="12">12 Bulan Terakhir</option>
-                <option value="6">6 Bulan Terakhir</option>
-                <option value="3">3 Bulan Terakhir</option>
-                <option value="1">Bulan Ini</option>
-                <option value="year">Tahun Ini</option>
-                <option value="all">Semua Data</option>
-                <option value="custom">Kustom…</option>
-              </select>
-            </div>
             <div class="stat-action-group">
               <!-- Import file -->
               <input type="file" id="statImportFile" accept="image/*,.pdf,.xlsx,.csv,.tsv,.txt" style="display:none" onchange="importStatFromFile(this)" />
@@ -674,22 +651,47 @@
                 🧠 Analisis AI
               </button>
             </div>
-          </div>
+        </div>
 
+        <!-- ── Kartu filter: akun, platform, Bulanan/Mingguan, periode ── -->
+        <div class="stat-header-card stat-filter-card">
+          <div class="stat-filter-row">
+            <span class="stat-filter-lbl">Akun</span>
+            <div class="stat-acct-bar" id="statAcctBar"></div>
+          </div>
+          <div class="stat-filter-row stat-filter-row--split">
+            <div class="stat-filter-row">
+              <span class="stat-filter-lbl">Platform</span>
+              <div class="stat-plat-bar" id="statPlatBar"></div>
+            </div>
+            <div class="stat-filter-tools">
+              <div class="stat-seg" role="group" aria-label="Bulanan atau Mingguan">
+                <button type="button" class="stat-view-btn active" data-mode="monthly" onclick="setStatViewMode('monthly')">Bulanan</button>
+                <button type="button" class="stat-view-btn" data-mode="weekly" onclick="setStatViewMode('weekly')">Mingguan</button>
+              </div>
+              <label class="stat-range-group"><span class="stat-filter-lbl">Periode</span>
+              <select id="statPeriodSel" class="inp-sm" style="min-width:150px" onchange="onStatPeriodChange(this.value)">
+                <option value="12">12 Bulan Terakhir</option>
+                <option value="6">6 Bulan Terakhir</option>
+                <option value="3">3 Bulan Terakhir</option>
+                <option value="1">Bulan Ini</option>
+                <option value="year">Tahun Ini</option>
+                <option value="all">Semua Data</option>
+                <option value="custom">Kustom…</option>
+              </select>
+              </label>
+            </div>
+          </div>
           <!-- Row 3b: Custom date range (hidden by default) -->
           <div id="statCustomRangeRow" class="stat-header-row stat-custom-range-row hidden">
             <input type="month" id="statFromMonth" class="inp-sm stat-month-inp" title="Dari bulan" onchange="renderStatChart()" />
             <span class="stat-range-sep">–</span>
             <input type="month" id="statToMonth" class="inp-sm stat-month-inp" title="Sampai bulan" onchange="renderStatChart()" />
           </div>
-
-          <!-- Row 4: Summary stats inline -->
-          <div class="stat-header-divider"></div>
-          <div class="stat-header-row stat-header-row--summary">
-            <div id="statSummaryWrap"></div>
-          </div>
-
         </div><!-- /stat-header-card -->
+
+        <!-- ── 5 KPI ─────────────────────────────────────────── -->
+        <div id="statSummaryWrap" class="stat-kpi-wrap"></div>
 
         <!-- Chart container -->
         <div class="stat-chart-row">
@@ -699,11 +701,11 @@
           <aside class="stat-week-card hidden" id="statWeekCard" aria-label="Views per minggu"></aside>
         </div>
 
-        <!-- Monthly data table (admin only) -->
-        <div id="statDataTable"></div>
-
-        <!-- Good/Bad content section -->
+        <!-- Top 3 -->
         <div id="statGoodBadWrap"></div>
+
+        <!-- Tabel data (Admin, dilipat) -->
+        <div id="statDataTable"></div>
 
         <!-- Input form (collapsible, admin only) -->
         <!-- Edit / tambah data statistik (Admin) — modal ringkas -->
@@ -1496,8 +1498,8 @@
 <!-- Scripts -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="js/github-db.js?v=20261217b"></script>
-<script src="js/version.js?v=2.6.6c"></script>
-<script src="js/app.js?v=20261218c"></script>
+<script src="js/version.js?v=2.6.6d"></script>
+<script src="js/app.js?v=20261218d"></script>
 <script src="js/absen.js?v=20261217c"></script>
 <script src="js/chat.js?v=20261116d"></script>
 </body>

@@ -14,6 +14,7 @@ window.APP_INFO = {
       items: [
         '🏆 Statistik: Top 3 konten Instagram & Facebook semua akun kini diisi otomatis menurut tayangan',
         '📈 Statistik: grafik bisa dipilih Views (garis) atau Followers (batang), plus rincian views per minggu di samping grafik',
+        '🎨 Statistik: tampilan baru — filter dalam satu kartu, 5 angka utama dibanding bulan lalu, Top 3 dalam daftar ringkas',
       ],
       adminItems: [
         '⚡ Statistik → Top 3: tombol isi otomatis kini juga untuk Instagram & Facebook di semua akun (lewat Meta API, urut menurut tayangan)',
