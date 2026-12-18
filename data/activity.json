@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxsflk7f8ymqs",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Jaga Asa — youtube — Jan 2026",
+    "timestamp": "2026-12-18T03:31:20.331Z"
+  },
+  {
     "id": "mxsfati98rrmz",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-18T04:11:06.808Z"
-  },
-  {
-    "id": "mwlkgxk74simp",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "tambah konten",
-    "target": "berjudul \"Petani dan Mahasiswa Bisa Menggugat Undang-Undang ke MK\" (tema: Podcast Pakar HTN) untuk akun 33 Official dijadwalkan 25 Nov 2026",
-    "timestamp": "2026-11-18T03:33:36.871Z"
   }
 ]
