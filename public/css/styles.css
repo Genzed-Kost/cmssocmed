@@ -4331,3 +4331,32 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
 #page-statistics .t3-cap .t3-fmt { font-size: .7rem; }
 #page-statistics .t3-card--bad .t3-head::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e11d48; margin-right: 8px; vertical-align: middle; }
 #page-statistics .t3-card--good .t3-head::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; margin-right: 8px; vertical-align: middle; }
+
+/* Kirim WA Stock Contents */
+#scWaModal .scwa-lbl { display: flex; align-items: center; gap: 8px; font-size: .74rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+#scWaModal .scwa-lbl span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+#scWaModal .scwa-all { margin-left: auto; display: flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--text); cursor: pointer; }
+#scWaModal .scwa-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#scWaModal .scwa-mode { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid var(--bd); border-radius: 10px; cursor: pointer; }
+#scWaModal .scwa-mode.on { border-color: #25d366; background: color-mix(in srgb, #25d366 8%, var(--surface)); }
+#scWaModal .scwa-mode input { margin-top: 3px; accent-color: #25d366; }
+#scWaModal .scwa-mode span { display: flex; flex-direction: column; gap: 2px; font-size: .86rem; }
+#scWaModal .scwa-mode small { color: var(--muted); font-size: .74rem; }
+#scWaModal .scwa-users { display: flex; flex-wrap: wrap; gap: 6px; max-height: 150px; overflow-y: auto; }
+#scWaModal .scwa-user { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--bd); border-radius: 999px; font-size: .8rem; cursor: pointer; }
+#scWaModal .scwa-user.on { border-color: #25d366; background: color-mix(in srgb, #25d366 10%, var(--surface)); font-weight: 600; }
+#scWaModal .scwa-user input, #scWaModal .scwa-all input { accent-color: #25d366; }
+#scWaModal .scwa-preview { margin: 0; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: inherit; font-size: .78rem; line-height: 1.5; padding: 10px 12px; border-radius: 10px; background: #e7f8ee; color: #0f172a; border: 1px solid #c6ecd4; }
+#scWaModal .scwa-note { font-size: .76rem; color: #b45309; }
+#scWaModal #scWaSendBtn:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 520px) { #scWaModal .scwa-modes { grid-template-columns: 1fr; } }
+
+/* Retention video panjang (YouTube) */
+#page-statistics .stat-ret-note { font-size: .78rem; color: var(--muted); margin: 4px 4px 0; }
+#page-statistics .stat-ret-note b { color: var(--text); }
+#page-statistics .stat-ret-curve { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--bd); }
+#page-statistics .stat-ret-curve-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+#page-statistics .stat-ret-curve-head a { font-weight: 700; font-size: .9rem; color: var(--text); text-decoration: none; }
+#page-statistics .stat-ret-curve-head a:hover { color: var(--blue); text-decoration: underline; }
+#page-statistics .stat-ret-curve-head span { display: block; font-size: .74rem; color: var(--muted); margin-top: 2px; }
+#page-statistics .stat-ret-close { border: 1px solid var(--bd); background: var(--surface); border-radius: 8px; width: 28px; height: 28px; cursor: pointer; flex-shrink: 0; color: var(--muted); }

@@ -251,10 +251,11 @@ const PLATFORM_FIELDS = {
       { key:'subsGained',       label:'Subs Gained/Bulan',fmt:'num', auto:'delta' },
       { key:'totalLikes',       label:'Total Likes',      fmt:'num' },
       { key:'totalComments',    label:'Total Comments',   fmt:'num' },
+      { key:'totalShares',      label:'Total Shares',     fmt:'num' },
       { key:'totalEngagement',  label:'Total Eng.',       fmt:'num' },
       { key:'erPct',            label:'ER %',             fmt:'pct', auto:'calc' },
       { key:'watchHours',       label:'Watch Hours',      fmt:'num' },
-      { key:'impressions',      label:'Impressions',      fmt:'num' },
+      { key:'impressions',      label:'Thumbnail Impressions', fmt:'num' },
       { key:'adImpressions',    label:'Ad Impressions',   fmt:'num' },
       { key:'avgViewsPerVideo', label:'Avg Views/Vid',    fmt:'num' },
       { key:'peakViews',        label:'Peak Views',       fmt:'num' },
@@ -285,7 +286,10 @@ const PLATFORM_FIELDS = {
     fields: [
       { key:'totalViews',       label:'Views',               fmt:'num' },
       { key:'totalViewers',     label:'Viewers',             fmt:'num' },
-      { key:'totalEngagement',  label:'Total Eng/Reactions', fmt:'num' },
+      { key:'totalReactions',   label:'Reactions (Likes)',   fmt:'num' },
+      { key:'totalComments',    label:'Comments',            fmt:'num' },
+      { key:'totalShares',      label:'Shares',              fmt:'num' },
+      { key:'totalEngagement',  label:'Total Eng.',          fmt:'num' },
       { key:'profileVisits',    label:'Visits Profile',      fmt:'num' },
       // Followers = total pengikut s/d akhir periode. Mingguan: otomatis = followers minggu lalu + Follows.
       { key:'pageFollowers',    label:'Followers',           fmt:'num', weeklyAuto:'cum' },
@@ -300,7 +304,10 @@ const PLATFORM_FIELDS = {
     fields: [
       { key:'totalViews',       label:'Views',               fmt:'num' },
       { key:'totalReach',       label:'Reach',               fmt:'num' },
-      { key:'totalEngagement',  label:'Total Eng/Reactions', fmt:'num' },
+      { key:'totalLikes',       label:'Likes',               fmt:'num' },
+      { key:'totalComments',    label:'Comments',            fmt:'num' },
+      { key:'totalShares',      label:'Shares',              fmt:'num' },
+      { key:'totalEngagement',  label:'Total Eng.',          fmt:'num' },
       { key:'profileVisits',    label:'Visits Profile',      fmt:'num' },
       { key:'followersEOM',     label:'Followers',           fmt:'num', weeklyAuto:'cum' },
       { key:'followersGained',  label:'Follows',             fmt:'num' },
@@ -317,6 +324,7 @@ const PLATFORM_FIELDS = {
       { key:'totalEngagement',  label:'Total Eng.',       fmt:'num' },
       { key:'erPct',            label:'ER %',             fmt:'pct', auto:'calc' },
       { key:'totalLikes',       label:'Total Likes',      fmt:'num' },
+      { key:'totalReplies',     label:'Total Replies',    fmt:'num' },
       { key:'totalRetweets',    label:'Total Retweets',   fmt:'num' },
       { key:'followers',        label:'Followers',        fmt:'num' },
     ]
@@ -345,7 +353,7 @@ const PLATFORM_CSV_ALIASES = {
     'dislikes':                       '_dislikes',
     'commentsadded':                  'totalComments',
     'comments':                       'totalComments',
-    'shares':                         '_shares',
+    'shares':                         'totalShares',
     'videos':                         'jmlVideo',
     'videosposted':                   'jmlVideo',
     'averageviewduration':            '_avgViewDur',
@@ -434,9 +442,9 @@ const PLATFORM_CSV_ALIASES = {
     'totalengagements':               'totalEngagement',
     'engagement':                     'totalEngagement',
     'pageviewstotal':                 'totalViews',
-    'reactions':                      'totalEngagement',
-    'pagereactions':                  'totalEngagement',
-    'totalreactions':                 'totalEngagement',
+    'reactions':                      'totalReactions',
+    'pagereactions':                  'totalReactions',
+    'totalreactions':                 'totalReactions',
     'viewers':                        'totalViewers',
     'uniqueviewers':                  'totalViewers',
     'pagevisits':                     'profileVisits',
@@ -457,7 +465,7 @@ const PLATFORM_CSV_ALIASES = {
     'likes':                          'totalLikes',
     'favorites':                      'totalLikes',
     'retweets':                       'totalRetweets',
-    'replies':                        '_replies',
+    'replies':                        'totalReplies',
     'userprofileclicks':              '_profileClicks',
     'urllinkclicks':                  '_urlClicks',
     'followers':                      'followers',
@@ -488,7 +496,7 @@ let state = {
   statActiveAcct: 'penjaga-harapan',
   statActivePlat: 'youtube',
   statViewMode:   'monthly',   // 'monthly' | 'weekly'
-  statChartMetric: (() => { try { return localStorage.getItem('cms_stat_metric') === 'followers' ? 'followers' : 'views'; } catch { return 'views'; } })(),
+  statChartMetric: (() => { try { const m = localStorage.getItem('cms_stat_metric'); return ['followers', 'retention'].includes(m) ? m : 'views'; } catch { return 'views'; } })(),
   top3Month:      null,         // selected month for Top 3 (null = latest)
   dashMonth:      null,       // null = current month (used only when no date range)
   dashDateFrom:   null,       // ISO date string or null
@@ -4472,15 +4480,11 @@ async function scDeleteItem(id) {
   await scPersist('Stock: delete item', () => { state.stockContents = prev; }, 'Dihapus', ['hapus Stock Contents', `"${it.title || 'item'}"`]);
 }
 
-async function scSendWa() {
-  const users  = state.settings?.users || [];
-  const uName  = $('scWaUser')?.value;
-  if (!uName) { toast('Pilih user terlebih dahulu', 'error'); return; }
-  const uObj   = users.find(u => getUserName(u) === uName);
-  if (!uObj?.phone) { toast('User tidak memiliki nomor WA', 'error'); return; }
+/* ── Kirim WA Stock Contents ─────────────────────────────────────────────
+   Isi pesan: jadwal hari ini (produksi & tayang) atau semua stok.
+   Penerima dipilih sendiri (boleh lebih dari satu). */
+function scWaMsgAll(uName) {
   const items  = state.stockContents || [];
-  if (!items.length) { toast('Belum ada stok konten', 'error'); return; }
-
   const fmtD     = d => d ? new Date(d).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) : '—';
   const fmtRange = (s, e) => {
     if (!s && !e) return '—';
@@ -4491,7 +4495,7 @@ async function scSendWa() {
       return `${ds.getDate()}–${de.getDate()} ${MN[de.getMonth()]} '${String(de.getFullYear()).slice(-2)}`;
     return `${ds.getDate()} ${MN[ds.getMonth()]}–${de.getDate()} ${MN[de.getMonth()]} '${String(de.getFullYear()).slice(-2)}`;
   };
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = scYmd(new Date());
   const catOrder = scCatOrder;
 
   const sortFn = (a, b) => {
@@ -4536,17 +4540,107 @@ async function scSendWa() {
   if (sudahProd.length) parts.push(`✅ *Tinggal Menunggu Tayang* (${sudahProd.length} item)\n\n${buildGroupBlock(sudahProd, false)}`);
   if (belumProd.length) parts.push(`🎬 *Belum Produksi* (${belumProd.length} item)\n\n${buildGroupBlock(belumProd, true)}`);
 
-  const msg = `Halo ${uName}! 📋\n\nBerikut daftar *Stock Contents* (${items.length} item):\n\n${parts.join('\n\n━━━━━━━━━━\n\n')}\n\n_- Penjaga Harapan CMS_`;
+  return `Halo ${uName}! 📋\n\nBerikut daftar *Stock Contents* (${items.length} item):\n\n${parts.join('\n\n━━━━━━━━━━\n\n')}\n\n_- Penjaga Harapan CMS_`;
 
+}
+
+function scWaMsgToday(uName) {
+  const items = state.stockContents || [];
+  const today = scYmd(new Date());
+  const prod  = items.filter(it => it.prodDate && it.prodDate <= today && (it.prodDateEnd || it.prodDate) >= today)
+    .sort((a, b) => (a.prodTime || '99').localeCompare(b.prodTime || '99') || scCatOrder(a.category) - scCatOrder(b.category));
+  const air   = items.filter(it => it.airDate === today).sort((a, b) => scCatOrder(a.category) - scCatOrder(b.category));
+  const tgl   = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const line  = (it, i, extra) => `  ${i + 1}. ${it.title || '(tanpa judul)'}${it.category ? ` — ${it.category}` : ''}${extra || ''}`;
+  const parts = [];
+  if (prod.length) parts.push(`🎬 *Produksi hari ini* (${prod.length})\n${prod.map((it, i) => line(it, i,
+    it.prodTime ? ` · 🕒 ${it.prodTime}${it.prodTimeEnd ? '–' + it.prodTimeEnd : ''}` : (it.prodDateEnd && it.prodDateEnd !== it.prodDate ? ` · s/d ${scFmtLong(it.prodDateEnd)}` : ''))).join('\n')}`);
+  if (air.length) parts.push(`📺 *Tayang hari ini* (${air.length})\n${air.map((it, i) => line(it, i, it.ytUrl ? `\n     ▶️ ${it.ytUrl}` : '')).join('\n')}`);
+  const isi = parts.length ? parts.join('\n\n') : 'Tidak ada jadwal produksi maupun tayang hari ini. 🙌';
+  return { count: prod.length + air.length, msg: `Halo ${uName}! 📋\n\nJadwal *${tgl}*:\n\n${isi}\n\n_- Penjaga Harapan CMS_` };
+}
+
+const _scWa = { mode: 'today', picked: new Set() };
+function scOpenWaModal() {
+  const users = (state.settings?.users || []).filter(u => u.phone);
+  if (!users.length) { toast('Belum ada user dengan nomor WA', 'error'); return; }
+  _scWa.picked = new Set([..._scWa.picked].filter(n => users.some(u => getUserName(u) === n)));
+  $('scWaModal')?.classList.remove('hidden');
+  scRenderWaModal();
+}
+function scCloseWaModal() { $('scWaModal')?.classList.add('hidden'); }
+function scWaSetMode(m) { _scWa.mode = m; scRenderWaModal(); }
+function scWaToggle(name, on) { if (on) _scWa.picked.add(name); else _scWa.picked.delete(name); scRenderWaModal(); }
+function scWaToggleAll(on) {
+  const users = (state.settings?.users || []).filter(u => u.phone);
+  _scWa.picked = on ? new Set(users.map(getUserName)) : new Set();
+  scRenderWaModal();
+}
+function scRenderWaModal() {
+  const body = $('scWaBody'), foot = $('scWaFoot');
+  if (!body || !foot) return;
+  const users = (state.settings?.users || []).filter(u => u.phone);
+  const today = scWaMsgToday('…');
+  const nAll  = (state.stockContents || []).length;
+  const first = [..._scWa.picked][0] || 'Nama';
+  const preview = _scWa.mode === 'today' ? scWaMsgToday(first).msg : (nAll ? scWaMsgAll(first) : 'Belum ada stok konten.');
+  const allOn = users.length && users.every(u => _scWa.picked.has(getUserName(u)));
+  body.innerHTML = `
+    <div class="scwa-sec">
+      <div class="scwa-lbl">Isi pesan</div>
+      <div class="scwa-modes">
+        <label class="scwa-mode${_scWa.mode === 'today' ? ' on' : ''}"><input type="radio" name="scWaMode" ${_scWa.mode === 'today' ? 'checked' : ''} onchange="scWaSetMode('today')">
+          <span><b>Jadwal hari ini</b><small>${today.count ? `${today.count} jadwal produksi/tayang` : 'Tidak ada jadwal hari ini'}</small></span></label>
+        <label class="scwa-mode${_scWa.mode === 'all' ? ' on' : ''}"><input type="radio" name="scWaMode" ${_scWa.mode === 'all' ? 'checked' : ''} onchange="scWaSetMode('all')">
+          <span><b>Semua stok</b><small>${nAll} item</small></span></label>
+      </div>
+    </div>
+    <div class="scwa-sec">
+      <div class="scwa-lbl">Penerima <span>${_scWa.picked.size} dipilih</span>
+        <label class="scwa-all"><input type="checkbox" ${allOn ? 'checked' : ''} onchange="scWaToggleAll(this.checked)"> Pilih semua</label></div>
+      <div class="scwa-users">${users.map(u => { const n = getUserName(u); return `
+        <label class="scwa-user${_scWa.picked.has(n) ? ' on' : ''}"><input type="checkbox" ${_scWa.picked.has(n) ? 'checked' : ''} onchange="scWaToggle('${esc(n).replace(/'/g, "\\'")}', this.checked)">${esc(n)}</label>`; }).join('')}</div>
+    </div>
+    <div class="scwa-sec">
+      <div class="scwa-lbl">Pratinjau${_scWa.picked.size > 1 ? ' <span>nama menyesuaikan tiap penerima</span>' : ''}</div>
+      <pre class="scwa-preview">${esc(preview)}</pre>
+    </div>
+    ${!getWaToken() && _scWa.picked.size > 1 ? '<div class="scwa-note">Token WA belum dipasang: pesan dibuka di WhatsApp satu per satu untuk tiap penerima.</div>' : ''}`;
+  const n = _scWa.picked.size;
+  foot.innerHTML = `<button type="button" class="btn-sm" onclick="scCloseWaModal()">Batal</button>
+    <button type="button" class="btn-sm gh-wa" id="scWaSendBtn" style="background:#25d366;color:#fff;border-color:#25d366" ${n && (_scWa.mode === 'today' || nAll) ? '' : 'disabled'} onclick="scSendWa()">Kirim ke ${n || '…'} orang</button>`;
+}
+
+async function scSendWa() {
+  const users = state.settings?.users || [];
+  const targets = [..._scWa.picked].map(n => users.find(u => getUserName(u) === n)).filter(u => u?.phone);
+  if (!targets.length) { toast('Pilih penerima terlebih dahulu', 'error'); return; }
+  const mode = _scWa.mode;
+  const build = name => mode === 'today' ? scWaMsgToday(name).msg : scWaMsgAll(name);
+  const btn = $('scWaSendBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Mengirim…'; }
+  let ok = 0;
+  const failed = [];
   if (getWaToken()) {
-    const result = await sendWaNotif(uObj.phone, msg);
-    if (result.ok) toast(`✅ Pesan terkirim ke ${uName}`, 'success');
+    for (const u of targets) {
+      const r = await sendWaNotif(u.phone, build(getUserName(u)));
+      if (r.ok) ok++; else failed.push(getUserName(u));
+    }
   } else {
-    const clean = uObj.phone.replace(/\D/g, '');
-    const num   = clean.startsWith('0') ? '62' + clean.slice(1) : clean;
-    window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank');
+    for (const u of targets) {
+      const clean = String(u.phone).replace(/\D/g, '');
+      const num   = clean.startsWith('0') ? '62' + clean.slice(1) : clean;
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(build(getUserName(u)))}`, '_blank');
+      ok++;
+    }
   }
-  await logActivity(currentUser(), 'Kirim WA Stock Contents', `ke ${uName} — ${items.length} item`);
+  const lbl = mode === 'today' ? 'jadwal hari ini' : 'semua stok';
+  if (ok) toast(`✅ ${lbl[0].toUpperCase() + lbl.slice(1)} dikirim ke ${ok} orang${failed.length ? ` — gagal: ${failed.join(', ')}` : ''}`, failed.length ? 'warn' : 'success', 6000);
+  else toast(`Gagal mengirim ke ${failed.join(', ')}`, 'error', 6000);
+  if (ok) {
+    scCloseWaModal();
+    await logActivity(currentUser(), 'Kirim WA Stock Contents', `${lbl} ke ${targets.map(getUserName).join(', ')}`);
+  } else if (btn) { btn.disabled = false; btn.textContent = `Kirim ke ${targets.length} orang`; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -5859,7 +5953,7 @@ const STAT_FIELD_DESC = {
   subsEOM:          'Total subscriber di akhir periode (End of Month) — angka kumulatif, bukan pertambahan.',
   subsGained:       'Pertambahan (atau penurunan) subscriber selama periode ini. Positif = bertambah, negatif = berkurang.',
   watchHours:       'Total jam tonton semua video dalam periode ini.',
-  impressions:      'Berapa kali thumbnail video ditampilkan kepada pengguna YouTube.',
+  impressions:      'Thumbnail impressions: berapa kali thumbnail video ditampilkan kepada pengguna YouTube (bukan ad impressions).',
   adImpressions:    'Jumlah tayangan iklan yang muncul di video channel ini.',
   avgViewsPerVideo: 'Rata-rata tayangan per video = Total Views ÷ Jumlah Video.',
   peakViews:        'Tayangan tertinggi dari satu video dalam periode ini.',
@@ -5890,7 +5984,8 @@ const STAT_FIELD_DESC = {
   totalLikes:       'Total likes/suka dari semua konten dalam periode ini.',
   totalComments:    'Total komentar dari semua konten dalam periode ini.',
   totalShares:      'Total konten yang dibagikan (share/retweet) oleh pengguna.',
-  totalEngagement:  'Total interaksi = Likes + Comments + Shares + Saves (tergantung platform).',
+  totalEngagement:  'Total interaksi = Likes + Comments + Shares (Facebook: Reactions; X: Likes + Replies + Retweets). Dihitung otomatis bila ketiganya diisi.',
+  totalReplies:     'Jumlah balasan (reply) pada postingan dalam periode ini.',
   erPct:            'Engagement Rate = Total Engagement ÷ Total Views × 100%. Mengukur seberapa aktif audiens berinteraksi.',
   // Twitter/X
   impressions:      'Berapa kali tweet ditampilkan ke pengguna di timeline atau pencarian.',
@@ -6499,6 +6594,7 @@ async function importMultiRowsDirectly(acctId, platId, rows) {
   state.analytics[acctId][storeKey] = [...existing, ...toAdd]
     .sort((a, b) => (a[rowKey]||'').localeCompare(b[rowKey]||''));
   if (isWeeklyData) rollupWeekly(acctId, platId);
+  applyAutoER(acctId, platId);   // Total Eng. & ER % dihitung ulang sebelum disimpan
   _setAnalyticsMeta(state.analytics, acctId, platId);
   state.shas.analytics = await window.db.writeData('analytics', state.analytics,
     `Import CSV: update ${toUpdate.length} + tambah ${toAdd.length} bulan ${platId}`);
@@ -6743,17 +6839,33 @@ function applyWeeklyFollowers(acctId, platId) {
 /* ── ER (Engagement Rate) otomatis ──────────────────────────────────────────
    ER % = Total Engagement ÷ Total Views × 100 (views = viewKey platform).
    Bila Total Engagement kosong, dijumlah dari likes/comments/shares/saves/reactions. */
-function calcEngagement(row) {
-  const te = +row.totalEngagement || 0;
-  if (te) return te;
-  return ['totalLikes','totalComments','totalShares','totalSaves','totalReactions']
-    .reduce((s, k) => s + (+row[k] || 0), 0);
+/* Interaksi = Likes + Comments + Shares di semua platform
+   (Facebook: Reactions sebagai likes; X: Likes + Replies + Retweets). Saves tidak dihitung.
+   Bila ketiga komponen ada → selalu dihitung dari komponen; bila tidak → pakai Total Eng. yang diisi. */
+const ENG_PARTS = {
+  youtube:   ['totalLikes', 'totalComments', 'totalShares'],
+  tiktok:    ['totalLikes', 'totalComments', 'totalShares'],
+  instagram: ['totalLikes', 'totalComments', 'totalShares'],
+  facebook:  ['totalReactions', 'totalComments', 'totalShares'],
+  twitter:   ['totalLikes', 'totalReplies', 'totalRetweets'],
+};
+const _hasVal = v => v !== undefined && v !== null && v !== '' && !isNaN(+v);
+function engFromParts(row, platId) {
+  const parts = ENG_PARTS[platId] || (row.totalReactions !== undefined ? ENG_PARTS.facebook : row.totalRetweets !== undefined ? ENG_PARTS.twitter : ENG_PARTS.youtube);
+  if (!row || !parts.every(k => _hasVal(row[k]))) return null;
+  return parts.reduce((s, k) => s + (+row[k] || 0), 0);
+}
+function calcEngagement(row, platId) {
+  if (!row) return 0;
+  const fp = engFromParts(row, platId);
+  if (fp !== null) return fp;
+  return +row.totalEngagement || 0;
 }
 function calcER(platId, row) {
   const platM = PLATFORM_FIELDS[platId];
   if (!platM || !row) return null;
   const views = +row[platM.viewKey] || 0;
-  const eng   = calcEngagement(row);
+  const eng   = calcEngagement(row, platId);
   if (!views || !eng) return null;
   return Math.round(eng / views * 10000) / 100;   // 2 desimal
 }
@@ -6761,6 +6873,8 @@ function calcER(platId, row) {
 function applyAutoER(acctId, platId) {
   ['', '_w'].forEach(sfx => {
     (state.analytics?.[acctId]?.[platId + sfx] || []).forEach(r => {
+      const fp = engFromParts(r, platId);   // Total Eng. selalu = Likes + Comments + Shares bila lengkap
+      if (fp !== null) r.totalEngagement = fp;
       const er = calcER(platId, r);
       if (er === null) delete r.erPct; else r.erPct = er;
     });
@@ -6922,16 +7036,18 @@ function renderStatChart() {
 
   // Bersihkan konten lama
   chartWrap.innerHTML = '<canvas id="statBarChart"></canvas>';
-  const metric = state.statChartMetric === 'followers' ? 'followers' : 'views';
+  const metric = state.statChartMetric === 'followers' ? 'followers'
+    : state.statChartMetric === 'retention' && platId === 'youtube' ? 'retention' : 'views';
 
   // Header row: toggle Bulanan/Mingguan + tombol expand
   const headerRow = document.createElement('div');
   headerRow.className = 'chart-view-toggle chart-fs-header';
   headerRow.innerHTML = `
-    <div class="stat-chart-ttl">${metric === 'followers' ? follLabel : 'Views'} per ${isWeekly ? 'minggu' : 'bulan'}<span>${esc(rangeLabel)}</span></div>
+    <div class="stat-chart-ttl">${metric === 'retention' ? 'Retention video panjang' : `${metric === 'followers' ? follLabel : 'Views'} per ${isWeekly ? 'minggu' : 'bulan'}`}<span>${metric === 'retention' ? 'terbit ' : ''}${esc(rangeLabel)}</span></div>
     <div class="stat-metric-seg" role="tablist" aria-label="Pilih grafik">
       <button role="tab" aria-selected="${metric==='views'}" class="${metric==='views'?'active':''}" onclick="setStatChartMetric('views')">Views</button>
       <button role="tab" aria-selected="${metric==='followers'}" class="${metric==='followers'?'active':''}" onclick="setStatChartMetric('followers')">${follLabel}</button>
+      ${platId === 'youtube' ? `<button role="tab" aria-selected="${metric==='retention'}" class="${metric==='retention'?'active':''}" onclick="setStatChartMetric('retention')" title="Audience retention video panjang (tanpa Shorts)">Retention</button>` : ''}
     </div>
     <button class="chart-expand-btn" id="chartExpandBtn" title="Perbesar / Perkecil">
       <svg class="icon-expand" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -6945,6 +7061,7 @@ function renderStatChart() {
   const barColor   = platM.color;
 
   if (window._statChart) { window._statChart.destroy(); window._statChart = null; }
+  if (window._retCurveChart) { window._retCurveChart.destroy(); window._retCurveChart = null; }
 
   const canvas = $('statBarChart');
   if (!canvas) return;
@@ -6966,7 +7083,7 @@ function renderStatChart() {
   const viewGrad = ctx.createLinearGradient(0, 0, 0, 320);
   viewGrad.addColorStop(0, 'rgba(99,102,241,.22)');
   viewGrad.addColorStop(1, 'rgba(99,102,241,0)');
-  window._statChart = new Chart(ctx, {
+  window._statChart = metric === 'retention' ? buildRetentionChart(ctx, chartWrap, acctId, displayRows, isWeekly, isMobile) : new Chart(ctx, {
     data: {
       labels,
       datasets: metric === 'followers' ? [
@@ -7114,8 +7231,7 @@ function renderStatChart() {
       window._statChart.options.scales.x.ticks.font     = { size: tickSize };
       window._statChart.options.scales.x.ticks.maxTicksLimit = maxTicks;
       window._statChart.options.scales.x.ticks.maxRotation   = isFs ? 30 : 45;
-      window._statChart.options.scales.yFoll.ticks.font = { size: tickSize };
-      window._statChart.options.scales.yView.ticks.font = { size: tickSize };
+      Object.entries(window._statChart.options.scales).forEach(([k, sc]) => { if (k !== 'x' && sc.ticks) sc.ticks.font = { size: tickSize }; });
       window._statChart.options.plugins.legend.labels.font = { size: legendSz };
       window._statChart.options.plugins.legend.labels.boxWidth = isFs ? 16 : 12;
       window._statChart.update('none');
@@ -7156,7 +7272,7 @@ function statKpiRangeHtml(platId, range, rows, isWeekly) {
   const sum = (rs, f) => rs.reduce((a, r) => a + (f(r) || 0), 0);
   const lastF = rs => { for (let i = rs.length - 1; i >= 0; i--) { const v = +rs[i][platM.followerKey] || 0; if (v) return v; } return 0; };
   const views = rs => sum(rs, r => +r[platM.viewKey] || 0);
-  const eng   = rs => sum(rs, r => calcEngagement(r));
+  const eng   = rs => sum(rs, r => calcEngagement(r, platId));
   const er    = rs => { const v = views(rs), e = eng(rs); return v && e ? Math.round(e / v * 10000) / 100 : null; };
   const before = rows.filter(r => (r[rk] || '') < (cur[0][rk] || ''));
   const fEnd = lastF(cur), fStart = lastF(before);
@@ -7195,7 +7311,7 @@ function statKpiHtml(platId, row, rows, isWeekly, picked) {
   const postKey = ['jmlPost', 'jmlVideo', 'totalPost'].find(k => keys.includes(k));
   const defs = [
     { label: 'Views',     get: r => +r[platM.viewKey] || 0, kind: 'pct' },
-    { label: 'Interaksi', get: r => calcEngagement(r),      kind: 'pct' },
+    { label: 'Interaksi', get: r => calcEngagement(r, platId), kind: 'pct' },
     { label: platId === 'youtube' ? 'Subscribers' : 'Followers', get: r => +r[platM.followerKey] || 0, kind: 'abs' },
     { label: 'ER',        get: r => calcER(platId, r),      kind: 'pt', fmt: v => v.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' },
     ...(postKey ? [{ label: 'Konten', get: r => +r[postKey] || 0, kind: 'pct' }] : []),
@@ -7221,7 +7337,7 @@ function statKpiHtml(platId, row, rows, isWeekly, picked) {
 }
 
 function setStatChartMetric(m) {
-  state.statChartMetric = m === 'followers' ? 'followers' : 'views';
+  state.statChartMetric = ['followers', 'retention'].includes(m) ? m : 'views';
   try { localStorage.setItem('cms_stat_metric', state.statChartMetric); } catch {}
   const fs = $('statChartWrap')?.classList.contains('fullscreen');
   renderStatChart();
@@ -7230,6 +7346,122 @@ function setStatChartMetric(m) {
     w?.classList.add('fullscreen'); $('statChartBackdrop')?.classList.add('active');
     requestAnimationFrame(() => requestAnimationFrame(() => window._statChart?.resize()));
   }
+}
+
+/* ── Retention video panjang YouTube (Audience retention tiap video) ──────────
+   Data: data/ytRetention.json → { [acct]: { updatedAt, pts:[% durasi], videos:[{ id, date, len, views, pct, avg, title, curve }] } }
+   (file terpisah, dimuat hanya saat tab Retention dibuka, agar analytics.json tetap ringan)
+   pct = rata-rata persentase ditonton, avg = rata-rata durasi tonton (detik),
+   curve = % penonton yang masih menonton di tiap titik pts (sejak video terbit). Diambil dari YouTube Studio. */
+const fmtDur = sec => { sec = Math.round(+sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + ':' + String(s).padStart(2, '0'); };
+function _retRangeOf(rows, isWeekly) {
+  if (!rows.length) return ['', ''];
+  if (!isWeekly) {
+    const last = rows[rows.length - 1].month, [y, m] = last.split('-').map(Number);
+    return [rows[0].month + '-01', scYmd(new Date(y, m, 0))];
+  }
+  const thu = wk => isoWeekThursday(wk);
+  const a = thu(rows[0].week), b = thu(rows[rows.length - 1].week);
+  if (!a || !b) return ['', ''];
+  a.setDate(a.getDate() - 3); b.setDate(b.getDate() + 3);
+  return [scYmd(a), scYmd(b)];
+}
+function loadYtRetention() {
+  if (state.ytRet !== undefined || state._ytRetLoading) return;
+  state._ytRetLoading = true;
+  Promise.resolve(window.db?.read?.('ytRetention')).then(r => { state.ytRet = (r?.data && typeof r.data === 'object') ? r.data : {}; })
+    .catch(() => { state.ytRet = {}; })
+    .finally(() => { state._ytRetLoading = false; if (state.statChartMetric === 'retention') renderStatChart(); });
+}
+function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
+  if (state.ytRet === undefined) {
+    loadYtRetention();
+    ctx.canvas.style.display = 'none';
+    const n = document.createElement('div'); n.className = 'stat-ret-note'; n.textContent = 'Memuat data retention…';
+    wrap.appendChild(n);
+    return null;
+  }
+  const R = state.ytRet?.[acctId];
+  const [from, to] = _retRangeOf(rows, isWeekly);
+  const vids = (R?.videos || []).filter(v => v.date >= from && v.date <= to && v.pct != null).sort((a, b) => a.date.localeCompare(b.date));
+  const note = document.createElement('div');
+  note.className = 'stat-ret-note';
+  if (!vids.length) {
+    note.innerHTML = R ? `Tidak ada video panjang yang terbit di periode ini.` : `Belum ada data retention untuk akun ini.`;
+    ctx.canvas.style.display = 'none';
+    wrap.appendChild(note);
+    return null;
+  }
+  const avgPct = vids.reduce((a, v) => a + v.pct, 0) / vids.length;
+  const fresh = d => (Date.now() - Date.parse(d)) / 864e5 < 7;
+  note.innerHTML = `${vids.length} video · rata-rata ditonton <b>${avgPct.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%</b>`
+    + (R.updatedAt ? ` · data per ${new Date(R.updatedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}` : '')
+    + ` · <span>klik batang untuk melihat kurva retensi</span>`;
+  wrap.appendChild(note);
+  const MN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
+  const lbl = v => { const [y, m, d] = v.date.split('-').map(Number); return `${d} ${MN[m - 1]}`; };
+  const color = v => v.pct >= avgPct ? 'rgba(22,163,74,.8)' : 'rgba(239,68,68,.75)';
+  const chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: vids.map(lbl),
+      datasets: [
+        { type: 'bar', label: 'Rata-rata ditonton (%)', data: vids.map(v => v.pct), backgroundColor: vids.map(color), borderRadius: 4, maxBarThickness: 28, order: 2 },
+        { type: 'line', label: `Rata-rata periode (${avgPct.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%)`, data: vids.map(() => Math.round(avgPct * 10) / 10),
+          borderColor: '#f59e0b', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false, order: 1 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true, aspectRatio: isMobile ? 1.8 : 2.5,
+      interaction: { mode: 'index', intersect: false },
+      onClick: (e, els) => { const el = els.find(x => x.datasetIndex === 0) || els[0]; if (el) showRetentionCurve(wrap, R, vids[el.index]); },
+      plugins: {
+        legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 12, usePointStyle: true, padding: 14, color: '#64748b', font: { size: isMobile ? 9 : 11, weight: '600' } } },
+        tooltip: {
+          backgroundColor: '#0f172a', titleColor: '#fff', bodyColor: '#e2e8f0', padding: 12, cornerRadius: 10,
+          filter: it => it.datasetIndex === 0,
+          callbacks: {
+            title: items => { const v = vids[items[0].dataIndex]; return v.title.length > 60 ? v.title.slice(0, 58) + '…' : v.title; },
+            label: it => { const v = vids[it.dataIndex]; return [
+              `Rata-rata ditonton: ${v.pct.toLocaleString('id-ID', { maximumFractionDigits: 1 })}% (${fmtDur(v.avg)} dari ${fmtDur(v.len)})`,
+              `Views: ${(+v.views || 0).toLocaleString('id-ID')} · terbit ${lbl(v)} ${v.date.slice(0, 4)}${fresh(v.date) ? ' · masih berjalan' : ''}`]; },
+          }
+        }
+      },
+      scales: {
+        y: { beginAtZero: true, suggestedMax: Math.min(100, Math.ceil(Math.max(...vids.map(v => v.pct)) / 10) * 10 + 10),
+          ticks: { callback: v => v + '%', font: { size: isMobile ? 8 : 10 }, maxTicksLimit: 6, color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,.15)' }, border: { display: false } },
+        x: { ticks: { font: { size: isMobile ? 8 : 10 }, color: '#64748b', maxRotation: 45, autoSkip: true, maxTicksLimit: isMobile ? 8 : 20 }, grid: { display: false }, border: { display: false } }
+      }
+    }
+  });
+  return chart;
+}
+function showRetentionCurve(wrap, R, v) {
+  let box = wrap.querySelector('.stat-ret-curve');
+  if (!box) { box = document.createElement('div'); box.className = 'stat-ret-curve'; wrap.appendChild(box); }
+  if (window._retCurveChart) { window._retCurveChart.destroy(); window._retCurveChart = null; }
+  if (!v.curve?.length) { box.innerHTML = `<div class="stat-ret-curve-head"><b>${esc(v.title)}</b></div><div class="stat-ret-note">Kurva retensi belum tersedia untuk video ini.</div>`; return; }
+  const pts = R.pts || [];
+  box.innerHTML = `<div class="stat-ret-curve-head">
+      <div><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a>
+      <span>Audience retention · durasi ${fmtDur(v.len)} · rata-rata ditonton ${fmtDur(v.avg)} (${v.pct.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%) · ${(+v.views || 0).toLocaleString('id-ID')} views</span></div>
+      <button type="button" class="stat-ret-close" aria-label="Tutup kurva" onclick="this.closest('.stat-ret-curve').remove(); window._retCurveChart?.destroy(); window._retCurveChart = null;">✕</button>
+    </div><canvas></canvas>`;
+  window._retCurveChart = new Chart(box.querySelector('canvas').getContext('2d'), {
+    type: 'line',
+    data: { labels: pts.map(p => fmtDur(v.len * p / 100)), datasets: [{ label: 'Penonton yang masih menonton', data: v.curve, borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,.12)', fill: true, tension: .3, pointRadius: 0, borderWidth: 2.5, spanGaps: true }] },
+    options: {
+      responsive: true, maintainAspectRatio: true, aspectRatio: window.innerWidth <= 640 ? 1.8 : 3,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0f172a', padding: 10, cornerRadius: 8,
+        callbacks: { title: it => `Menit ${it[0].label} (${pts[it[0].dataIndex]}% video)`, label: it => `${it.parsed.y.toLocaleString('id-ID', { maximumFractionDigits: 1 })}% penonton masih menonton (relatif terhadap awal video)` } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: x => x + '%', color: '#94a3b8', maxTicksLimit: 6 }, grid: { color: 'rgba(148,163,184,.15)' }, border: { display: false } },
+        x: { ticks: { color: '#64748b', maxTicksLimit: 10 }, grid: { display: false }, border: { display: false } } }
+    }
+  });
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 /* Rincian views per minggu untuk bulan yang sedang tampil (minggu → bulan Kamis-nya) */
@@ -9288,7 +9520,8 @@ async function saveAnalyticsEntry() {
     }
   });
   if (!hasAny) { toast('Isi minimal satu field', 'error'); return; }
-  // ER % dihitung otomatis, tidak dari isian
+  // Total Eng. = Likes + Comments + Shares bila ketiganya diisi; ER % dihitung otomatis
+  { const fp = engFromParts(entry, platId); if (fp !== null) entry.totalEngagement = fp; }
   delete entry.erPct;
   const er = calcER(platId, entry);
   if (er !== null) entry.erPct = er;
@@ -10632,6 +10865,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.setStatViewMode        = setStatViewMode;
   window.renderStockContents    = renderStockContents;
   window.scSendWa               = scSendWa;
+  Object.assign(window, { scOpenWaModal, scCloseWaModal, scWaSetMode, scWaToggle, scWaToggleAll });
   window.scShiftMonth           = scShiftMonth;
   window.scOpenModal            = scOpenModal;
   window.scOpenSlotPicker       = scOpenSlotPicker;
