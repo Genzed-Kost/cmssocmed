@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxsfmpv4n8x1p",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Jaga Asa — youtube — Mar 2026",
+    "timestamp": "2026-12-18T03:32:14.320Z"
+  },
+  {
     "id": "mxsfmdanc21c6",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-11-18T04:34:24.930Z"
-  },
-  {
-    "id": "mwlm9aiy8ifi7",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "Kirim WA Planner",
-    "target": "ke  — \"Petani dan Mahasiswa Bisa Menggugat Undang-Undang ke MK\" (Plan)",
-    "timestamp": "2026-11-18T04:23:39.658Z"
   }
 ]
