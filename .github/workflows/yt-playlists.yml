@@ -1,0 +1,39 @@
+name: Playlist YouTube untuk Retention (mingguan)
+
+# Tiap Senin pagi: baca ulang playlist (Podcast / Liputan / lainnya) channel Penjaga Harapan
+# & Jaga Asa, lalu tandai video di data/ytRetention.json supaya Top 5 retensi per kategori
+# ikut video baru. Data retensi (persen & kurva) tetap diambil dari YouTube Studio.
+on:
+  schedule:
+    - cron: '0 23 * * 0'   # Minggu 23:00 UTC = Senin 06:00 WIB
+  workflow_dispatch:
+
+concurrency:
+  group: yt-playlists
+  cancel-in-progress: false
+
+jobs:
+  playlists:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baca playlist & tandai video
+        run: python tools/yt-playlists.py
+      - name: Simpan ke repo
+        run: |
+          git config user.name  "cms-youtube[bot]"
+          git config user.email "cms-youtube[bot]@users.noreply.github.com"
+          git add data/ytRetention.json
+          if git diff --cached --quiet; then echo "Tidak ada perubahan"; exit 0; fi
+          git commit -m "Retention: perbarui playlist YouTube (bot)"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          exit 1

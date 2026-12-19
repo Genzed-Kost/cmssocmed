@@ -7063,6 +7063,7 @@ function renderStatChart() {
   if (window._statChart) { window._statChart.destroy(); window._statChart = null; }
   document.getElementById('retCurveModal')?.remove();
   if (window._retCurveChart) { window._retCurveChart.destroy(); window._retCurveChart = null; }
+  state._retAside = null;
 
   const canvas = $('statBarChart');
   if (!canvas) return;
@@ -7390,6 +7391,13 @@ function _retBaselines(all) {
     return { pct: _median(ok.map(v => v.pct)) || 1, avg: _median(ok.map(v => v.avg)) || 1, n: ok.length };
   });
 }
+// Kategori dari playlist YouTube (tools/yt-playlists.py): liputan > podcast > lain
+function _retCat(R, v) {
+  const P = R?.playlists || {}, ks = (v.pl || []).map(id => P[id]?.k);
+  return ks.includes('liputan') ? 'liputan' : ks.includes('podcast') ? 'podcast' : 'lain';
+}
+const RET_FILTERS = { long: 'Video > 5 mnt (tanpa liputan)', all: 'Semua video', podcast: 'Podcast saja', liputan: 'Liputan saja' };
+function setRetFilter(f) { state.retFilter = RET_FILTERS[f] ? f : 'long'; try { localStorage.setItem('cms_ret_filter', state.retFilter); } catch {} state.retQuery = ''; renderStatChart(); }
 function setRetUnit(u) { state.retUnit = u === 'min' ? 'min' : 'pct'; try { localStorage.setItem('cms_ret_unit', state.retUnit); } catch {} renderStatChart(); }
 function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
   if (state.ytRet === undefined) {
@@ -7402,12 +7410,27 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
   const R = state.ytRet?.[acctId];
   const [from, to] = _retRangeOf(rows, isWeekly);
   const base = _retBaselines(R?.videos || []);
-  const vids = (R?.videos || []).filter(v => v.date >= from && v.date <= to && v.pct != null).sort((a, b) => a.date.localeCompare(b.date))
-    .map(v => { const g = Math.max(0, _retGroupIdx(v.len)); return { ...v, g, rel: v.pct / base[g].pct, low: (+v.views || 0) < RET_MIN_VIEWS }; });
+  if (!state.retFilter) { try { state.retFilter = localStorage.getItem('cms_ret_filter') || 'long'; } catch { state.retFilter = 'long'; } }
+  if (!RET_FILTERS[state.retFilter]) state.retFilter = 'long';
+  const period = (R?.videos || []).filter(v => v.date >= from && v.date <= to && v.pct != null).sort((a, b) => a.date.localeCompare(b.date))
+    .map(v => { const g = Math.max(0, _retGroupIdx(v.len)); return { ...v, g, cat: _retCat(R, v), rel: v.pct / base[g].pct, low: (+v.views || 0) < RET_MIN_VIEWS }; });
+  state._retAside = R ? { acctId, R, base, vids: period, wrap } : null;
+  const flt = state.retFilter;
+  const vids = period.filter(v => flt === 'all' ? true : flt === 'long' ? v.len >= 300 && v.cat !== 'liputan' : v.cat === flt);
+  // Baris pilihan video + pencarian (di bawah tombol Views / Subscribers / Retention)
+  if (R) {
+    const bar = document.createElement('div');
+    bar.className = 'ret-tools';
+    bar.innerHTML = `<select class="ret-filter" aria-label="Pilih video">${Object.entries(RET_FILTERS).map(([k, l]) => `<option value="${k}"${k === flt ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <div class="ret-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+        <input type="search" placeholder="Cari judul video…" aria-label="Cari judul video" autocomplete="off"><ul class="ret-search-res" hidden></ul></div>`;
+    bar.querySelector('.ret-filter').onchange = e => setRetFilter(e.target.value);
+    wrap.insertBefore(bar, ctx.canvas);
+  }
   const note = document.createElement('div');
   note.className = 'stat-ret-note';
   if (!vids.length) {
-    note.innerHTML = R ? `Tidak ada video panjang yang terbit di periode ini.` : `Belum ada data retention untuk akun ini.`;
+    note.innerHTML = R ? `Tidak ada video (${RET_FILTERS[flt].toLowerCase()}) yang terbit di periode ini.` : `Belum ada data retention untuk akun ini.`;
     ctx.canvas.style.display = 'none';
     wrap.appendChild(note);
     return null;
@@ -7427,7 +7450,7 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
   const fresh = d => (Date.now() - Date.parse(d)) / 864e5 < 7;
   const val = v => isMin ? Math.round(v.avg / 6) / 10 : v.pct;
   const ref = v => isMin ? Math.round(base[v.g].avg / 6) / 10 : Math.round(base[v.g].pct * 10) / 10;
-  const color = v => v.low ? 'rgba(148,163,184,.45)' : v.rel >= 1 ? 'rgba(22,163,74,.8)' : 'rgba(239,68,68,.75)';
+  const color = (v, dim) => dim ? 'rgba(148,163,184,.18)' : v.low ? 'rgba(148,163,184,.45)' : v.rel >= 1 ? 'rgba(22,163,74,.8)' : 'rgba(239,68,68,.75)';
   const unit = isMin ? ' mnt' : '%';
   const relTxt = v => `${nf(v.rel)}× rata-rata video ${RET_GROUPS[v.g][2]}`;
   const chart = new Chart(ctx, {
@@ -7435,7 +7458,7 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
     data: {
       labels: vids.map(lbl),
       datasets: [
-        { type: 'bar', label: isMin ? 'Rata-rata ditonton (menit)' : 'Rata-rata ditonton (%)', data: vids.map(val), backgroundColor: vids.map(color), borderRadius: 4, maxBarThickness: 28, order: 2 },
+        { type: 'bar', label: isMin ? 'Rata-rata ditonton (menit)' : 'Rata-rata ditonton (%)', data: vids.map(val), backgroundColor: vids.map(v => color(v)), borderRadius: 4, maxBarThickness: 28, order: 2 },
         { type: 'line', label: 'Rata-rata video sedurasi', data: vids.map(ref), showLine: false,
           pointStyle: 'line', pointRadius: Math.max(4, Math.min(12, 300 / vids.length)), pointHoverRadius: Math.max(4, Math.min(12, 300 / vids.length)),
           borderColor: '#f59e0b', backgroundColor: '#f59e0b', pointBorderWidth: 3, order: 1 },
@@ -7466,20 +7489,28 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
       }
     }
   });
-  // Top 5 retensi terbaik periode ini (skor relatif, views ≥ RET_MIN_VIEWS)
-  const top = vids.filter(v => !v.low).sort((a, b) => b.rel - a.rel).slice(0, 5);
-  if (top.length) {
-    const box = document.createElement('div');
-    box.className = 'ret-top5';
-    box.innerHTML = `<div class="ret-top5-head"><b>Top ${top.length} retensi terbaik</b><span>dibanding video sedurasi · min. ${nf(RET_MIN_VIEWS, 0)} views</span></div>
-      <ol>${top.map((v, i) => `<li><button type="button" data-i="${vids.indexOf(v)}" title="Lihat kurva retensi">
-        <span class="ret-top5-thumb"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span class="ret-top5-rank">${i + 1}</span><span class="ret-top5-len">${fmtDur(v.len)}</span></span>
-        <span class="ret-top5-body"><span class="ret-top5-ttl">${esc(v.title)}</span>
-          <span class="ret-top5-score">${nf(v.rel)}×<small>rata-rata video ${RET_GROUPS[v.g][2]}</small></span>
-          <span class="ret-top5-meta">${nf(v.pct)}% ditonton · ${fmtDur(v.avg)} · ${(+v.views || 0).toLocaleString('id-ID')} views · ${lbl(v)}</span></span>
-      </button></li>`).join('')}</ol>`;
-    box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => showRetentionCurve(wrap, R, vids[+b.dataset.i]));
-    wrap.appendChild(box);
+  // Pencarian: batang yang tak cocok dipudarkan, hasil bisa diklik untuk membuka kurva
+  const inp = wrap.querySelector('.ret-search input'), res = wrap.querySelector('.ret-search-res');
+  if (inp) {
+    const norm = t => String(t || '').toLowerCase();
+    const run = () => {
+      const q = norm(inp.value.trim());
+      state.retQuery = inp.value;
+      const hit = q ? period.filter(v => norm(v.title).includes(q)) : [];
+      chart.data.datasets[0].backgroundColor = vids.map(v => color(v, q && !norm(v.title).includes(q)));
+      chart.update('none');
+      if (!q) { res.hidden = true; res.innerHTML = ''; return; }
+      res.hidden = false;
+      res.innerHTML = hit.length ? hit.slice(0, 8).map(v => `<li><button type="button" data-id="${esc(v.id)}">
+          <span class="ret-sr-ttl">${esc(v.title)}</span>
+          <span class="ret-sr-meta">${nf(v.pct)}% · ${fmtDur(v.avg)} dari ${fmtDur(v.len)}${v.low ? '' : ` · <b class="${v.rel >= 1 ? 'up' : 'down'}">${nf(v.rel)}×</b>`} · ${lbl(v)}</span></button></li>`).join('')
+        + (hit.length > 8 ? `<li class="ret-sr-more">+${hit.length - 8} video lagi — perjelas kata kunci</li>` : '')
+        : `<li class="ret-sr-more">Tidak ada judul yang cocok di periode ini</li>`;
+      res.querySelectorAll('button[data-id]').forEach(b => b.onclick = () => showRetentionCurve(wrap, R, period.find(v => v.id === b.dataset.id)));
+    };
+    inp.addEventListener('input', run);
+    inp.addEventListener('keydown', e => { if (e.key === 'Escape' && inp.value) { e.stopPropagation(); inp.value = ''; run(); } });
+    if (state.retQuery) { inp.value = state.retQuery; run(); }
   }
   return chart;
 }
@@ -7530,10 +7561,45 @@ function showRetentionCurve(wrap, R, v) {
 window.setRetUnit = setRetUnit;
 window.closeRetentionCurve = closeRetentionCurve;
 
+/* Top 5 retensi terbaik per kategori playlist — tampil di kartu samping grafik saat tab Retention */
+const RET_CATS = [['podcast', 'Podcast'], ['liputan', 'Liputan'], ['lain', 'Lainnya']];
+function setRetTopCat(c) { state.retTopCat = c; renderRetAside($('statWeekCard')); }
+function renderRetAside(card) {
+  const A = state._retAside;
+  if (!card || !A) return false;
+  const nf = (x, d = 1) => x.toLocaleString('id-ID', { maximumFractionDigits: d });
+  const MN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
+  const lbl = v => { const [y, m, d] = v.date.split('-').map(Number); return `${d} ${MN[m - 1]} ${String(y).slice(2)}`; };
+  const groups = RET_CATS.map(([k, l]) => ({ k, l, list: A.vids.filter(v => v.cat === k && !v.low).sort((a, b) => b.rel - a.rel).slice(0, 5) }))
+    .filter(g => g.list.length);
+  card.classList.remove('hidden');
+  card.classList.add('ret-aside');
+  if (!groups.length) { card.innerHTML = `<div class="stat-week-title">Top 5 retensi terbaik</div><div class="stat-week-note">Belum ada video dengan minimal ${nf(RET_MIN_VIEWS, 0)} views di periode ini.</div>`; return true; }
+  const cur = groups.find(g => g.k === state.retTopCat) || groups[0];
+  const P = A.R.playlists || {};
+  const plOf = v => (v.pl || []).map(id => P[id]).find(p => p && p.k === v.cat)?.t || '';
+  card.innerHTML = `
+    <div class="stat-week-title">Top 5 retensi terbaik</div>
+    <div class="stat-week-sub">dibanding video sedurasi · min. ${nf(RET_MIN_VIEWS, 0)} views</div>
+    ${groups.length > 1 ? `<div class="ret-cat-seg" role="tablist">${groups.map(g => `<button role="tab" aria-selected="${g === cur}" class="${g === cur ? 'active' : ''}" onclick="setRetTopCat('${g.k}')">${g.l}</button>`).join('')}</div>` : `<div class="ret-cat-one">${cur.l}</div>`}
+    <ol class="ret-rank">${cur.list.map((v, i) => `<li><button type="button" data-id="${esc(v.id)}" title="Lihat kurva retensi">
+      <span class="ret-rank-thumb"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span class="ret-rank-no">${i + 1}</span><span class="ret-rank-len">${fmtDur(v.len)}</span></span>
+      <span class="ret-rank-body"><span class="ret-rank-ttl">${esc(v.title)}</span>
+        <span class="ret-rank-score"><b>${nf(v.rel)}×</b> rata-rata video ${RET_GROUPS[v.g][2]}</span>
+        <span class="ret-rank-meta">${nf(v.pct)}% · ${fmtDur(v.avg)} · ${(+v.views || 0).toLocaleString('id-ID')} views · ${lbl(v)}${plOf(v) ? ` · ${esc(plOf(v))}` : ''}</span></span>
+    </button></li>`).join('')}</ol>`;
+  card.querySelectorAll('button[data-id]').forEach(b => b.onclick = () => showRetentionCurve(A.wrap, A.R, A.vids.find(v => v.id === b.dataset.id)));
+  return true;
+}
+window.setRetTopCat = setRetTopCat;
+window.setRetFilter = setRetFilter;
+
 /* Rincian views per minggu untuk bulan yang sedang tampil (minggu → bulan Kamis-nya) */
 function renderStatWeekCard(acctId, platId, month) {
   const card = $('statWeekCard');
   if (!card) return;
+  card.classList.remove('ret-aside');
+  if (state.statChartMetric === 'retention' && platId === 'youtube' && renderRetAside(card)) return;
   const platM = PLATFORM_FIELDS[platId];
   const weeks = month && platM ? (state.analytics?.[acctId]?.[platId + '_w'] || [])
     .filter(w => weekMonthKey(w.week) === month)

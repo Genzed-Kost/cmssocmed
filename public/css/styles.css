@@ -4378,24 +4378,48 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
 #page-statistics .ret-unit-seg { display: inline-flex; background: var(--bg, #f1f5f9); border-radius: 999px; padding: 2px; margin-right: 8px; vertical-align: middle; }
 #page-statistics .ret-unit-seg button { border: 0; background: transparent; font: inherit; font-size: .72rem; font-weight: 600; color: var(--muted); padding: 3px 10px; border-radius: 999px; cursor: pointer; }
 #page-statistics .ret-unit-seg button.active { background: var(--surface, #fff); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
-/* Top 5 retensi */
-#page-statistics .ret-top5 { margin: 14px 4px 2px; }
-#page-statistics .ret-top5-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 10px; font-size: .86rem; }
-#page-statistics .ret-top5-head span { font-size: .72rem; color: var(--muted); }
-#page-statistics .ret-top5 ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 12px; }
-#page-statistics .ret-top5 li button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; width: 100%; cursor: pointer; }
-#page-statistics .ret-top5-thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #e2e8f0; transition: box-shadow .15s; }
-#page-statistics .ret-top5 li button:hover .ret-top5-thumb, #page-statistics .ret-top5 li button:focus-visible .ret-top5-thumb { box-shadow: 0 0 0 2px #16a34a; }
-#page-statistics .ret-top5-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-#page-statistics .ret-top5-rank { position: absolute; top: 6px; left: 6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 6px; background: rgba(0,0,0,.72); color: #fff; font-size: .72rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-#page-statistics .ret-top5-len { position: absolute; right: 6px; bottom: 6px; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,.78); color: #fff; font-size: .68rem; font-weight: 600; }
-#page-statistics .ret-top5-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-#page-statistics .ret-top5-ttl { font-size: .8rem; font-weight: 700; color: var(--text); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#page-statistics .ret-top5-score { font-size: .95rem; font-weight: 800; color: #16a34a; }
-#page-statistics .ret-top5-score small { font-size: .68rem; font-weight: 600; color: var(--muted); margin-left: 4px; }
-#page-statistics .ret-top5-meta { font-size: .7rem; color: var(--muted); line-height: 1.35; }
-@media (max-width: 900px) { #page-statistics .ret-top5 ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) { #page-statistics .ret-top5 ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Retention: pilihan video + pencarian */
+#page-statistics .ret-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+#page-statistics .ret-filter { height: 34px; border: 1px solid var(--bd); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: .78rem; font-weight: 600; padding: 0 10px; max-width: 100%; }
+#page-statistics .ret-search { position: relative; flex: 1 1 220px; min-width: 0; display: flex; align-items: center; }
+#page-statistics .ret-search svg { position: absolute; left: 10px; color: var(--muted); pointer-events: none; }
+#page-statistics .ret-search input { width: 100%; height: 34px; border: 1px solid var(--bd); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: .8rem; padding: 0 10px 0 30px; }
+#page-statistics .ret-search input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
+#page-statistics .ret-search-res { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20; list-style: none; margin: 0; padding: 4px; background: var(--surface); border: 1px solid var(--bd); border-radius: 12px; box-shadow: 0 12px 30px rgba(15,23,42,.16); max-height: 320px; overflow: auto; }
+#page-statistics .ret-search-res button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+#page-statistics .ret-search-res button:hover, #page-statistics .ret-search-res button:focus-visible { background: var(--hover, #f1f5f9); }
+#page-statistics .ret-sr-ttl { font-size: .8rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#page-statistics .ret-sr-meta { font-size: .7rem; color: var(--muted); }
+#page-statistics .ret-sr-meta b.up { color: #16a34a; } #page-statistics .ret-sr-meta b.down { color: #dc2626; }
+#page-statistics .ret-sr-more { font-size: .72rem; color: var(--muted); padding: 8px 10px; }
+/* Kartu samping: Top 5 retensi per kategori */
+.stat-week-card.ret-aside { gap: 10px; flex-basis: 300px; }
+.ret-cat-seg { display: flex; background: var(--hover, #f1f5f9); border-radius: 9px; padding: 3px; gap: 2px; }
+.ret-cat-seg button { flex: 1; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .74rem; font-weight: 600; padding: 5px 8px; border-radius: 7px; cursor: pointer; }
+.ret-cat-seg button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+.ret-cat-one { font-size: .74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.ret-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ret-rank button { all: unset; box-sizing: border-box; display: flex; gap: 10px; width: 100%; cursor: pointer; border-radius: 10px; }
+.ret-rank button:hover .ret-rank-thumb, .ret-rank button:focus-visible .ret-rank-thumb { box-shadow: 0 0 0 2px #16a34a; }
+.ret-rank-thumb { position: relative; flex: 0 0 112px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #e2e8f0; transition: box-shadow .15s; align-self: flex-start; }
+.ret-rank-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ret-rank-no { position: absolute; top: 4px; left: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 5px; background: rgba(0,0,0,.72); color: #fff; font-size: .68rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.ret-rank-len { position: absolute; right: 4px; bottom: 4px; padding: 0 4px; border-radius: 4px; background: rgba(0,0,0,.78); color: #fff; font-size: .62rem; font-weight: 600; }
+.ret-rank-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ret-rank-ttl { font-size: .76rem; font-weight: 700; color: var(--text); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ret-rank-score { font-size: .68rem; color: var(--muted); } .ret-rank-score b { font-size: .82rem; color: #16a34a; font-weight: 800; }
+.ret-rank-meta { font-size: .66rem; color: var(--muted); line-height: 1.35; }
+/* Grafik di HP */
+@media (max-width: 640px) {
+  #page-statistics .chart-fs-header { flex-wrap: wrap; row-gap: 8px; }
+  #page-statistics .chart-fs-header .stat-chart-ttl { flex: 1 1 auto; min-width: 0; }
+  #page-statistics .chart-fs-header .stat-metric-seg { order: 3; flex: 1 0 100%; margin: 0; }
+  #page-statistics .chart-fs-header .stat-metric-seg button { flex: 1; padding: 6px 4px; }
+  #page-statistics .ret-filter { flex: 1 0 100%; }
+  #page-statistics .ret-search { flex-basis: 100%; }
+  .stat-week-card, .stat-week-card.ret-aside { padding: 14px; flex-basis: 100%; }
+  .ret-rank-thumb { flex-basis: 104px; }
+}
 /* Popup kurva Audience retention */
 .ret-curve-modal { position: fixed; inset: 0; z-index: 10050; display: flex; align-items: center; justify-content: center; padding: 16px;
   background: rgba(15, 23, 42, .55); backdrop-filter: blur(3px); animation: retFadeIn .2s ease-out; }
