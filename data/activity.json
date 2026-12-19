@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxv1ydcjp22rq",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-19T23:32:41.875Z"
+  },
+  {
     "id": "mxunh4v6092cw",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan TikTok — 9-15 Nov '26",
     "timestamp": "2026-11-18T09:03:37.867Z"
-  },
-  {
-    "id": "mwlw3yog68nxc",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "update statistik",
-    "target": "Penjaga Harapan TikTok — 5-11 Okt '26",
-    "timestamp": "2026-11-18T08:59:27.184Z"
   }
 ]
