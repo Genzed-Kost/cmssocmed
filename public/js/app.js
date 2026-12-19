@@ -6815,24 +6815,31 @@ function statFields(platId, weekly) {
   return platM.fields.map(f => weekly && f.weeklyAuto ? { ...f, calcKind: f.weeklyAuto } : f);
 }
 /* Followers mingguan: angka yang diisi / diimpor (mis. dari Business Suite) SELALU dipakai.
-   Hanya minggu yang Followers-nya kosong diperkirakan = followers minggu sebelumnya + Follows
-   minggu ini, ditandai r._fEst. (Follows = follow baru, belum dikurangi unfollow — jadi
-   perkiraan ini cenderung lebih tinggi dari angka asli; jangan dipakai menimpa angka asli.) */
+   Minggu yang Followers-nya kosong diperkirakan dengan interpolasi lurus antara angka asli
+   minggu sebelum & sesudahnya (ditandai r._fEst). Tidak memakai "Follows"/Followers Gained:
+   di Meta angka itu follow baru kotor (belum dikurangi unfollow) sehingga perkiraannya selalu
+   kelewat tinggi. Minggu tanpa angka asli sesudahnya dibiarkan kosong. */
 function prevWeekFollowers(rows, week, fk) {
-  return (rows || []).filter(r => (r.week || '') < week && +r[fk])
+  return (rows || []).filter(r => (r.week || '') < week && +r[fk] && !r._fEst)
     .sort((a, b) => a.week.localeCompare(b.week)).pop() || null;
+}
+function nextWeekFollowers(rows, week, fk) {
+  return (rows || []).filter(r => (r.week || '') > week && +r[fk] && !r._fEst)
+    .sort((a, b) => a.week.localeCompare(b.week))[0] || null;
 }
 function applyWeeklyFollowers(acctId, platId) {
   const platM = PLATFORM_FIELDS[platId];
   const rows  = state.analytics?.[acctId]?.[platId + '_w'];
   if (!platM?.fields.some(f => f.weeklyAuto === 'cum') || !Array.isArray(rows)) return;
   const fk = platM.followerKey;
-  rows.slice().sort((a, b) => (a.week || '').localeCompare(b.week || '')).forEach(r => {
+  const dayOf = wk => { const t = isoWeekThursday(wk); return t ? t.getTime() / 864e5 : null; };
+  rows.forEach(r => {
     if (!r._fEst && !_isEmptyVal(r[fk])) return;          // angka asli → jangan diubah
-    const prev = prevWeekFollowers(rows, r.week || '', fk);
-    const gain = r.followersGained;
-    if (prev && gain !== undefined && gain !== null && gain !== '' && !isNaN(+gain)) { r[fk] = +prev[fk] + +gain; r._fEst = true; }
-    else { delete r[fk]; delete r._fEst; }
+    const a = prevWeekFollowers(rows, r.week || '', fk), b = nextWeekFollowers(rows, r.week || '', fk);
+    const ta = a && dayOf(a.week), tb = b && dayOf(b.week), t = dayOf(r.week || '');
+    if (a && b && ta != null && tb != null && t != null && tb > ta) {
+      r[fk] = Math.round(+a[fk] + (+b[fk] - +a[fk]) * (t - ta) / (tb - ta)); r._fEst = true;
+    } else { delete r[fk]; delete r._fEst; }
   });
 }
 
@@ -7268,7 +7275,12 @@ function statKpiRangeHtml(platId, range, rows, isWeekly) {
   const cur = range?.rows || [];
   if (!platM || !cur.length) return '';
   const rk = isWeekly ? 'week' : 'month';
-  const prev = (range.prevRows || []).length === cur.length ? range.prevRows : null;   // pembanding hanya jika sepanjang periode
+  // Periode berjalan (angka belum penuh) tidak ikut dibandingkan: bagian lengkapnya saja vs periode
+  // sebelumnya yang sama panjang — supaya tidak tampak "turun" hanya karena bulan/minggu belum selesai
+  const isRunning = r => isWeekly ? r[rk] === dateToISOWeek(new Date()) : r[rk] === getCurrentYM();
+  const cmpCur = cur.length > 1 && isRunning(cur[cur.length - 1]) ? cur.slice(0, -1) : cur;
+  const prevAll = rows.filter(r => (r[rk] || '') < (cur[0][rk] || ''));
+  const prev = prevAll.length >= cmpCur.length ? prevAll.slice(-cmpCur.length) : null;   // pembanding hanya jika sepanjang periode
   const keys = platM.fields.map(f => f.key);
   const postKey = ['jmlPost', 'jmlVideo', 'totalPost'].find(k => keys.includes(k));
   const sum = (rs, f) => rs.reduce((a, r) => a + (f(r) || 0), 0);
@@ -7280,21 +7292,21 @@ function statKpiRangeHtml(platId, range, rows, isWeekly) {
   const fEnd = lastF(cur), fStart = lastF(before);
   const n = cur.length, unit = isWeekly ? 'minggu' : 'bulan';
   const pct = (v, pv) => `${Math.abs((v - pv) / pv * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`;
-  const cmp = `vs ${n} ${unit} sebelumnya`;
+  const cmp = cmpCur.length < n ? `${cmpCur.length} ${unit} lengkap vs ${cmpCur.length} ${unit} sebelumnya` : `vs ${n} ${unit} sebelumnya`;
   const trend = (up, txt, sub) => `<span class="stat-kpi-trend ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${txt} <span>${esc(sub)}</span></span>`;
   const none = `<span class="stat-kpi-trend none">belum ada data ${n} ${unit} sebelumnya</span>`;
   const card = (label, v, fmt, tr) => `<div class="stat-kpi"><span class="stat-kpi-lbl">${label}</span><span class="stat-kpi-val">${v === null || (!v && fmt !== 'pt') ? '—' : fmt === 'pt' ? v.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : v.toLocaleString('id-ID')}</span>${tr}</div>`;
-  const pctCard = (label, f) => { const v = f(cur), pv = prev ? f(prev) : 0;
-    return card(label, v, '', v && pv ? trend(v >= pv, pct(v, pv), cmp) : none); };
-  const erV = er(cur), erP = prev ? er(prev) : null;
+  const pctCard = (label, f) => { const v = f(cur), vc = f(cmpCur), pv = prev ? f(prev) : 0;
+    return card(label, v, '', vc && pv ? trend(vc >= pv, pct(vc, pv), cmp) : none); };
+  const erV = er(cur), erC = er(cmpCur), erP = prev ? er(prev) : null;
   const cards = [
     pctCard('Views', views),
     pctCard('Interaksi', eng),
     card(`${platId === 'youtube' ? 'Subscribers' : 'Followers'}`, fEnd || null, '',
       fEnd && fStart ? trend(fEnd >= fStart, `${Math.abs(fEnd - fStart).toLocaleString('id-ID')} bersih`, 'selama periode')
         : `<span class="stat-kpi-trend none">angka akhir periode</span>`),
-    card('ER', erV, 'pt', erV !== null && erP !== null
-      ? trend(erV >= erP, `${Math.abs(erV - erP).toLocaleString('id-ID', { maximumFractionDigits: 2 })} poin`, cmp) : none),
+    card('ER', erV, 'pt', erC !== null && erP !== null
+      ? trend(erC >= erP, `${Math.abs(erC - erP).toLocaleString('id-ID', { maximumFractionDigits: 2 })} poin`, cmp) : none),
     ...(postKey ? [pctCard('Konten', rs => sum(rs, r => +r[postKey] || 0))] : []),
   ].join('');
   const running = cur.some(r => isWeekly ? r.week === dateToISOWeek(new Date()) : r.month === getCurrentYM());
@@ -7318,7 +7330,36 @@ function statKpiHtml(platId, row, rows, isWeekly, picked) {
     { label: 'ER',        get: r => calcER(platId, r),      kind: 'pt', fmt: v => v.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' },
     ...(postKey ? [{ label: 'Konten', get: r => +r[postKey] || 0, kind: 'pct' }] : []),
   ];
+  // Bulan berjalan: angka belum penuh → dibanding jumlah minggu yang sama di awal bulan sebelumnya
+  // (dari Data Mingguan). Tanpa data mingguan, Views/Interaksi/ER/Konten tidak dibandingkan dulu.
+  let pace = null;
+  const wkPart = !isWeekly && /^(\d+)\/(\d+)$/.test(row._weeks || '') && +RegExp.$1 < +RegExp.$2 ? row._weeks : '';   // bulan dari mingguan yang belum lengkap
+  if (!isWeekly && prev && (row.month === getCurrentYM() || wkPart)) {
+    const wk = (state.analytics?.[state.statActiveAcct]?.[platId + '_w'] || []).slice().sort((a, b) => (a.week || '').localeCompare(b.week || ''));
+    const cw = wk.filter(w => weekMonthKey(w.week) === row.month);
+    const pw = wk.filter(w => weekMonthKey(w.week) === prev.month).slice(0, cw.length);
+    const agg = ws => { const o = {}; ws.forEach(w => Object.entries(w).forEach(([k, x]) => { if (k !== 'week' && !k.startsWith('_') && _hasVal(x)) o[k] = (o[k] || 0) + +x; })); return o; };
+    pace = cw.length && pw.length === cw.length
+      ? { cur: agg(cw), prev: agg(pw), lbl: `${cw.length} minggu pertama ${prevLbl}` }
+      : { none: true };
+  }
   const cards = defs.map(d => {
+    if (pace && d.kind !== 'abs') {
+      const v = d.get(row);
+      const has = v !== null && v !== undefined && !(d.kind !== 'pt' && !v);
+      const val = !has ? '—' : d.fmt ? d.fmt(v) : v.toLocaleString('id-ID');
+      let trend = `<span class="stat-kpi-trend none">${wkPart ? 'bulan belum lengkap' : 'bulan berjalan'} — dibandingkan setelah ada data mingguan</span>`;
+      if (!pace.none) {
+        const c = d.get(pace.cur), pv = d.get(pace.prev);
+        if (c !== null && pv) {
+          const diff = c - pv, up = diff >= 0;
+          const txt = d.kind === 'pt' ? `${Math.abs(diff).toLocaleString('id-ID', { maximumFractionDigits: 2 })} poin`
+            : `${Math.abs(diff / pv * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`;
+          trend = `<span class="stat-kpi-trend ${up ? 'up' : 'down'}" title="Data mingguan: minggu yang sudah masuk bulan ini vs minggu yang sama di awal bulan lalu">${up ? '▲' : '▼'} ${txt} <span>vs ${esc(pace.lbl)}</span></span>`;
+        }
+      }
+      return `<div class="stat-kpi${picked ? ' picked' : ''}"><span class="stat-kpi-lbl">${d.label}</span><span class="stat-kpi-val">${val}</span>${trend}</div>`;
+    }
     const v = d.get(row), pv = prev ? d.get(prev) : null;
     const has = v !== null && v !== undefined && !(d.kind !== 'pt' && !v);
     const val = !has ? '—' : d.fmt ? d.fmt(v) : v.toLocaleString('id-ID');
@@ -7334,7 +7375,8 @@ function statKpiHtml(platId, row, rows, isWeekly, picked) {
     return `<div class="stat-kpi${picked ? ' picked' : ''}"><span class="stat-kpi-lbl">${d.label}</span><span class="stat-kpi-val"${exact}>${val}</span>${trend}</div>`;
   }).join('');
   const running = isWeekly ? row.week === dateToISOWeek(new Date()) : row.month === getCurrentYM();
-  return `<div class="stat-kpi-head">${picked ? 'Dipilih dari grafik: ' : ''}<b>${esc(fmtP(row[rk] || ''))}</b>${running ? ` · <span class="stat-kpi-run">${isWeekly ? 'minggu' : 'bulan'} berjalan, angka belum penuh</span>` : ''}${picked ? ' · <button type="button" class="stat-kpi-reset" onclick="renderStatChart()">kembali ke periode</button>' : ''}</div>
+  const stale = !picked && !isWeekly && $('statPeriodSel')?.value === '1' && row.month !== getCurrentYM();
+  return `<div class="stat-kpi-head">${picked ? 'Dipilih dari grafik: ' : ''}<b>${esc(fmtP(row[rk] || ''))}</b>${running ? ` · <span class="stat-kpi-run">${isWeekly ? 'minggu' : 'bulan'} berjalan, angka belum penuh</span>` : ''}${!running && wkPart ? ` · <span class="stat-kpi-run">data mingguan baru ${esc(wkPart.replace('/', ' dari '))} minggu</span>` : ''}${stale ? ` · <span class="stat-kpi-run">data ${esc(fmtMonth(getCurrentYM()))} belum diisi — menampilkan bulan terakhir yang ada</span>` : ''}${picked ? ' · <button type="button" class="stat-kpi-reset" onclick="renderStatChart()">kembali ke periode</button>' : ''}</div>
     <div class="stat-kpi-row">${cards}</div>`;
 }
 
@@ -7661,7 +7703,7 @@ function renderStatDataTable(acctId, platId, rows) {
         return `<td class="stat-td-wk" title="Otomatis dari Data Mingguan">${fmtStatVal(val, f.fmt)}</td>`;
       }
       if (f.calcKind === 'cum' && r._fEst && !empty) {
-        return `<td class="stat-td-calc" title="Perkiraan (Followers minggu ini belum diisi): followers minggu sebelumnya + Follows. Isi angka asli dari Insights agar akurat.">≈ ${fmtStatVal(val, f.fmt)}</td>`;
+        return `<td class="stat-td-calc" title="Perkiraan (Followers minggu ini belum diisi): di antara angka asli minggu sebelum & sesudahnya. Isi angka asli dari Insights agar akurat.">≈ ${fmtStatVal(val, f.fmt)}</td>`;
       }
       if (f.auto === 'calc') {
         return `<td class="stat-td-calc" title="Otomatis: Total Engagement ÷ Views × 100">${empty ? '—' : fmtStatVal(val, f.fmt)}</td>`;
@@ -9629,19 +9671,14 @@ function statEditCount() {
     const er = calcER(platId, row);
     out.textContent = er === null ? '—' : er.toFixed(2) + '%';
   }
-  // Followers mingguan: diisi angka asli (Insights / Business Suite). Bila dikosongkan,
-  // CMS memakai perkiraan = followers minggu sebelumnya + Follows (ditampilkan sebagai petunjuk).
+  // Followers mingguan: diisi angka asli (Insights / Business Suite). Bila dikosongkan, CMS
+  // memperkirakannya di antara angka asli minggu sebelum & sesudahnya (bukan dari Follows).
   const cumInp = document.querySelector('#statInputFields input[data-cum]');
   if (cumInp && platId) {
-    const pm    = PLATFORM_FIELDS[platId];
-    const prev  = prevWeekFollowers((state.analytics?.[state.statActiveAcct]?.[platId + '_w'] || []).filter(r => !r._fEst),
-      $('statMonth')?.value || '', pm.followerKey);
-    const gRaw  = $('sif_followersGained')?.value ?? '';
-    const est   = prev && gRaw !== '' ? +prev[pm.followerKey] + +gRaw : null;
     cumInp.readOnly = false;
-    cumInp.placeholder = est !== null ? `≈ ${est.toLocaleString('id-ID')} (perkiraan)` : '0';
+    cumInp.placeholder = 'Isi dari Insights';
     const tag = $('sif_cum_tag'); if (tag) tag.hidden = true;
-    cumInp.closest('.sef-row').title = 'Isi jumlah followers akhir minggu dari Insights. Bila dikosongkan, CMS memakai perkiraan: followers minggu sebelumnya + Follows (belum dikurangi unfollow).';
+    cumInp.closest('.sef-row').title = 'Isi jumlah followers akhir minggu dari Insights. Bila dikosongkan, CMS memperkirakannya di antara angka minggu sebelum & sesudahnya (Follows tidak dipakai karena belum dikurangi unfollow).';
   }
   const inputs = [...document.querySelectorAll('#statInputFields input.sef-inp')];
   const filled = inputs.filter(i => i.value !== '').length;
