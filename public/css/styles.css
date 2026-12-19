@@ -4393,7 +4393,19 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
 #page-statistics .ret-sr-meta b.up { color: #16a34a; } #page-statistics .ret-sr-meta b.down { color: #dc2626; }
 #page-statistics .ret-sr-more { font-size: .72rem; color: var(--muted); padding: 8px 10px; }
 /* Kartu samping: Top 5 retensi per kategori */
-.stat-week-card.ret-aside { gap: 10px; flex-basis: 300px; }
+.stat-week-card.ret-aside { position: relative; padding: 0; flex-basis: 300px; min-height: 420px; }
+/* Isi kartu tidak ikut menentukan tinggi: kartu setinggi grafik, sisanya digulir */
+.ret-aside-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px; display: flex; flex-direction: column; gap: 18px; border-radius: inherit; }
+.ret-aside-week, .ret-aside-top { display: flex; flex-direction: column; gap: 12px; }
+.ret-aside-top { gap: 10px; }
+.ret-aside-week + .ret-aside-top { padding-top: 16px; border-top: 1px solid var(--bd); }
+.ret-aside-top { container-type: inline-size; }
+@container (max-width: 330px) {
+  .ret-rank button { gap: 8px; }
+  .ret-rank-thumb { flex-basis: 86px; }
+  .ret-rank-ttl { font-size: .72rem; }
+  .ret-rank-score { font-size: .64rem; } .ret-rank-score b { font-size: .76rem; }
+}
 .ret-cat-seg { display: flex; background: var(--hover, #f1f5f9); border-radius: 9px; padding: 3px; gap: 2px; }
 .ret-cat-seg button { flex: 1; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .74rem; font-weight: 600; padding: 5px 8px; border-radius: 7px; cursor: pointer; }
 .ret-cat-seg button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(15,23,42,.12); }
@@ -4417,7 +4429,9 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
   #page-statistics .chart-fs-header .stat-metric-seg button { flex: 1; padding: 6px 4px; }
   #page-statistics .ret-filter { flex: 1 0 100%; }
   #page-statistics .ret-search { flex-basis: 100%; }
-  .stat-week-card, .stat-week-card.ret-aside { padding: 14px; flex-basis: 100%; }
+  .stat-week-card { padding: 14px; flex-basis: 100%; }
+  .stat-week-card.ret-aside { padding: 0; flex-basis: 100%; min-height: 480px; }
+  .ret-aside-scroll { padding: 14px; }
   .ret-rank-thumb { flex-basis: 104px; }
 }
 /* Popup kurva Audience retention */

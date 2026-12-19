@@ -7396,7 +7396,7 @@ function _retCat(R, v) {
   const P = R?.playlists || {}, ks = (v.pl || []).map(id => P[id]?.k);
   return ks.includes('liputan') ? 'liputan' : ks.includes('podcast') ? 'podcast' : 'lain';
 }
-const RET_FILTERS = { long: 'Video > 5 mnt (tanpa liputan)', all: 'Semua video', podcast: 'Podcast saja', liputan: 'Liputan saja' };
+const RET_FILTERS = { long: 'Video ≥ 5 menit', short: 'Video < 5 menit' };
 function setRetFilter(f) { state.retFilter = RET_FILTERS[f] ? f : 'long'; try { localStorage.setItem('cms_ret_filter', state.retFilter); } catch {} state.retQuery = ''; renderStatChart(); }
 function setRetUnit(u) { state.retUnit = u === 'min' ? 'min' : 'pct'; try { localStorage.setItem('cms_ret_unit', state.retUnit); } catch {} renderStatChart(); }
 function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
@@ -7416,7 +7416,7 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
     .map(v => { const g = Math.max(0, _retGroupIdx(v.len)); return { ...v, g, cat: _retCat(R, v), rel: v.pct / base[g].pct, low: (+v.views || 0) < RET_MIN_VIEWS }; });
   state._retAside = R ? { acctId, R, base, vids: period, wrap } : null;
   const flt = state.retFilter;
-  const vids = period.filter(v => flt === 'all' ? true : flt === 'long' ? v.len >= 300 && v.cat !== 'liputan' : v.cat === flt);
+  const vids = period.filter(v => flt === 'short' ? v.len < 300 : v.len >= 300);
   // Baris pilihan video + pencarian (di bawah tombol Views / Subscribers / Retention)
   if (R) {
     const bar = document.createElement('div');
@@ -7563,24 +7563,27 @@ window.closeRetentionCurve = closeRetentionCurve;
 
 /* Top 5 retensi terbaik per kategori playlist — tampil di kartu samping grafik saat tab Retention */
 const RET_CATS = [['podcast', 'Podcast'], ['liputan', 'Liputan'], ['lain', 'Lainnya']];
-function setRetTopCat(c) { state.retTopCat = c; renderRetAside($('statWeekCard')); }
-function renderRetAside(card) {
+function setRetTopCat(c) {
+  state.retTopCat = c;
+  const box = document.querySelector('#statWeekCard .ret-aside-top');
+  if (box) fillRetTop(box);
+}
+// Isi bagian "Top 5 retensi terbaik" (di bawah views per minggu, kartu samping grafik)
+function fillRetTop(box) {
   const A = state._retAside;
-  if (!card || !A) return false;
+  if (!box || !A) return;
   const nf = (x, d = 1) => x.toLocaleString('id-ID', { maximumFractionDigits: d });
   const MN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
   const lbl = v => { const [y, m, d] = v.date.split('-').map(Number); return `${d} ${MN[m - 1]} ${String(y).slice(2)}`; };
   const groups = RET_CATS.map(([k, l]) => ({ k, l, list: A.vids.filter(v => v.cat === k && !v.low).sort((a, b) => b.rel - a.rel).slice(0, 5) }))
     .filter(g => g.list.length);
-  card.classList.remove('hidden');
-  card.classList.add('ret-aside');
-  if (!groups.length) { card.innerHTML = `<div class="stat-week-title">Top 5 retensi terbaik</div><div class="stat-week-note">Belum ada video dengan minimal ${nf(RET_MIN_VIEWS, 0)} views di periode ini.</div>`; return true; }
+  const head = `<div class="stat-week-title">Top 5 retensi terbaik</div>
+    <div class="stat-week-sub">dibanding video sedurasi · min. ${nf(RET_MIN_VIEWS, 0)} views</div>`;
+  if (!groups.length) { box.innerHTML = head + `<div class="stat-week-note">Belum ada video dengan minimal ${nf(RET_MIN_VIEWS, 0)} views di periode ini.</div>`; return; }
   const cur = groups.find(g => g.k === state.retTopCat) || groups[0];
   const P = A.R.playlists || {};
   const plOf = v => (v.pl || []).map(id => P[id]).find(p => p && p.k === v.cat)?.t || '';
-  card.innerHTML = `
-    <div class="stat-week-title">Top 5 retensi terbaik</div>
-    <div class="stat-week-sub">dibanding video sedurasi · min. ${nf(RET_MIN_VIEWS, 0)} views</div>
+  box.innerHTML = head + `
     ${groups.length > 1 ? `<div class="ret-cat-seg" role="tablist">${groups.map(g => `<button role="tab" aria-selected="${g === cur}" class="${g === cur ? 'active' : ''}" onclick="setRetTopCat('${g.k}')">${g.l}</button>`).join('')}</div>` : `<div class="ret-cat-one">${cur.l}</div>`}
     <ol class="ret-rank">${cur.list.map((v, i) => `<li><button type="button" data-id="${esc(v.id)}" title="Lihat kurva retensi">
       <span class="ret-rank-thumb"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span class="ret-rank-no">${i + 1}</span><span class="ret-rank-len">${fmtDur(v.len)}</span></span>
@@ -7588,27 +7591,29 @@ function renderRetAside(card) {
         <span class="ret-rank-score"><b>${nf(v.rel)}×</b> rata-rata video ${RET_GROUPS[v.g][2]}</span>
         <span class="ret-rank-meta">${nf(v.pct)}% · ${fmtDur(v.avg)} · ${(+v.views || 0).toLocaleString('id-ID')} views · ${lbl(v)}${plOf(v) ? ` · ${esc(plOf(v))}` : ''}</span></span>
     </button></li>`).join('')}</ol>`;
-  card.querySelectorAll('button[data-id]').forEach(b => b.onclick = () => showRetentionCurve(A.wrap, A.R, A.vids.find(v => v.id === b.dataset.id)));
-  return true;
+  box.querySelectorAll('button[data-id]').forEach(b => b.onclick = () => showRetentionCurve(A.wrap, A.R, A.vids.find(v => v.id === b.dataset.id)));
 }
 window.setRetTopCat = setRetTopCat;
 window.setRetFilter = setRetFilter;
 
-/* Rincian views per minggu untuk bulan yang sedang tampil (minggu → bulan Kamis-nya) */
+/* Kartu samping grafik: views per minggu bulan yang tampil (minggu → bulan Kamis-nya),
+   ditambah Top 5 retensi saat tab Retention YouTube aktif — isi yang tak muat bisa digulir */
 function renderStatWeekCard(acctId, platId, month) {
   const card = $('statWeekCard');
   if (!card) return;
-  card.classList.remove('ret-aside');
-  if (state.statChartMetric === 'retention' && platId === 'youtube' && renderRetAside(card)) return;
   const platM = PLATFORM_FIELDS[platId];
   const weeks = month && platM ? (state.analytics?.[acctId]?.[platId + '_w'] || [])
     .filter(w => weekMonthKey(w.week) === month)
     .sort((a, b) => (a.week || '').localeCompare(b.week || '')) : [];
-  if (!weeks.length) { card.innerHTML = ''; card.classList.add('hidden'); return; }
-  const vk  = platM.viewKey;
-  const max = Math.max(...weeks.map(w => +w[vk] || 0), 1);
+  const withRet = state.statChartMetric === 'retention' && platId === 'youtube' && !!state._retAside;
+  card.classList.toggle('ret-aside', withRet);
+  if (!weeks.length && !withRet) { card.innerHTML = ''; card.classList.add('hidden'); return; }
   card.classList.remove('hidden');
-  card.innerHTML = `
+  let weekHtml = '';
+  if (weeks.length) {
+    const vk  = platM.viewKey;
+    const max = Math.max(...weeks.map(w => +w[vk] || 0), 1);
+    weekHtml = `
     <div class="stat-week-title">Minggu di ${esc(fmtMonth(month))}</div>
     <div class="stat-week-sub">Views per minggu</div>
     ${weeks.map(w => {
@@ -7619,6 +7624,10 @@ function renderStatWeekCard(acctId, platId, month) {
       </div>`;
     }).join('')}
     <div class="stat-week-note">Minggu masuk ke bulan tempat hari Kamisnya jatuh.</div>`;
+  }
+  if (!withRet) { card.innerHTML = weekHtml; return; }
+  card.innerHTML = `<div class="ret-aside-scroll">${weekHtml ? `<section class="ret-aside-week">${weekHtml}</section>` : ''}<section class="ret-aside-top"></section></div>`;
+  fillRetTop(card.querySelector('.ret-aside-top'));
 }
 
 /* ── Admin-only monthly data table ─────────────────────────────────────── */
