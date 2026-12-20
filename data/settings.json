@@ -1823,6 +1823,48 @@
               "format": "shorts"
             }
           ]
+        },
+        "2026-11": {
+          "good": [
+            {
+              "title": "REPARASI PATAH TULANG CIMANDE | ADAT, TRADISI & MINYAK BALUR KHAS CIMANDE",
+              "link": "https://www.youtube.com/watch?v=7CX_yNe9alc",
+              "views": "105,3 rb",
+              "format": "video"
+            },
+            {
+              "title": "GK | VIRAL MASTERFUL SANG FOODVLOGGER PENDEKAR SKENA BLOK M DAN SELUK BELUKNYA",
+              "link": "https://www.youtube.com/watch?v=HehF1CUpx1g",
+              "views": "31,3 rb",
+              "format": "video"
+            },
+            {
+              "title": "KHK | Jebakan Kata 'Terserah', Jangan Jawab Ini Kalau Rumah Tangga Mau Aman!",
+              "link": "https://www.youtube.com/watch?v=_KrLfY2Rjtc",
+              "views": "29,9 rb",
+              "format": "video"
+            }
+          ],
+          "bad": [
+            {
+              "title": "Pencatat Adat Pertama di Wilayah Sunda Kelapa",
+              "link": "https://www.youtube.com/shorts/5fJE9Y1AJ0U",
+              "views": "132",
+              "format": "shorts"
+            },
+            {
+              "title": "Mengenal Sosok Raden Ateng Kertadria | Napak Tilas & Ziarah Makam",
+              "link": "https://www.youtube.com/watch?v=XayPKQuDBFQ",
+              "views": "323",
+              "format": "video"
+            },
+            {
+              "title": "Perubahan Nama Sunda Kelapa Menjadi \"Fathan Mubina\"",
+              "link": "https://www.youtube.com/shorts/m9Kjn7trw_k",
+              "views": "324",
+              "format": "shorts"
+            }
+          ]
         }
       },
       "instagram": {
