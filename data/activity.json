@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxv6m2astzy19",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — instagram — Jun 2026",
+    "timestamp": "2026-12-20T01:43:05.764Z"
+  },
+  {
     "id": "mxv439vk0h2dl",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah konten",
     "target": "berjudul \"Hati-Hati! Banyak Rentenir Berbaju Koperasi\" (tema: Belajar Koperasi) untuk akun 33 Official dijadwalkan 21 Nov 2026",
     "timestamp": "2026-11-18T10:05:46.225Z"
-  },
-  {
-    "id": "mwlyg0v1mcqbk",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "tambah konten",
-    "target": "berjudul \"Uang Anggota Harus Kembali Menolong Anggota!\" (tema: Belajar Koperasi) untuk akun 33 Official dijadwalkan 20 Nov 2026",
-    "timestamp": "2026-11-18T10:04:49.117Z"
   }
 ]
