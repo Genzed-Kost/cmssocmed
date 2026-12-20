@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxvl2jofq5xe1",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Sandwich Generation - Dr. Moh. Faiz Maulana, M.Si.\"",
+    "timestamp": "2026-12-20T08:27:49.407Z"
+  },
+  {
     "id": "mxv7yah9ohd0y",
     "user": "Bot YouTube",
     "role": "Sistem",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Admin",
     "timestamp": "2026-11-18T12:04:08.379Z"
-  },
-  {
-    "id": "mwm2paolcr8pa",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-11-18T12:04:00.213Z"
   }
 ]
