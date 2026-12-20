@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxv7yah9ohd0y",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Prof Anhar Gonggong\"",
+    "timestamp": "2026-12-20T02:20:35.853Z"
+  },
+  {
     "id": "mxv6m64mre03d",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-11-18T12:04:00.213Z"
-  },
-  {
-    "id": "mwm2p0wlbk4yo",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-18T12:03:47.541Z"
   }
 ]
