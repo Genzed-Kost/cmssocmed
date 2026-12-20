@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxw16tnbdrtzr",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Jaga Asa — youtube — Des 2026",
+    "timestamp": "2026-12-20T15:59:02.807Z"
+  },
+  {
     "id": "mxw16ox7xe8c7",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Admin",
     "timestamp": "2026-11-18T12:37:26.216Z"
-  },
-  {
-    "id": "mwm2ratht0cyn",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "refresh berita Info Presiden",
-    "target": "7 berita, 7 baru (sumber: Server)",
-    "timestamp": "2026-11-18T12:05:33.701Z"
   }
 ]
