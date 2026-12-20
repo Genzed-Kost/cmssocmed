@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxw179awyn0t2",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Jaga Asa — youtube — Nov 2026",
+    "timestamp": "2026-12-20T15:59:23.096Z"
+  },
+  {
     "id": "mxw1763vgq826",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-11-18T12:38:03.891Z"
-  },
-  {
-    "id": "mwm3wyrq12l2q",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "edit user",
-    "target": "Idham → Idham (Creator)",
-    "timestamp": "2026-11-18T12:37:57.638Z"
   }
 ]
