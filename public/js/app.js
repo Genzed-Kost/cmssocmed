@@ -6990,14 +6990,15 @@ async function syncTiktok() {
   if (b) { b.disabled = true; b.textContent = 'Mengambil data…'; }
   try {
     let cursor = 0, total = 0, waits = 0, limited = '', warn = '';
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 150; i++) {
       const j = await _ttFetch('/sync', { acct, cursor });
       total += j.videos; cursor = j.cursor; limited = j.limited || ''; warn = j.warn || warn;
       const label = t => { const x = $('btnTtSync'); if (x) { x.disabled = true; x.textContent = t; } };
       label(`${total} video…`);
       if (!j.more) break;
       if (limited) {   // dibatasi TikTok → tunggu semenit lalu lanjut dari posisi terakhir
-        if (++waits > 3) break;
+        waits = j.videos ? 1 : waits + 1;   // berhenti hanya bila 3 kali menunggu tanpa kemajuan
+        if (waits > 3) break;
         for (let s = 65; s > 0; s--) { label(`${total} video · lanjut ${s} dtk`); await new Promise(r => setTimeout(r, 1000)); }
       }
     }

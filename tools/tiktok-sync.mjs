@@ -14,13 +14,14 @@ let bad = 0;
 for (const acct of Object.keys(st.accounts)) {
   try {
     let cursor = 0, n = 0, waits = 0;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 150; i++) {
       const j = await api('/sync', { acct, cursor });
       n += j.videos; cursor = j.cursor;
       if (j.warn) console.log(`${acct}: followers dibatasi TikTok (${j.warn})`);
       if (!j.more) break;
       if (j.limited) {   // dibatasi TikTok → tunggu semenit, lanjut dari posisi terakhir
-        if (++waits > 3) throw new Error(`masih dibatasi TikTok setelah ${n} video (${j.limited})`);
+        waits = j.videos ? 1 : waits + 1;   // menyerah hanya bila 3 kali menunggu tanpa kemajuan
+        if (waits > 3) throw new Error(`masih dibatasi TikTok setelah ${n} video (${j.limited})`);
         await new Promise(r => setTimeout(r, 65e3));
       }
     }
