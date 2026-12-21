@@ -739,3 +739,6 @@ export async function onRequest({ request, env, params }) {
     return err('Server error: ' + e.message, 500);
   }
 }
+
+/* Dipakai juga oleh functions/api/tiktok/[[path]].js */
+export { J, err, enc, b64, unb64, b64urlStr, fromB64url, hmac, safeEq, secretOf, requireUser, canManageUsers, readJsonFile };

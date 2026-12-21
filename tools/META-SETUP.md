@@ -67,4 +67,4 @@ Saat ini tidak bisa karena akun pembuat sedang dibatasi Meta (iklan politik).
 - Hasil hanya mengisi form — Admin tetap memeriksa lalu klik **Simpan Top Content**.
 - Hanya role Admin/Administrator yang bisa memanggil endpoint ini.
 - Token yang tidak valid dilewati; pesan error menyebut berapa token yang perlu dibuat ulang.
-- TikTok & X belum didukung (API resmi butuh persetujuan / berbayar) — isi manual.
+- TikTok memakai API sendiri, lihat `tools/TIKTOK-SETUP.md`. X belum didukung (API berbayar) — isi manual.

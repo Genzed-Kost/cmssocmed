@@ -6888,6 +6888,140 @@ function applyAutoER(acctId, platId) {
   });
 }
 
+/* ── TikTok API resmi (server /api/tiktok, panduan tools/TIKTOK-SETUP.md) ─────
+   Akun dihubungkan sekali oleh Admin; server mencatat kenaikan angka tiap hari.
+   "Perbarui data" mengisi Data Mingguan dari catatan itu; Data Bulanan ikut otomatis. */
+async function _ttFetch(path, body) {
+  const sess = window.db?.getSession?.();
+  if (!sess) throw new Error('Sesi habis — silakan keluar lalu login ulang');
+  const r = await fetch('/api/tiktok' + path, { method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined,
+    headers: { Accept: 'application/json', Authorization: `Bearer ${sess.token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('Fitur ini hanya jalan di situs live (butuh server)');
+  const j = await r.json();
+  if (r.status === 401) { window.db.clearSession?.(); throw new Error('Sesi habis — silakan keluar lalu login ulang'); }
+  if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+async function loadTiktokStatus(force) {
+  if (state._ttLoading || (state.ttStatus && !force)) return;
+  state._ttLoading = true;
+  try { state.ttStatus = await _ttFetch('/status'); } catch (e) { state.ttStatus = { failed: e.message, accounts: {} }; }
+  state._ttLoading = false;
+  renderTiktokBar();
+  if (state.statActivePlat === 'tiktok') renderStatGoodBad(state.statActiveAcct);   // tombol Top 3 otomatis
+}
+function renderTiktokBar() {
+  const bar = $('statTiktokBar');
+  if (!bar) return;
+  const show = state.statActivePlat === 'tiktok' && canEditStats();
+  bar.classList.toggle('hidden', !show);
+  if (!show) return;
+  const S = state.ttStatus, acctId = state.statActiveAcct, A = S?.accounts?.[acctId];
+  if (!S) { bar.innerHTML = '<span>Memeriksa koneksi TikTok…</span>'; loadTiktokStatus(); return; }
+  if (S.failed) { bar.innerHTML = `<span>Koneksi TikTok tidak bisa dicek: ${esc(S.failed)}</span><button type="button" class="btn-sm" onclick="loadTiktokStatus(true)">Coba lagi</button>`; return; }
+  if (!S.configured) { bar.innerHTML = '<span>API TikTok belum aktif: kunci aplikasi TikTok belum dipasang di Cloudflare. Data masih diisi manual.</span>'; return; }
+  if (!A) { bar.innerHTML = `<span>TikTok ${esc(getAcctName(acctId))} belum terhubung.</span><button type="button" class="btn-sm blue" id="btnTtConnect" onclick="connectTiktok()">Hubungkan TikTok</button>`; return; }
+  const when = A.syncedAt ? new Date(A.syncedAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  bar.innerHTML = `<span><b>@${esc(A.username)}</b> terhubung · ${when ? `data TikTok per ${when}` : 'belum pernah diambil'}${A.error ? `<br><span class="tt-err">${esc(A.error)}</span>` : ''}</span>
+    <button type="button" class="btn-sm blue" id="btnTtSync" onclick="syncTiktok()">Perbarui data</button>
+    ${A.error ? '<button type="button" class="btn-sm" id="btnTtConnect" onclick="connectTiktok()">Hubungkan ulang</button>' : ''}
+    <button type="button" class="btn-sm" onclick="disconnectTiktok()">Lepas</button>`;
+}
+async function connectTiktok() {
+  if (!statEditGuard()) return;
+  const b = $('btnTtConnect'); if (b) b.disabled = true;
+  try { location.href = (await _ttFetch('/connect', { acct: state.statActiveAcct })).url; }
+  catch (e) { toast('Gagal: ' + esc(e.message), 'error', 8000); if (b) b.disabled = false; }
+}
+async function disconnectTiktok() {
+  if (!statEditGuard()) return;
+  const acct = state.statActiveAcct;
+  if (!confirm(`Lepas koneksi TikTok ${getAcctName(acct)}? Data statistik yang sudah ada tidak dihapus.`)) return;
+  try { await _ttFetch('/disconnect', { acct }); toast('Koneksi TikTok dilepas', 'success'); loadTiktokStatus(true); }
+  catch (e) { toast('Gagal: ' + esc(e.message), 'error', 8000); }
+}
+const _ttAdd = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+function _ttWeek(day) {   // 'YYYY-MM-DD' → minggu ISO + tanggal Seninnya
+  const mon = _ttAdd(day, -((new Date(day + 'T00:00:00Z').getUTCDay() + 6) % 7)), thu = _ttAdd(mon, 3);
+  const n = Math.floor((Date.parse(thu) - Date.parse(thu.slice(0, 4) + '-01-01')) / (7 * 864e5)) + 1;
+  return { week: `${thu.slice(0, 4)}-W${String(n).padStart(2, '0')}`, mon };
+}
+/* Catatan harian → angka per minggu. Views/likes/comments/shares hanya diisi bila minggu itu
+   terekam utuh: catatan lengkap di hari Minggu sebelumnya, dan (minggu lampau) di hari Minggunya. */
+function tiktokWeeks({ today, days, posted }) {
+  const by = Object.fromEntries((days || []).map(d => [d.day, d])), out = [];
+  if (!days?.length) return out;
+  for (let { week, mon } = _ttWeek(days[0].day); mon <= today; { week, mon } = _ttWeek(_ttAdd(mon, 7))) {
+    const list = Array.from({ length: 7 }, (_, i) => _ttAdd(mon, i)), sun = list[6], prev = by[_ttAdd(mon, -1)];
+    const rows = list.map(d => by[d]).filter(Boolean);
+    if (!rows.length) continue;
+    const exact = !!prev?.done && (sun >= today || !!by[sun]?.done);
+    const v = { jmlVideo: list.reduce((s, d) => s + (posted?.[d] || 0), 0) };
+    const foll = rows.map(r => r.followers).filter(x => x != null).pop();
+    if (foll != null) v.followersEOM = foll;
+    if (exact) {
+      [['totalVideoViews', 'views'], ['totalLikes', 'likes'], ['totalComments', 'comments'], ['totalShares', 'shares']]
+        .forEach(([k, c]) => { v[k] = rows.reduce((s, r) => s + (+r[c] || 0), 0); });
+      if (foll != null && prev.followers != null) v.followersGained = foll - prev.followers;
+    }
+    out.push({ week, exact, v });
+  }
+  return out;
+}
+/* Isi baris mingguan. Angka yang diketik/diimpor Admin tidak ditimpa; hanya kolom kosong
+   atau yang dulu diisi API (dicatat di row._api) yang diperbarui. */
+function mergeTiktokWeeks(rows, weeks) {
+  let n = 0;
+  weeks.forEach(({ week, v }) => {
+    let row = rows.find(r => r.week === week);
+    const api = new Set(row?._api || []);
+    const set = Object.entries(v).filter(([k, x]) => (api.has(k) || _isEmptyVal(row?.[k])) && row?.[k] !== x);
+    if (!set.length) return;
+    if (!row) rows.push(row = { week });
+    set.forEach(([k, x]) => { row[k] = x; api.add(k); n++; });
+    row._api = [...api];
+  });
+  rows.sort((a, b) => (a.week || '').localeCompare(b.week || ''));
+  return n;
+}
+async function syncTiktok() {
+  if (!statEditGuard()) return;
+  const acct = state.statActiveAcct, b = $('btnTtSync');
+  if (b) { b.disabled = true; b.textContent = 'Mengambil data…'; }
+  try {
+    let cursor = 0, total = 0;
+    for (let i = 0; i < 60; i++) {
+      const j = await _ttFetch('/sync', { acct, cursor });
+      total += j.videos; cursor = j.cursor;
+      const x = $('btnTtSync'); if (x) x.textContent = `${total} video…`;
+      if (!j.more) break;
+    }
+    const weeks = tiktokWeeks(await _ttFetch('/days?acct=' + encodeURIComponent(acct)));
+    const A = (state.analytics = state.analytics || {})[acct] = state.analytics[acct] || {};
+    const n = mergeTiktokWeeks(A.tiktok_w = A.tiktok_w || [], weeks);
+    if (n) {
+      rollupWeekly(acct, 'tiktok'); applyAutoER(acct, 'tiktok'); _setAnalyticsMeta(state.analytics, acct, 'tiktok');
+      state.shas.analytics = await window.db.writeData('analytics', state.analytics, `Statistik mingguan: ${getAcctName(acct)} TikTok (API)`);
+      await logActivity(currentUser(), 'update statistik', `${getAcctName(acct)} TikTok — dari API`);
+    }
+    toast(`${total} video TikTok dibaca. ` + (weeks.some(w => w.exact) ? (n ? 'Data mingguan diperbarui.' : 'Tidak ada angka baru.')
+      : 'Followers & jumlah video terisi; views dan interaksi mulai terisi pada minggu penuh pertama setelah akun dihubungkan.'), 'success', 9000);
+    renderStatChart();
+  } catch (e) { toast('Gagal: ' + esc(e.message), 'error', 8000); }
+  finally { loadTiktokStatus(true); }
+}
+/* Kembali dari halaman izin TikTok: /?tiktok=ok|error&acct=…&msg=…#statistics */
+(function tiktokReturn() {
+  const q = new URLSearchParams(location.search), r = q.get('tiktok');
+  if (!r) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  if (/^[\w-]{1,60}$/.test(q.get('acct') || '')) state.statActiveAcct = q.get('acct');
+  state.statActivePlat = 'tiktok';
+  setTimeout(() => r === 'ok' ? toast('TikTok terhubung ✓ Klik "Perbarui data" untuk pengambilan pertama.', 'success', 9000)
+    : toast('TikTok belum terhubung: ' + esc((q.get('msg') || 'coba lagi').slice(0, 250)), 'error', 12000), 1500);
+})();
+Object.assign(window, { loadTiktokStatus, connectTiktok, disconnectTiktok, syncTiktok });
+
 function renderStatTable() { renderStatChart(); }
 
 function renderStatChart() {
@@ -6895,6 +7029,7 @@ function renderStatChart() {
   const platId = state.statActivePlat || 'youtube';
   const platM  = PLATFORM_FIELDS[platId];
   if (!platM) return;
+  renderTiktokBar();
 
   applyWeeklyFollowers(acctId, platId); // Followers mingguan otomatis
   rollupWeekly(acctId, platId);  // Data Bulanan otomatis dari Data Mingguan
@@ -8843,14 +8978,14 @@ function renderStatGoodBad(acctId) {
         </select>
         <button type="button" class="btn-sm top3-auto-btn" id="btnTop3Auto"
         onclick="autoFillTop3('${esc(acctId)}','${selMonth}')" title="Ambil video ${esc(fmtMonth(selMonth))} dari channel YouTube akun ini, urutkan menurut tayangan">⚡ Isi otomatis dari YouTube</button></span>` : ''}
-      ${isAdmin() && TOP3_META_PLATS.includes(platId) ? `<span class="top3-auto">
+      ${isAdmin() && (TOP3_META_PLATS.includes(platId) || (platId === 'tiktok' && state.ttStatus?.accounts?.[acctId])) ? `<span class="top3-auto">
         <select class="inp-sm" id="top3AutoSrc" title="Jenis konten yang diambil">
           <option value="all"${(state.top3MetaSrc || 'all') === 'all' ? ' selected' : ''}>Foto + Video</option>
           <option value="video"${state.top3MetaSrc === 'video' ? ' selected' : ''}>Video saja</option>
           <option value="foto"${state.top3MetaSrc === 'foto' ? ' selected' : ''}>Foto saja</option>
         </select>
         <button type="button" class="btn-sm top3-auto-btn" id="btnTop3Auto"
-        onclick="autoFillTop3Meta('${esc(acctId)}','${platId}','${selMonth}')" title="Ambil konten ${esc(fmtMonth(selMonth))} akun ${platLabel} ini lewat Meta API, urutkan menurut tayangan">⚡ Isi otomatis dari ${platLabel}</button></span>` : ''}
+        onclick="autoFillTop3Meta('${esc(acctId)}','${platId}','${selMonth}')" title="Ambil konten ${esc(fmtMonth(selMonth))} akun ${platLabel} ini lewat API ${platId === 'tiktok' ? 'TikTok' : 'Meta'}, urutkan menurut tayangan">⚡ Isi otomatis dari ${platLabel}</button></span>` : ''}
     </div>`;
 
   function sectionHtml(type, items, label) {
@@ -9164,7 +9299,7 @@ function _metaHandleOf(acctId, platId) {
 async function autoFillTop3Meta(acctId, platId, month) {
   state.top3EditOpen = true;   // hasil isi otomatis tampil di form, Admin tinggal Simpan
   if (!statEditGuard()) return;
-  const platLabel = platId === 'instagram' ? 'Instagram' : 'Facebook';
+  const platLabel = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok' }[platId];
   const handle = _metaHandleOf(acctId, platId);
   if (!handle) { toast(`Link ${platLabel} ${getAcctName(acctId)} belum diisi (API Setup → link platform)`, 'error', 5000); return; }
   const sess = window.db?.getSession?.();
@@ -9173,7 +9308,7 @@ async function autoFillTop3Meta(acctId, platId, month) {
   if (btn) { btn.disabled = true; btn.textContent = `Mengambil konten ${platLabel}…`; }
   try {
     const q = new URLSearchParams({ platform: platId, handle, month });
-    const r = await fetch(`/api/db/meta?${q}`, { headers: { Accept: 'application/json', Authorization: `Bearer ${sess.token}` } });
+    const r = await fetch(platId === 'tiktok' ? `/api/tiktok/top?${new URLSearchParams({ acct: acctId, month })}` : `/api/db/meta?${q}`, { headers: { Accept: 'application/json', Authorization: `Bearer ${sess.token}` } });
     if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('Fitur ini hanya jalan di situs live (butuh server)');
     const j = await r.json();
     if (r.status === 401) { window.db.clearSession?.(); throw new Error('Sesi habis — silakan keluar lalu login ulang'); }

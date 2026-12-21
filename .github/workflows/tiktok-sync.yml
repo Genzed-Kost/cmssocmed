@@ -1,0 +1,29 @@
+name: Catat angka TikTok (tiap 3 jam)
+
+# TikTok hanya memberi angka kumulatif, jadi kenaikannya harus dicatat berkala agar
+# views per minggu akurat. Data disimpan di database Cloudflare, bukan di repo ini.
+on:
+  schedule:
+    - cron: '20 1-22/3 * * *'   # termasuk 16:20 UTC = 23:20 WIB (penutup hari)
+  workflow_dispatch:
+
+concurrency:
+  group: tiktok-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: node tools/tiktok-sync.mjs
+        env:
+          CMS_URL: https://cmssocmed.pages.dev
+          TIKTOK_CRON_KEY: ${{ secrets.TIKTOK_CRON_KEY }}

@@ -7,8 +7,18 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.6.6',
+  version: '2.6.7',
   changelog: [
+    {
+      version: '2.6.7', date: '2026-12-21',
+      items: [
+        '🎵 Statistik TikTok: data mingguan bisa diambil langsung dari API resmi TikTok setelah Admin menghubungkan akunnya',
+      ],
+      adminItems: [
+        '🎵 Statistik → TikTok: tombol Hubungkan TikTok & Perbarui data. Views dan interaksi terisi mulai minggu penuh pertama setelah akun terhubung; angka yang diisi manual tidak ditimpa',
+        '🏆 Top 3 TikTok bisa diisi otomatis menurut tayangan',
+      ],
+    },
     {
       version: '2.6.6', date: '2026-12-18',
       items: [

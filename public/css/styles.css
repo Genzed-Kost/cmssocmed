@@ -4391,6 +4391,14 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
 #page-statistics .ret-sr-meta { font-size: .7rem; color: var(--muted); }
 #page-statistics .ret-sr-meta b.up { color: #16a34a; } #page-statistics .ret-sr-meta b.down { color: #dc2626; }
 #page-statistics .ret-sr-more { font-size: .72rem; color: var(--muted); padding: 8px 10px; }
+.lg-legal { margin-top: 6px; }
+.lg-legal a { color: inherit; text-decoration: underline; }
+/* Bar koneksi TikTok */
+.stat-tt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--bd); border-radius: 12px; font-size: .8rem; color: var(--muted); }
+.stat-tt-bar.hidden { display: none; }
+.stat-tt-bar > span:first-child { flex: 1 1 240px; min-width: 0; }
+.stat-tt-bar b { color: var(--text); }
+.stat-tt-bar .tt-err { color: var(--red); }
 /* Kartu grafik setinggi tetap di semua tab; grafik mengisi sisa ruang */
 #page-statistics .stat-chart-wrap.chart-fixed:not(.fullscreen) { height: 440px; margin-bottom: 0; display: flex; flex-direction: column; }
 .stat-chart-box { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; }
