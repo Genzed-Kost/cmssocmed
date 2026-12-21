@@ -352,7 +352,6 @@
         "impressions": 195389,
         "adImpressions": 37076,
         "peakViews": 410311,
-        "avgViewsPerVideo": 8328,
         "uniqueViewers": 466201,
         "erPct": 1.25,
         "_fromWeekly": [
@@ -369,7 +368,8 @@
           "peakViews",
           "avgViewsPerVideo"
         ],
-        "_weeks": "2/5"
+        "_weeks": "2/5",
+        "avgViewsPerVideo": 8328
       }
     ],
     "tiktok": [
@@ -685,6 +685,16 @@
         ],
         "_weeks": "2/4",
         "erPct": 4.87
+      },
+      {
+        "month": "2026-12",
+        "jmlVideo": 3,
+        "followersEOM": 43715,
+        "_fromWeekly": [
+          "jmlVideo",
+          "followersEOM"
+        ],
+        "_weeks": "1/5"
       }
     ],
     "facebook": [
@@ -969,7 +979,7 @@
         "totalShares": 18,
         "totalSaves": 4,
         "totalEngagement": 1934,
-        "erPct": 12.0,
+        "erPct": 12,
         "avgViews": 269,
         "peakViews": 2335,
         "avgEng": 32,
@@ -1320,7 +1330,7 @@
         "updatedBy": "Admin"
       },
       "tiktok": {
-        "updatedAt": "2026-11-18T09:03:35.222Z",
+        "updatedAt": "2026-12-21T07:25:30.424Z",
         "updatedBy": "Admin"
       }
     },
@@ -1882,7 +1892,7 @@
         "profileVisits": 5683,
         "followersGained": 2734,
         "pageFollowers": 181269,
-        "erPct": 2.0
+        "erPct": 2
       },
       {
         "week": "2026-W48",
@@ -2746,6 +2756,15 @@
         "totalShares": 548,
         "totalEngagement": 7837,
         "erPct": 3.69
+      },
+      {
+        "week": "2026-W52",
+        "jmlVideo": 3,
+        "followersEOM": 43715,
+        "_api": [
+          "jmlVideo",
+          "followersEOM"
+        ]
       }
     ]
   },
@@ -4244,7 +4263,7 @@
         "totalComments": 2,
         "totalShares": 1,
         "totalEngagement": 7,
-        "erPct": 2.0,
+        "erPct": 2,
         "watchHours": 42,
         "impressions": 5166,
         "peakViews": 189
