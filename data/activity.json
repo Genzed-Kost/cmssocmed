@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxx52mqqy4ern",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — tiktok — Okt 2026",
+    "timestamp": "2026-12-21T10:35:31.874Z"
+  },
+  {
     "id": "mxx523ggk8k9l",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "Tautkan link YouTube otomatis",
     "target": "\"Podcast Stafsus Diktisaintek\"",
     "timestamp": "2026-11-18T18:45:32.033Z"
-  },
-  {
-    "id": "mwmg5qadw5kr1",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "Tautkan link YouTube otomatis",
-    "target": "\"Koperasi Asli VS Koperasi Palsu\"",
-    "timestamp": "2026-11-18T18:20:41.941Z"
   }
 ]
