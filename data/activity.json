@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxwuen84ktfqv",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-21T05:36:56.596Z"
+  },
+  {
     "id": "mxwpt0k1baldy",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Koperasi Desa Merah Putih: Bukan Sekadar Bangun Gedung!\" menjadi Published",
     "timestamp": "2026-11-18T17:21:50.469Z"
-  },
-  {
-    "id": "mwm6vs45mio1w",
-    "user": "Idham",
-    "role": "Creator",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Creator",
-    "timestamp": "2026-11-18T14:01:01.205Z"
   }
 ]
