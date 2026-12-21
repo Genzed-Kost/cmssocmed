@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxx3ty27nsz23",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official TikTok — dari API",
+    "timestamp": "2026-12-21T10:00:47.023Z"
+  },
+  {
     "id": "mxwzsdvvqni6m",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "Tautkan link YouTube otomatis",
     "target": "\"Oversharing di Digital Demi Cuan\", \"Jebakan Kata \"Terserah Istri\" Dalam Rumah Tangga\", \"Podcast Taufik Cimande\"",
     "timestamp": "2026-11-18T18:14:13.341Z"
-  },
-  {
-    "id": "mwmfubxw33xaq",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "Tautkan link YouTube otomatis",
-    "target": "\"Podcast Pakar Hukum Tata Negara\"",
-    "timestamp": "2026-11-18T18:11:50.132Z"
   }
 ]
