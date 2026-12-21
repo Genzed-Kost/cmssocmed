@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxx51zsrqxiwk",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "33 Official — tiktok — Des 2026",
+    "timestamp": "2026-12-21T10:35:02.139Z"
+  },
+  {
     "id": "mxx3ty27nsz23",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Admin",
     "timestamp": "2026-11-18T18:19:39.358Z"
-  },
-  {
-    "id": "mwmfxefxi2jaw",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "Tautkan link YouTube otomatis",
-    "target": "\"Oversharing di Digital Demi Cuan\", \"Jebakan Kata \"Terserah Istri\" Dalam Rumah Tangga\", \"Podcast Taufik Cimande\"",
-    "timestamp": "2026-11-18T18:14:13.341Z"
   }
 ]
