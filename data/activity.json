@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxwzsdvvqni6m",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-21T08:07:35.755Z"
+  },
+  {
     "id": "mxwyabe8xylv8",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "Tautkan link YouTube otomatis",
     "target": "\"Podcast Pakar Hukum Tata Negara\"",
     "timestamp": "2026-11-18T18:11:50.132Z"
-  },
-  {
-    "id": "mwmfpr1t8872s",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "Tautkan link YouTube otomatis",
-    "target": "\"Podcast Mba Yuyut\"",
-    "timestamp": "2026-11-18T18:08:16.433Z"
   }
 ]
