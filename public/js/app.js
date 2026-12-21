@@ -6989,12 +6989,17 @@ async function syncTiktok() {
   const acct = state.statActiveAcct, b = $('btnTtSync');
   if (b) { b.disabled = true; b.textContent = 'Mengambil data…'; }
   try {
-    let cursor = 0, total = 0;
+    let cursor = 0, total = 0, waits = 0, limited = '', warn = '';
     for (let i = 0; i < 60; i++) {
       const j = await _ttFetch('/sync', { acct, cursor });
-      total += j.videos; cursor = j.cursor;
-      const x = $('btnTtSync'); if (x) x.textContent = `${total} video…`;
+      total += j.videos; cursor = j.cursor; limited = j.limited || ''; warn = j.warn || warn;
+      const label = t => { const x = $('btnTtSync'); if (x) { x.disabled = true; x.textContent = t; } };
+      label(`${total} video…`);
       if (!j.more) break;
+      if (limited) {   // dibatasi TikTok → tunggu semenit lalu lanjut dari posisi terakhir
+        if (++waits > 3) break;
+        for (let s = 65; s > 0; s--) { label(`${total} video · lanjut ${s} dtk`); await new Promise(r => setTimeout(r, 1000)); }
+      }
     }
     const weeks = tiktokWeeks(await _ttFetch('/days?acct=' + encodeURIComponent(acct)));
     const A = (state.analytics = state.analytics || {})[acct] = state.analytics[acct] || {};
@@ -7004,8 +7009,10 @@ async function syncTiktok() {
       state.shas.analytics = await window.db.writeData('analytics', state.analytics, `Statistik mingguan: ${getAcctName(acct)} TikTok (API)`);
       await logActivity(currentUser(), 'update statistik', `${getAcctName(acct)} TikTok — dari API`);
     }
-    toast(`${total} video TikTok dibaca. ` + (weeks.some(w => w.exact) ? (n ? 'Data mingguan diperbarui.' : 'Tidak ada angka baru.')
+    if (limited) toast(`TikTok masih membatasi permintaan. ${total} video sudah tersimpan; klik "Perbarui data" lagi nanti. (${esc(limited)})`, 'warn', 15000);
+    else toast(`${total} video TikTok dibaca. ` + (weeks.some(w => w.exact) ? (n ? 'Data mingguan diperbarui.' : 'Tidak ada angka baru.')
       : 'Followers & jumlah video terisi; views dan interaksi mulai terisi pada minggu penuh pertama setelah akun dihubungkan.'), 'success', 9000);
+    if (warn && !limited) toast(`Jumlah followers belum terbarui karena dibatasi TikTok. (${esc(warn)})`, 'warn', 15000);
     renderStatChart();
   } catch (e) { toast('Gagal: ' + esc(e.message), 'error', 8000); }
   finally { loadTiktokStatus(true); }

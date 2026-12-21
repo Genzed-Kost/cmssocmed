@@ -19,6 +19,7 @@
  *   GET  /callback                    kembali dari TikTok (redirect_uri)
  *   POST /disconnect  { acct }        lepas akun (riwayat angka tetap disimpan) — Admin
  *   POST /sync        { acct, cursor } sebagian video per panggilan; ulangi selama more = true — Admin / cron
+ *                     limited = TikTok sedang membatasi: tunggu semenit, lanjutkan dari cursor yang sama
  *   GET  /days?acct=                  angka harian + jumlah video terbit per hari — Admin
  *   GET  /top?acct=&month=YYYY-MM     video terbit bulan itu, urut tayangan — Admin
  */
@@ -105,7 +106,7 @@ async function call(token, path, fields, body) {
   const j = await r.json().catch(() => ({}));
   const code = j.error?.code;
   if (!r.ok || (code && code !== 'ok')) {
-    if (code === 'rate_limit_exceeded' || r.status === 429) throw new TtErr('Batas permintaan TikTok tercapai — coba lagi beberapa menit lagi.');
+    if (code === 'rate_limit_exceeded' || r.status === 429) throw Object.assign(new TtErr('Batas permintaan TikTok tercapai — coba lagi beberapa menit lagi.'), { limited: `${path} HTTP ${r.status} ${code || '-'}: ${String(j.error?.message || '').slice(0, 120)} log ${String(j.error?.log_id || '-').slice(0, 60)}` });
     if (code === 'scope_not_authorized') throw new TtErr('Izin TikTok belum lengkap — hubungkan ulang dan setujui semua izin.');
     throw new TtErr(`TikTok API: ${String(j.error?.message || code || `HTTP ${r.status}`).slice(0, 200)}`);
   }
@@ -135,17 +136,20 @@ function savePage(db, acct, day, since, videos) {
 
 async function sync(env, acct, cursor) {
   const db = env.CHAT_DB;
+  let n = 0, warn = '';
   const row = await db.prepare('SELECT * FROM tiktok_acct WHERE acct = ?').bind(acct).first();
   if (!row?.tok) throw new TtErr('Akun TikTok belum dihubungkan');
   try {
     const token = await accessToken(env, row);
     const day = wibDay(Date.now());
     if (!cursor) {
-      const { user } = await call(token, '/user/info/', 'open_id,username,follower_count');
+      // Batas profil & video dihitung TikTok terpisah: profil dibatasi → video tetap diambil
+      const { user } = await call(token, '/user/info/', 'open_id,username,follower_count')
+        .catch(e => { if (!e.limited) throw e; warn = e.limited; return {}; });
       if (user?.follower_count != null) await db.prepare(`INSERT INTO tiktok_day (acct, day, followers) VALUES (?1, ?2, ?3)
         ON CONFLICT(acct, day) DO UPDATE SET followers = excluded.followers`).bind(acct, day, +user.follower_count).run();
     }
-    let more = true, n = 0;
+    let more = true;
     for (let i = 0; i < PAGES_PER_CALL && more; i++) {
       const d = await call(token, '/video/list/', 'id,create_time,title,video_description,share_url,view_count,like_count,comment_count,share_count',
         { max_count: 20, ...(cursor ? { cursor } : {}) });
@@ -159,8 +163,10 @@ async function sync(env, acct, cursor) {
       db.prepare('INSERT INTO tiktok_day (acct, day, done) VALUES (?1, ?2, 1) ON CONFLICT(acct, day) DO UPDATE SET done = 1').bind(acct, day),
       db.prepare('UPDATE tiktok_acct SET synced_at = ?, error = NULL WHERE acct = ?').bind(Date.now(), acct),
     ]);
-    return { more, cursor: more ? cursor : 0, videos: n };
+    return { more, cursor: more ? cursor : 0, videos: n, warn };
   } catch (e) {
+    // Halaman yang sudah terbaca sudah tersimpan → cukup dilanjutkan, bukan diulang
+    if (e.limited) return { more: true, cursor, videos: n, warn, limited: e.limited };
     if (e instanceof TtErr) await db.prepare('UPDATE tiktok_acct SET error = ? WHERE acct = ?').bind(e.message.slice(0, 300), acct).run();
     throw e;
   }
