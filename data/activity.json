@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxwyabe8xylv8",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan TikTok — dari API",
+    "timestamp": "2026-12-21T07:25:33.105Z"
+  },
+  {
     "id": "mxwuen84ktfqv",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "Tautkan link YouTube otomatis",
     "target": "\"Podcast Mba Yuyut\"",
     "timestamp": "2026-11-18T18:08:16.433Z"
-  },
-  {
-    "id": "mwme21dxe5q1v",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"Koperasi Desa Merah Putih: Bukan Sekadar Bangun Gedung!\" menjadi Published",
-    "timestamp": "2026-11-18T17:21:50.469Z"
   }
 ]
