@@ -4380,7 +4380,6 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
 #page-statistics .ret-unit-seg button.active { background: var(--surface, #fff); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
 /* Retention: pilihan video + pencarian */
 #page-statistics .ret-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
-#page-statistics .ret-filter { height: 34px; border: 1px solid var(--bd); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: .78rem; font-weight: 600; padding: 0 10px; max-width: 100%; }
 #page-statistics .ret-search { position: relative; flex: 1 1 220px; min-width: 0; display: flex; align-items: center; }
 #page-statistics .ret-search svg { position: absolute; left: 10px; color: var(--muted); pointer-events: none; }
 #page-statistics .ret-search input { width: 100%; height: 34px; border: 1px solid var(--bd); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: .8rem; padding: 0 10px 0 30px; }
@@ -4392,6 +4391,10 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
 #page-statistics .ret-sr-meta { font-size: .7rem; color: var(--muted); }
 #page-statistics .ret-sr-meta b.up { color: #16a34a; } #page-statistics .ret-sr-meta b.down { color: #dc2626; }
 #page-statistics .ret-sr-more { font-size: .72rem; color: var(--muted); padding: 8px 10px; }
+/* Kartu grafik setinggi tetap di semua tab; grafik mengisi sisa ruang */
+#page-statistics .stat-chart-wrap.chart-fixed:not(.fullscreen) { height: 440px; margin-bottom: 0; display: flex; flex-direction: column; }
+.stat-chart-box { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; }
+#page-statistics .stat-chart-box canvas { max-height: none !important; }
 /* Kartu samping: Top 5 retensi per kategori */
 .stat-week-card.ret-aside { position: relative; padding: 0; flex-basis: 300px; min-height: 420px; }
 /* Isi kartu tidak ikut menentukan tinggi: kartu setinggi grafik, sisanya digulir */
@@ -4427,11 +4430,12 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
   #page-statistics .chart-fs-header .stat-chart-ttl { flex: 1 1 auto; min-width: 0; }
   #page-statistics .chart-fs-header .stat-metric-seg { order: 3; flex: 1 0 100%; margin: 0; }
   #page-statistics .chart-fs-header .stat-metric-seg button { flex: 1; padding: 6px 4px; }
-  #page-statistics .ret-filter { flex: 1 0 100%; }
   #page-statistics .ret-search { flex-basis: 100%; }
   .stat-week-card { padding: 14px; flex-basis: 100%; }
   .stat-week-card.ret-aside { padding: 0; flex-basis: 100%; min-height: 480px; }
   .ret-aside-scroll { padding: 14px; }
+  .stat-week-card.ret-aside.week-only { min-height: 0; }
+  .week-only .ret-aside-scroll { position: static; }
   .ret-rank-thumb { flex-basis: 104px; }
 }
 /* Popup kurva Audience retention */

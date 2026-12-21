@@ -6913,6 +6913,8 @@ function renderStatChart() {
   /* ── No data state ──────────────────────────────────────────────── */
   if (!rows.length) {
     if (summaryWrap) summaryWrap.innerHTML = '';
+    chartWrap?.classList.remove('chart-fixed');
+    state._retAside = null;
     if (chartWrap)   chartWrap.innerHTML = `<div class="stat-no-data">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--muted-lt)"><rect x="18" y="3" width="4" height="18" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="2" y="13" width="4" height="8" rx="1"/></svg>
       <p>Belum ada data <strong>${isWeekly?'mingguan':''} ${platM.label}</strong> untuk <strong>${getAcctName(acctId)}</strong></p>
@@ -7042,7 +7044,9 @@ function renderStatChart() {
   if (!chartWrap) return;
 
   // Bersihkan konten lama
-  chartWrap.innerHTML = '<canvas id="statBarChart"></canvas>';
+  // Tinggi kartu tetap (chart-fixed): posisi & ukuran tidak berubah saat pindah Views / Subscribers / Retention
+  chartWrap.classList.add('chart-fixed');
+  chartWrap.innerHTML = '<div class="stat-chart-box"><canvas id="statBarChart"></canvas></div>';
   const metric = state.statChartMetric === 'followers' ? 'followers'
     : state.statChartMetric === 'retention' && platId === 'youtube' ? 'retention' : 'views';
 
@@ -7050,11 +7054,11 @@ function renderStatChart() {
   const headerRow = document.createElement('div');
   headerRow.className = 'chart-view-toggle chart-fs-header';
   headerRow.innerHTML = `
-    <div class="stat-chart-ttl">${metric === 'retention' ? 'Retention video panjang' : `${metric === 'followers' ? follLabel : 'Views'} per ${isWeekly ? 'minggu' : 'bulan'}`}<span>${metric === 'retention' ? 'terbit ' : ''}${esc(rangeLabel)}</span></div>
+    <div class="stat-chart-ttl">${metric === 'retention' ? 'Retention video' : `${metric === 'followers' ? follLabel : 'Views'} per ${isWeekly ? 'minggu' : 'bulan'}`}<span>${metric === 'retention' ? 'terbit ' : ''}${esc(rangeLabel)}</span></div>
     <div class="stat-metric-seg" role="tablist" aria-label="Pilih grafik">
       <button role="tab" aria-selected="${metric==='views'}" class="${metric==='views'?'active':''}" onclick="setStatChartMetric('views')">Views</button>
       <button role="tab" aria-selected="${metric==='followers'}" class="${metric==='followers'?'active':''}" onclick="setStatChartMetric('followers')">${follLabel}</button>
-      ${platId === 'youtube' ? `<button role="tab" aria-selected="${metric==='retention'}" class="${metric==='retention'?'active':''}" onclick="setStatChartMetric('retention')" title="Audience retention video panjang (tanpa Shorts)">Retention</button>` : ''}
+      ${platId === 'youtube' ? `<button role="tab" aria-selected="${metric==='retention'}" class="${metric==='retention'?'active':''}" onclick="setStatChartMetric('retention')" title="Audience retention video (tanpa Shorts)">Retention</button>` : ''}
     </div>
     <button class="chart-expand-btn" id="chartExpandBtn" title="Perbesar / Perkecil">
       <svg class="icon-expand" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -7154,8 +7158,7 @@ function renderStatChart() {
     },
     options: {
       responsive: true,
-      maintainAspectRatio: true,
-      aspectRatio: isMobile ? 1.8 : 2.5,
+      maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
       onClick: (e, elements) => {
         if (!elements.length) {
@@ -7232,7 +7235,6 @@ function renderStatChart() {
     // Update chart options dinamis
     if (window._statChart) {
       const isMob = window.innerWidth <= 640;
-      window._statChart.options.maintainAspectRatio = !isFs;
       // Saat fullscreen: ticks lebih banyak & lebih besar
       const tickSize  = isFs ? (isMob ? 10 : 12) : (isMob ? 8 : 10);
       const legendSz  = isFs ? (isMob ? 10 : 13) : (isMob ? 9 : 11);
@@ -7392,7 +7394,7 @@ function setStatChartMetric(m) {
   }
 }
 
-/* ── Retention video panjang YouTube (Audience retention tiap video) ──────────
+/* ── Retention video YouTube, tanpa Shorts (Audience retention tiap video) ────
    Data: data/ytRetention.json → { [acct]: { updatedAt, pts:[% durasi], videos:[{ id, date, len, views, pct, avg, title, curve }] } }
    (file terpisah, dimuat hanya saat tab Retention dibuka, agar analytics.json tetap ringan)
    pct = rata-rata persentase ditonton, avg = rata-rata durasi tonton (detik),
@@ -7438,8 +7440,6 @@ function _retCat(R, v) {
   const P = R?.playlists || {}, ks = (v.pl || []).map(id => P[id]?.k);
   return ks.includes('liputan') ? 'liputan' : ks.includes('podcast') ? 'podcast' : 'lain';
 }
-const RET_FILTERS = { long: 'Video ≥ 5 menit', short: 'Video < 5 menit' };
-function setRetFilter(f) { state.retFilter = RET_FILTERS[f] ? f : 'long'; try { localStorage.setItem('cms_ret_filter', state.retFilter); } catch {} state.retQuery = ''; renderStatChart(); }
 function setRetUnit(u) { state.retUnit = u === 'min' ? 'min' : 'pct'; try { localStorage.setItem('cms_ret_unit', state.retUnit); } catch {} renderStatChart(); }
 function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
   if (state.ytRet === undefined) {
@@ -7452,27 +7452,21 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
   const R = state.ytRet?.[acctId];
   const [from, to] = _retRangeOf(rows, isWeekly);
   const base = _retBaselines(R?.videos || []);
-  if (!state.retFilter) { try { state.retFilter = localStorage.getItem('cms_ret_filter') || 'long'; } catch { state.retFilter = 'long'; } }
-  if (!RET_FILTERS[state.retFilter]) state.retFilter = 'long';
-  const period = (R?.videos || []).filter(v => v.date >= from && v.date <= to && v.pct != null).sort((a, b) => a.date.localeCompare(b.date))
+  const vids = (R?.videos || []).filter(v => v.date >= from && v.date <= to && v.pct != null).sort((a, b) => a.date.localeCompare(b.date))
     .map(v => { const g = Math.max(0, _retGroupIdx(v.len)); return { ...v, g, cat: _retCat(R, v), rel: v.pct / base[g].pct, low: (+v.views || 0) < RET_MIN_VIEWS }; });
-  state._retAside = R ? { acctId, R, base, vids: period, wrap } : null;
-  const flt = state.retFilter;
-  const vids = period.filter(v => flt === 'short' ? v.len < 300 : v.len >= 300);
-  // Baris pilihan video + pencarian (di bawah tombol Views / Subscribers / Retention)
+  state._retAside = R ? { acctId, R, base, vids, wrap } : null;
+  // Baris pencarian (di bawah tombol Views / Subscribers / Retention)
   if (R) {
     const bar = document.createElement('div');
     bar.className = 'ret-tools';
-    bar.innerHTML = `<select class="ret-filter" aria-label="Pilih video">${Object.entries(RET_FILTERS).map(([k, l]) => `<option value="${k}"${k === flt ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      <div class="ret-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+    bar.innerHTML = `<div class="ret-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
         <input type="search" placeholder="Cari judul video…" aria-label="Cari judul video" autocomplete="off"><ul class="ret-search-res" hidden></ul></div>`;
-    bar.querySelector('.ret-filter').onchange = e => setRetFilter(e.target.value);
-    wrap.insertBefore(bar, ctx.canvas);
+    wrap.insertBefore(bar, ctx.canvas.parentNode);
   }
   const note = document.createElement('div');
   note.className = 'stat-ret-note';
   if (!vids.length) {
-    note.innerHTML = R ? `Tidak ada video (${RET_FILTERS[flt].toLowerCase()}) yang terbit di periode ini.` : `Belum ada data retention untuk akun ini.`;
+    note.innerHTML = R ? `Tidak ada video yang terbit di periode ini.` : `Belum ada data retention untuk akun ini.`;
     ctx.canvas.style.display = 'none';
     wrap.appendChild(note);
     return null;
@@ -7507,11 +7501,13 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
       ]
     },
     options: {
-      responsive: true, maintainAspectRatio: true, aspectRatio: isMobile ? 1.8 : 2.5,
+      responsive: true, maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
       onClick: (e, els) => { const el = els.find(x => x.datasetIndex === 0) || els[0]; if (el) showRetentionCurve(wrap, R, vids[el.index]); },
       plugins: {
-        legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 12, usePointStyle: true, padding: 14, color: '#64748b', font: { size: isMobile ? 9 : 11, weight: '600' } } },
+        legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 12, usePointStyle: true, padding: 14, color: '#64748b', font: { size: isMobile ? 9 : 11, weight: '600' },
+          // warna legenda batang selalu hijau, tidak ikut warna video pertama
+          generateLabels: c => Chart.defaults.plugins.legend.labels.generateLabels(c).map(l => l.datasetIndex === 0 ? { ...l, fillStyle: 'rgba(22,163,74,.8)', strokeStyle: 'rgba(22,163,74,.8)' } : l) } },
         tooltip: {
           backgroundColor: '#0f172a', titleColor: '#fff', bodyColor: '#e2e8f0', padding: 12, cornerRadius: 10,
           filter: it => it.datasetIndex === 0,
@@ -7538,7 +7534,7 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
     const run = () => {
       const q = norm(inp.value.trim());
       state.retQuery = inp.value;
-      const hit = q ? period.filter(v => norm(v.title).includes(q)) : [];
+      const hit = q ? vids.filter(v => norm(v.title).includes(q)) : [];
       chart.data.datasets[0].backgroundColor = vids.map(v => color(v, q && !norm(v.title).includes(q)));
       chart.update('none');
       if (!q) { res.hidden = true; res.innerHTML = ''; return; }
@@ -7548,7 +7544,7 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
           <span class="ret-sr-meta">${nf(v.pct)}% · ${fmtDur(v.avg)} dari ${fmtDur(v.len)}${v.low ? '' : ` · <b class="${v.rel >= 1 ? 'up' : 'down'}">${nf(v.rel)}×</b>`} · ${lbl(v)}</span></button></li>`).join('')
         + (hit.length > 8 ? `<li class="ret-sr-more">+${hit.length - 8} video lagi — perjelas kata kunci</li>` : '')
         : `<li class="ret-sr-more">Tidak ada judul yang cocok di periode ini</li>`;
-      res.querySelectorAll('button[data-id]').forEach(b => b.onclick = () => showRetentionCurve(wrap, R, period.find(v => v.id === b.dataset.id)));
+      res.querySelectorAll('button[data-id]').forEach(b => b.onclick = () => showRetentionCurve(wrap, R, vids.find(v => v.id === b.dataset.id)));
     };
     inp.addEventListener('input', run);
     inp.addEventListener('keydown', e => { if (e.key === 'Escape' && inp.value) { e.stopPropagation(); inp.value = ''; run(); } });
@@ -7636,7 +7632,6 @@ function fillRetTop(box) {
   box.querySelectorAll('button[data-id]').forEach(b => b.onclick = () => showRetentionCurve(A.wrap, A.R, A.vids.find(v => v.id === b.dataset.id)));
 }
 window.setRetTopCat = setRetTopCat;
-window.setRetFilter = setRetFilter;
 
 /* Kartu samping grafik: views per minggu bulan yang tampil (minggu → bulan Kamis-nya),
    ditambah Top 5 retensi saat tab Retention YouTube aktif — isi yang tak muat bisa digulir */
@@ -7648,8 +7643,11 @@ function renderStatWeekCard(acctId, platId, month) {
     .filter(w => weekMonthKey(w.week) === month)
     .sort((a, b) => (a.week || '').localeCompare(b.week || '')) : [];
   const withRet = state.statChartMetric === 'retention' && platId === 'youtube' && !!state._retAside;
-  card.classList.toggle('ret-aside', withRet);
-  if (!weeks.length && !withRet) { card.innerHTML = ''; card.classList.add('hidden'); return; }
+  // YouTube: kartu samping selalu ada & selebar sama, agar grafik tidak bergeser saat pindah tab
+  const keep = platId === 'youtube' && !!$('statChartWrap')?.classList.contains('chart-fixed');
+  card.classList.toggle('ret-aside', withRet || keep);
+  card.classList.toggle('week-only', keep && !withRet);
+  if (!weeks.length && !withRet && !keep) { card.innerHTML = ''; card.classList.add('hidden'); return; }
   card.classList.remove('hidden');
   let weekHtml = '';
   if (weeks.length) {
@@ -7667,7 +7665,11 @@ function renderStatWeekCard(acctId, platId, month) {
     }).join('')}
     <div class="stat-week-note">Minggu masuk ke bulan tempat hari Kamisnya jatuh.</div>`;
   }
-  if (!withRet) { card.innerHTML = weekHtml; return; }
+  if (!withRet && !keep) { card.innerHTML = weekHtml; return; }
+  if (!withRet) {
+    card.innerHTML = `<div class="ret-aside-scroll"><section class="ret-aside-week">${weekHtml || '<div class="stat-week-title">Views per minggu</div><div class="stat-week-note">Belum ada data mingguan untuk periode ini.</div>'}</section></div>`;
+    return;
+  }
   card.innerHTML = `<div class="ret-aside-scroll">${weekHtml ? `<section class="ret-aside-week">${weekHtml}</section>` : ''}<section class="ret-aside-top"></section></div>`;
   fillRetTop(card.querySelector('.ret-aside-top'));
 }
