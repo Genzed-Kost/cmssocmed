@@ -8,6 +8,14 @@
     "timestamp": "2026-12-21T10:35:37.439Z"
   },
   {
+    "id": "mxx53cehb9a52",
+    "user": "Umar",
+    "role": "Publisher",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Publisher",
+    "timestamp": "2026-12-21T10:36:05.129Z"
+  },
+  {
     "id": "mxx52mqqy4ern",
     "user": "Admin",
     "role": "Admin",
