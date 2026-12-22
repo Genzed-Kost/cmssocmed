@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxy5c4cve21n9",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tandai clip Shorts",
+    "target": "\"Presiden Prabowo Siapkan 40.000 Titik Budidaya Ikan, Desa Jadi Kekuatan Baru Ekonomi\"",
+    "timestamp": "2026-12-22T03:30:40.783Z"
+  },
+  {
     "id": "mxy5bz80n3szg",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "Tautkan link YouTube otomatis",
     "target": "\"Bedu & Daus Separo\"",
     "timestamp": "2026-11-19T05:32:53.724Z"
-  },
-  {
-    "id": "mwn465ckrciqg",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "tambah Stock Contents",
-    "target": "\"Bedu & Daus Separo\" — Gimana Kabarnya",
-    "timestamp": "2026-11-19T05:32:52.244Z"
   }
 ]
