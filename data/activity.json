@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxy5bz80n3szg",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tandai clip Shorts",
+    "target": "\"MELAYANI TAMU ALLAH | BIAYA TRANSPARAN DAN LAYANAN MAKSIMAL\"",
+    "timestamp": "2026-12-22T03:30:34.128Z"
+  },
+  {
     "id": "mxy55d8qti3jn",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah Stock Contents",
     "target": "\"Bedu & Daus Separo\" — Gimana Kabarnya",
     "timestamp": "2026-11-19T05:32:52.244Z"
-  },
-  {
-    "id": "mwn41ydi55968",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah Stock Contents",
-    "target": "\"Sejarah Makam Habib Alwi Kampung Bandan\" — Liputan JA",
-    "timestamp": "2026-11-19T05:29:36.582Z"
   }
 ]
