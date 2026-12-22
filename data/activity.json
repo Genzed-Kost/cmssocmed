@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxy4yhlkx3clz",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-22T03:20:04.760Z"
+  },
+  {
     "id": "mxx52r1bpaki4",
     "user": "Admin",
     "role": "Admin",
@@ -3990,21 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Admin",
     "timestamp": "2026-11-19T04:29:30.785Z"
-  },
-  {
-    "id": "mwmkirpdwdoe7",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-18T20:22:48.769Z"
-  },
-  {
-    "id": "mwmkii0llk7h5",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-11-18T20:22:36.213Z"
   }
 ]
