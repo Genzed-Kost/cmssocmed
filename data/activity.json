@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxy55d8qti3jn",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tandai clip Shorts",
+    "target": "\"EFESIENSI⁉️Bukan Uang saja yang Kami Periksa, Aparatur Negara Juga Kami Periksa‼️\"",
+    "timestamp": "2026-12-22T03:25:25.706Z"
+  },
+  {
     "id": "mxy4yhlkx3clz",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah Stock Contents",
     "target": "\"Sejarah Makam Habib Alwi Kampung Bandan\" — Liputan JA",
     "timestamp": "2026-11-19T05:29:36.582Z"
-  },
-  {
-    "id": "mwn1wo4hksyr6",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-19T04:29:30.785Z"
   }
 ]
