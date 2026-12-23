@@ -1,5 +1,13 @@
 [
   {
+    "id": "my0diomj2evbr",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Dimensi Koperasi\"",
+    "timestamp": "2026-12-23T16:55:16.267Z"
+  },
+  {
     "id": "mxzqtsur2gynh",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah Stock Contents",
     "target": "\"Makam Mbah Beji\" — Liputan JA",
     "timestamp": "2026-11-19T05:37:33.246Z"
-  },
-  {
-    "id": "mwn4bia6hah2k",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "Tautkan link YouTube otomatis",
-    "target": "\"Makam Nyonya Kompi\"",
-    "timestamp": "2026-11-19T05:37:02.286Z"
   }
 ]
