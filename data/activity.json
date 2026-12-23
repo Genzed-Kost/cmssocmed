@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxzqtsur2gynh",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Tenaga Ahli Bakom RI\"",
+    "timestamp": "2026-12-23T06:20:03.795Z"
+  },
+  {
     "id": "mxzqtnu8hvpjx",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "Tautkan link YouTube otomatis",
     "target": "\"Makam Nyonya Kompi\"",
     "timestamp": "2026-11-19T05:37:02.286Z"
-  },
-  {
-    "id": "mwn4baru5s5l5",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "tambah Stock Contents",
-    "target": "\"Makam Nyonya Kompi\" — Liputan JA",
-    "timestamp": "2026-11-19T05:36:52.554Z"
   }
 ]
