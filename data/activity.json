@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxzqtnu8hvpjx",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "jadwalkan tayang Stock Contents",
+    "target": "\"Dimensi Koperasi\" — Belajar Koperasi Rabu, 23 Desember 2026",
+    "timestamp": "2026-12-23T06:19:57.296Z"
+  },
+  {
     "id": "mxzn52c00doc0",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah Stock Contents",
     "target": "\"Makam Nyonya Kompi\" — Liputan JA",
     "timestamp": "2026-11-19T05:36:52.554Z"
-  },
-  {
-    "id": "mwn47i1nurs43",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "Tautkan link YouTube otomatis",
-    "target": "\"Bedu & Ginanjar\"",
-    "timestamp": "2026-11-19T05:33:55.355Z"
   }
 ]
