@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxzn52c00doc0",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "tambah Stock Contents",
+    "target": "\"Tenaga Ahli Bakom RI\" — Podcast PH",
+    "timestamp": "2026-12-23T04:36:50.832Z"
+  },
+  {
     "id": "mxzn4c44ejea2",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "Tautkan link YouTube otomatis",
     "target": "\"Bedu & Ginanjar\"",
     "timestamp": "2026-11-19T05:33:55.355Z"
-  },
-  {
-    "id": "mwn475y514t4x",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "tambah Stock Contents",
-    "target": "\"Bedu & Bopak\" — Gimana Kabarnya",
-    "timestamp": "2026-11-19T05:33:39.677Z"
   }
 ]
