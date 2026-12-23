@@ -1,5 +1,13 @@
 [
   {
+    "id": "mxzn462ax38i6",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah Stock Contents",
+    "target": "\"REI Joko Suranto\" — Podcast PH",
+    "timestamp": "2026-12-23T04:36:09.010Z"
+  },
+  {
     "id": "mxy5c4cve21n9",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah Stock Contents",
     "target": "\"Bedu & Ginanjar\" — Gimana Kabarnya",
     "timestamp": "2026-11-19T05:33:17.337Z"
-  },
-  {
-    "id": "mwn466howd42s",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "Tautkan link YouTube otomatis",
-    "target": "\"Bedu & Daus Separo\"",
-    "timestamp": "2026-11-19T05:32:53.724Z"
   }
 ]
