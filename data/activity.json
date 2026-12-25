@@ -1,5 +1,13 @@
 [
   {
+    "id": "my3g8kydlj9r6",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Stafsus Kemenko Pangan\"",
+    "timestamp": "2026-12-25T20:34:42.325Z"
+  },
+  {
     "id": "my1gqd7r36a50",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "lengkapi judul video YouTube",
     "target": "1 Stock Content",
     "timestamp": "2026-11-19T05:38:57.594Z"
-  },
-  {
-    "id": "mwn4dxt6nhxbe",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah Stock Contents",
-    "target": "\"Makam Mbah Beji\" — Liputan JA",
-    "timestamp": "2026-11-19T05:38:55.722Z"
   }
 ]
