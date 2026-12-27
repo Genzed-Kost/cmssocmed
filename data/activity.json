@@ -1,5 +1,13 @@
 [
   {
+    "id": "my5ys5meg9pmh",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Dosen Unusia\"",
+    "timestamp": "2026-12-27T14:49:21.014Z"
+  },
+  {
     "id": "my3g8kydlj9r6",
     "user": "Bot YouTube",
     "role": "Sistem",
@@ -3990,13 +3998,5 @@
     "action": "ubah Stock Contents",
     "target": "\"Bedu & Bopak\" — Gimana Kabarnya",
     "timestamp": "2026-11-19T05:39:16.591Z"
-  },
-  {
-    "id": "mwn4dz969hq4h",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "lengkapi judul video YouTube",
-    "target": "1 Stock Content",
-    "timestamp": "2026-11-19T05:38:57.594Z"
   }
 ]
