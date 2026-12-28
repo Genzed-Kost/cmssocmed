@@ -1,5 +1,13 @@
 [
   {
+    "id": "my6rgq6wc5c1q",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus anggota",
+    "target": "Junaidi",
+    "timestamp": "2026-12-28T04:12:16.665Z"
+  },
+  {
     "id": "my6rgn9moyunk",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah Stock Contents",
     "target": "\"Podcast TAM Menpan RB\" — Productive Hangout",
     "timestamp": "2026-11-19T07:27:49.787Z"
-  },
-  {
-    "id": "mwn87fhgvjsfm",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah Stock Contents",
-    "target": "\"Podcast Pak Arul\" — Productive Hangout",
-    "timestamp": "2026-11-19T07:25:50.500Z"
   }
 ]
