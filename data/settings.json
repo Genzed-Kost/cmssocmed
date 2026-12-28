@@ -9,12 +9,6 @@
   },
   "users": [
     {
-      "name": "Idham",
-      "role": "Creator",
-      "phone": "085711859411",
-      "passwordHash": "301ac97c4808009f31e9cf295e2cf96bceebb47507ea50842e852f76c229fb7a"
-    },
-    {
       "name": "Junaidi",
       "role": "Creator",
       "phone": "08129906249",
