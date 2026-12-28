@@ -1,5 +1,13 @@
 [
   {
+    "id": "my7rba4p4n9lm",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Podcast Heroik Kemenangan Pangeran Jayakarta 22 Juni 1527 H\"",
+    "timestamp": "2026-12-28T20:55:48.745Z"
+  },
+  {
     "id": "my6rhsrdlnefv",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan Facebook — 10-16 Agt '26",
     "timestamp": "2026-11-20T06:24:34.757Z"
-  },
-  {
-    "id": "mwok3idw38k55",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"Mekanisme MPR, Benarkah Suara Rakyat Tetap Terwakili?\" menjadi Published",
-    "timestamp": "2026-11-20T05:46:29.204Z"
   }
 ]
