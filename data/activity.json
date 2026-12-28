@@ -1,5 +1,13 @@
 [
   {
+    "id": "my6rgn9moyunk",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus anggota",
+    "target": "Idham",
+    "timestamp": "2026-12-28T04:12:12.874Z"
+  },
+  {
     "id": "my6rgk3pci0nc",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah Stock Contents",
     "target": "\"Podcast Pak Arul\" — Productive Hangout",
     "timestamp": "2026-11-19T07:25:50.500Z"
-  },
-  {
-    "id": "mwn6ej34jr455",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"Koperasi Harus Bikin Petani Untung, Bukan Tengkulak!\" menjadi Published",
-    "timestamp": "2026-11-19T06:35:22.528Z"
   }
 ]
