@@ -1,5 +1,61 @@
 [
   {
+    "id": "my6rh5p0u5a5b",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus anggota",
+    "target": "Dio",
+    "timestamp": "2026-12-28T04:12:36.756Z"
+  },
+  {
+    "id": "my6rh2716o4bu",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus anggota",
+    "target": "Haji Doni",
+    "timestamp": "2026-12-28T04:12:32.222Z"
+  },
+  {
+    "id": "my6rgzyl7je3v",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus anggota",
+    "target": "Lydia",
+    "timestamp": "2026-12-28T04:12:29.325Z"
+  },
+  {
+    "id": "my6rgzbvpqvvf",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus anggota",
+    "target": "Dio",
+    "timestamp": "2026-12-28T04:12:28.507Z"
+  },
+  {
+    "id": "my6rgww82baoa",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus anggota",
+    "target": "Siska",
+    "timestamp": "2026-12-28T04:12:25.352Z"
+  },
+  {
+    "id": "my6rguepgnh8m",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus anggota",
+    "target": "Lisa",
+    "timestamp": "2026-12-28T04:12:22.129Z"
+  },
+  {
+    "id": "my6rgsmi8y13p",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus anggota",
+    "target": "Dio",
+    "timestamp": "2026-12-28T04:12:19.818Z"
+  },
+  {
     "id": "my6rgq6wc5c1q",
     "user": "Admin",
     "role": "Admin",
@@ -3942,61 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Admin",
     "timestamp": "2026-11-20T04:20:21.867Z"
-  },
-  {
-    "id": "mwngdzrrjna6q",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "refresh berita Info Presiden",
-    "target": "16 berita, 11 baru (sumber: Server)",
-    "timestamp": "2026-11-19T11:14:53.655Z"
-  },
-  {
-    "id": "mwnczcxxlvete",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "refresh berita Info Presiden",
-    "target": "15 berita, 6 baru (sumber: Server)",
-    "timestamp": "2026-11-19T09:39:32.037Z"
-  },
-  {
-    "id": "mwncytlwau74t",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-19T09:39:06.980Z"
-  },
-  {
-    "id": "mwnb8s4kisraf",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"Prabowo Butuh Wapres yang Satu Frekuensi dengan Pemerintahannya\" menjadi Published",
-    "timestamp": "2026-11-19T08:50:52.388Z"
-  },
-  {
-    "id": "mwn8j2e9s5mcp",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "refresh berita Info Presiden",
-    "target": "7 berita, 7 baru (sumber: Server)",
-    "timestamp": "2026-11-19T07:34:53.409Z"
-  },
-  {
-    "id": "mwn8a86mr7kjk",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah Stock Contents",
-    "target": "\"Podcast TAM Menpan RB\" — Productive Hangout",
-    "timestamp": "2026-11-19T07:28:01.006Z"
-  },
-  {
-    "id": "mwn89zizl37b0",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah Stock Contents",
-    "target": "\"Podcast TAM Menpan RB\" — Productive Hangout",
-    "timestamp": "2026-11-19T07:27:49.787Z"
   }
 ]
