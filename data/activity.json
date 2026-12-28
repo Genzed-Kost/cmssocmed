@@ -1,5 +1,13 @@
 [
   {
+    "id": "my6rh9l51o08o",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus anggota",
+    "target": "Dio",
+    "timestamp": "2026-12-28T04:12:41.801Z"
+  },
+  {
     "id": "my6rh5p0u5a5b",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah Stock Contents",
     "target": "\"Sejarah Makam Guru Abdul Karim\" — Liputan JA",
     "timestamp": "2026-11-20T04:21:14.070Z"
-  },
-  {
-    "id": "mwoh0r8rsuhzq",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-20T04:20:21.867Z"
   }
 ]
