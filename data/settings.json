@@ -21,12 +21,6 @@
       "passwordHash": "e2c0d4325a5f2ffbb18dbae5cfd535548d0364b394a05f023b35d8ee025f7985"
     },
     {
-      "name": "Lisa",
-      "role": "Administrator",
-      "phone": "085169042231",
-      "passwordHash": "pbkdf2$20000$5MfqvwKdbuS91jg/KO0f6w==$9gtuqoGeFgxVqVI/6FhFL5mtj7p7xHfTxrs1Sau/zAI="
-    },
-    {
       "name": "Siska",
       "role": "Administrator",
       "phone": "085774499909",
