@@ -1303,22 +1303,28 @@
       {
         "month": "2026-12",
         "totalViews": 946157,
-        "totalEngagement": 11962,
+        "totalEngagement": 4007,
         "profileVisits": 731,
         "followersEOM": 62371,
         "followersGained": 188,
-        "jmlPost": 44,
+        "jmlPost": 190,
         "_fromWeekly": [
-          "jmlPost"
+          "jmlPost",
+          "totalLikes",
+          "totalComments",
+          "totalShares"
         ],
-        "_weeks": "1/5",
-        "erPct": 1.26,
-        "totalReach": 9350
+        "_weeks": "5/5",
+        "erPct": 0.42,
+        "totalReach": 9350,
+        "totalLikes": 3659,
+        "totalComments": 106,
+        "totalShares": 242
       }
     ],
     "_meta": {
       "instagram": {
-        "updatedAt": "2026-12-07T05:22:26.727Z",
+        "updatedAt": "2026-12-29T09:10:25.851Z",
         "updatedBy": "Admin"
       },
       "facebook": {
@@ -1640,7 +1646,84 @@
         "profileVisits": 316,
         "followersGained": 91,
         "followersEOM": 62396,
-        "erPct": 2.01
+        "erPct": 2.01,
+        "jmlPost": 44,
+        "_api": [
+          "jmlPost"
+        ]
+      },
+      {
+        "week": "2026-W51",
+        "totalViews": 63793,
+        "totalReach": 5183,
+        "totalLikes": 1442,
+        "totalComments": 49,
+        "totalShares": 71,
+        "profileVisits": 340,
+        "followersGained": 83,
+        "jmlPost": 42,
+        "_api": [
+          "totalViews",
+          "totalReach",
+          "totalLikes",
+          "totalComments",
+          "totalShares",
+          "profileVisits",
+          "followersGained",
+          "jmlPost"
+        ],
+        "followersEOM": 62324,
+        "_fEst": true,
+        "totalEngagement": 1562,
+        "erPct": 2.45
+      },
+      {
+        "week": "2026-W52",
+        "totalViews": 81871,
+        "totalReach": 12950,
+        "totalLikes": 2030,
+        "totalComments": 52,
+        "totalShares": 158,
+        "profileVisits": 406,
+        "followersGained": 123,
+        "jmlPost": 46,
+        "_api": [
+          "totalViews",
+          "totalReach",
+          "totalLikes",
+          "totalComments",
+          "totalShares",
+          "profileVisits",
+          "followersGained",
+          "jmlPost"
+        ],
+        "followersEOM": 62251,
+        "_fEst": true,
+        "totalEngagement": 2240,
+        "erPct": 2.74
+      },
+      {
+        "week": "2026-W53",
+        "totalViews": 10650,
+        "totalReach": 1882,
+        "totalLikes": 187,
+        "totalComments": 5,
+        "totalShares": 13,
+        "profileVisits": 46,
+        "followersEOM": 62179,
+        "jmlPost": 14,
+        "_api": [
+          "totalViews",
+          "totalReach",
+          "totalLikes",
+          "totalComments",
+          "totalShares",
+          "profileVisits",
+          "followersEOM",
+          "jmlPost"
+        ],
+        "totalEngagement": 205,
+        "erPct": 1.92
       }
     ],
     "facebook_w": [
