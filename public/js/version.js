@@ -7,8 +7,15 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.7.0',
+  version: '2.7.1',
   changelog: [
+    {
+      version: '2.7.1', date: '2026-12-29',
+      items: [
+        '🧮 Statistik: Total Engagement bulanan kini menjumlah semua minggu, termasuk minggu yang hanya punya angka total',
+        '🏆 Top 3 TikTok: isi otomatis membedakan foto dan video',
+      ],
+    },
     {
       version: '2.7.0', date: '2026-12-29',
       items: [

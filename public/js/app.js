@@ -6769,12 +6769,24 @@ function rollupWeekly(acctId, platId) {
       else if (WK_MAX_KEYS.has(f.key)) derived[f.key] = Math.max(...vals);
       else                              derived[f.key] = vals.reduce((a, b) => a + b, 0);
     });
+    // Rincian interaksi (likes/comments/shares) hanya ada di sebagian minggu → jangan dijumlah:
+    // totalnya akan kurang dan menimpa Total Eng. yang dihitung dari semua minggu
+    const parts = ENG_PARTS[platId] || [];
+    const partial = weeks.some(w => +w.totalEngagement > 0 && !parts.every(k => _hasVal(w[k])))
+                 && weeks.some(w => parts.every(k => _hasVal(w[k])));
+    if (platM.fields.some(f => f.key === 'totalEngagement')) {
+      const eng = weeks.reduce((s, w) => s + calcEngagement(w, platId), 0);
+      if (eng) derived.totalEngagement = eng;
+    }
     // Nilai 0 dari mingguan dianggap tidak ada data
     Object.keys(derived).forEach(k => { if (!derived[k]) delete derived[k]; });
 
     let row = monthly.find(r => r.month === ym);
     if (!row) { if (!weeks.length) return; row = { month: ym }; monthly.push(row); }
     const fromW = new Set(row._fromWeekly || []);
+    // Total Eng. yang dulu dihitung dari rincian mingguan bukan angka manual
+    if (parts.length && parts.every(k => fromW.has(k)) && +row.totalEngagement === engFromParts(row, platId)) fromW.add('totalEngagement');
+    if (partial) parts.forEach(k => delete derived[k]);
     // Kolom yang dulu dari mingguan tapi sekarang tidak ada sumbernya → kosongkan
     [...fromW].forEach(k => { if (!(k in derived)) { delete row[k]; fromW.delete(k); } });
     Object.entries(derived).forEach(([k, v]) => {

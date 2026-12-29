@@ -45,6 +45,7 @@ async function ensure(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS tiktok_day (acct TEXT NOT NULL, day TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0,
       likes INTEGER NOT NULL DEFAULT 0, comments INTEGER NOT NULL DEFAULT 0, shares INTEGER NOT NULL DEFAULT 0,
       followers INTEGER, done INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (acct, day))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS tiktok_dur (acct TEXT NOT NULL, id TEXT NOT NULL, dur INTEGER NOT NULL, PRIMARY KEY (acct, id))`),
   ]);
 }
 
@@ -173,6 +174,24 @@ async function sync(env, acct, cursor) {
   }
 }
 
+/* Durasi video (detik) → pembeda foto/video: posting foto berdurasi 0, sedangkan link-nya sama-sama /video/.
+   Diambil sekali per video lalu disimpan. Gagal/dibatasi TikTok → sisanya dicoba lagi lain kali. */
+async function fillDurations(env, acct, ids) {
+  const out = {};
+  const row = ids.length && await env.CHAT_DB.prepare('SELECT * FROM tiktok_acct WHERE acct = ? AND tok IS NOT NULL').bind(acct).first();
+  if (!row) return out;
+  try {
+    const token = await accessToken(env, row);
+    for (let i = 0; i < Math.min(ids.length, 400); i += 20) {   // maks 20 permintaan
+      const { videos } = await call(token, '/video/query/', 'id,duration', { filters: { video_ids: ids.slice(i, i + 20) } });
+      (videos || []).forEach(v => { if (Number.isFinite(v?.duration)) out[v.id] = v.duration; });
+    }
+  } catch (e) { if (!(e instanceof TtErr)) throw e; }
+  if (Object.keys(out).length) await env.CHAT_DB.prepare(`INSERT INTO tiktok_dur (acct, id, dur) SELECT ?1, key, value FROM json_each(?2) WHERE true
+    ON CONFLICT(acct, id) DO UPDATE SET dur = excluded.dur`).bind(acct, JSON.stringify(out)).run();
+  return out;
+}
+
 const handleOf = (settings, acct) => (String(settings?.analyticsUrls?.[acct]?.tiktok || '').match(/@([\w.]+)/) || [])[1] || '';
 const back = (origin, q, cookie = `${COOKIE}=; Path=/api/tiktok; Max-Age=0; HttpOnly; Secure; SameSite=Lax`) =>
   new Response(null, { status: 302, headers: { Location: `${origin}/?${new URLSearchParams(q)}#statistics`, 'Set-Cookie': cookie, 'Cache-Control': 'no-store' } });
@@ -263,10 +282,13 @@ export async function onRequest({ request, env, params }) {
     if (route === '/top' && method === 'GET') {
       const month = url.searchParams.get('month') || '';
       if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return err('Bulan tidak valid');
-      const { results } = await db.prepare(`SELECT title, url, created, views FROM tiktok_video
-        WHERE acct = ? AND strftime('%Y-%m', created + 25200, 'unixepoch') = ? ORDER BY views DESC`).bind(acct, month).all();
+      const { results } = await db.prepare(`SELECT v.id, title, url, created, views, d.dur FROM tiktok_video v LEFT JOIN tiktok_dur d ON d.acct = v.acct AND d.id = v.id
+        WHERE v.acct = ? AND strftime('%Y-%m', created + 25200, 'unixepoch') = ? ORDER BY views DESC`).bind(acct, month).all();
+      const isPhoto = r => /\/photo\//.test(r.url);
+      const durs = await fillDurations(env, acct, results.filter(r => r.dur == null && !isPhoto(r)).map(r => r.id));
+      const fmt = r => { const d = r.dur ?? durs[r.id]; return isPhoto(r) || d === 0 ? 'foto' : d > 0 ? 'video' : ''; };   // '' = belum diketahui
       return J({ ok: true, items: results.map(r => ({ title: r.title || '(Tanpa caption)', url: r.url, published: new Date(r.created * 1000).toISOString(),
-        views: r.views, metric: 'views', format: /\/photo\//.test(r.url) ? 'foto' : 'video' })) });
+        views: r.views, metric: 'views', format: fmt(r) })) });
     }
     if (route === '/thumbs' && method === 'GET') {
       const ids = [...new Set((url.searchParams.get('ids') || '').split(','))].filter(i => /^\d{5,25}$/.test(i)).slice(0, 20);   // 20 = batas TikTok
