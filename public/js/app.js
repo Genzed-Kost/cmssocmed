@@ -9072,9 +9072,10 @@ function renderStatGoodBad(acctId) {
       ${sectionHtml('bad',  topData.bad,  'Top 3 perlu perhatian')}
     </div>`;
   _top3LoadMetaThumbs(acctId, platId, [...topData.good, ...topData.bad]);
+  if (platId === 'tiktok') _top3LoadTiktokThumbs(acctId, [...topData.good, ...topData.bad]);
 }
 
-/* Thumbnail Top 3: YouTube dari ID video; IG/FB dari Meta (diambil ulang karena URL Meta kedaluwarsa) */
+/* Thumbnail Top 3: YouTube dari ID video; IG/FB dari Meta, TikTok dari API TikTok (diambil ulang karena URL-nya kedaluwarsa) */
 const _top3ThumbCache = {};
 function _top3ThumbUrl(platId, it) {
   const link = String(it.link || '');
@@ -9084,7 +9085,25 @@ function _top3ThumbUrl(platId, it) {
     // Kartu 16:9 ala YouTube: mqdefault (16:9 tanpa garis hitam), juga untuk Shorts
     return `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
   }
+  if (platId === 'tiktok') return _ttThumbCache[_ttVideoId(it)]?.url || '';
   return (it.mid && _top3ThumbCache[it.mid]) || it.thumb || '';
+}
+const _ttThumbCache = {};   // ID video → { url, at }
+const _ttVideoId = it => (String(it?.link || '').match(/tiktok\.com\/.*\/(?:video|photo)\/(\d+)/) || [])[1] || '';
+async function _top3LoadTiktokThumbs(acctId, items) {
+  const sess = window.db?.getSession?.();
+  const old = Date.now() - 5 * 36e5;   // URL sampul TikTok berlaku 6 jam
+  const need = [...new Set(items.map(_ttVideoId))].filter(id => id && !(_ttThumbCache[id]?.at > old));
+  if (!need.length || !sess) return;
+  need.forEach(id => { _ttThumbCache[id] = { url: '', at: Date.now() }; });   // cegah permintaan ganda
+  try {
+    const r = await fetch(`/api/tiktok/thumbs?${new URLSearchParams({ acct: acctId, ids: need.join(',') })}`, { headers: { Accept: 'application/json', Authorization: `Bearer ${sess.token}` } });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    const got = need.filter(id => j.thumbs?.[id]);
+    got.forEach(id => { _ttThumbCache[id].url = j.thumbs[id]; });
+    if (got.length && state.statActiveAcct === acctId && state.statActivePlat === 'tiktok') renderStatGoodBad(acctId);
+  } catch { need.forEach(id => { delete _ttThumbCache[id]; }); }   // gagal → dicoba lagi saat halaman dibuka ulang
 }
 async function _top3LoadMetaThumbs(acctId, platId, items) {
   if (!['instagram', 'facebook'].includes(platId)) return;

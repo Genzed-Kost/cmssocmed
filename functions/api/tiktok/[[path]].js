@@ -22,6 +22,7 @@
  *                     limited = TikTok sedang membatasi: tunggu semenit, lanjutkan dari cursor yang sama
  *   GET  /days?acct=                  angka harian + jumlah video terbit per hari — Admin
  *   GET  /top?acct=&month=YYYY-MM     video terbit bulan itu, urut tayangan — Admin
+ *   GET  /thumbs?acct=&ids=1,2        { thumbs: { id: url } } sampul video (URL TikTok berlaku 6 jam) — semua user login
  */
 import { J, err, enc, b64, unb64, b64urlStr, fromB64url, hmac, safeEq, secretOf, requireUser, canManageUsers, readJsonFile } from '../db/[[path]].js';
 
@@ -218,7 +219,7 @@ export async function onRequest({ request, env, params }) {
     if (!isCron || !['/status', '/sync'].includes(route)) {
       const me = await requireUser(env, request);
       if (!me) return err('Sesi habis, silakan login ulang', 401, { code: 'auth' });
-      if (!canManageUsers(me.role)) return err('Hanya untuk Admin', 403, { code: 'forbidden' });
+      if (route !== '/thumbs' && !canManageUsers(me.role)) return err('Hanya untuk Admin', 403, { code: 'forbidden' });
     }
     if (route === '/status' && method === 'GET' && !configured) return J({ ok: true, configured: false, accounts: {} });
     if (!configured) return err('Kunci TikTok belum dipasang di Cloudflare (TIKTOK_CLIENT_KEY & TIKTOK_CLIENT_SECRET)', 503, { code: 'no_key' });
@@ -266,6 +267,13 @@ export async function onRequest({ request, env, params }) {
         WHERE acct = ? AND strftime('%Y-%m', created + 25200, 'unixepoch') = ? ORDER BY views DESC`).bind(acct, month).all();
       return J({ ok: true, items: results.map(r => ({ title: r.title || '(Tanpa caption)', url: r.url, published: new Date(r.created * 1000).toISOString(),
         views: r.views, metric: 'views', format: /\/photo\//.test(r.url) ? 'foto' : 'video' })) });
+    }
+    if (route === '/thumbs' && method === 'GET') {
+      const ids = [...new Set((url.searchParams.get('ids') || '').split(','))].filter(i => /^\d{5,25}$/.test(i)).slice(0, 20);   // 20 = batas TikTok
+      const row = ids.length && await db.prepare('SELECT * FROM tiktok_acct WHERE acct = ? AND tok IS NOT NULL').bind(acct).first();
+      if (!row) return J({ ok: true, thumbs: {} });
+      const { videos } = await call(await accessToken(env, row), '/video/query/', 'id,cover_image_url', { filters: { video_ids: ids } });
+      return J({ ok: true, thumbs: Object.fromEntries((videos || []).filter(v => /^https:\/\//.test(v?.cover_image_url || '')).map(v => [String(v.id), v.cover_image_url])) });
     }
     return err('Rute tidak dikenal', 404);
   } catch (e) {

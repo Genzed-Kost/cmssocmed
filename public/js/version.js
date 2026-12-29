@@ -7,8 +7,14 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.6.7',
+  version: '2.6.8',
   changelog: [
+    {
+      version: '2.6.8', date: '2026-12-29',
+      items: [
+        '🖼️ Statistik: Top 3 TikTok kini menampilkan gambar sampul video (untuk akun yang sudah terhubung ke TikTok)',
+      ],
+    },
     {
       version: '2.6.7', date: '2026-12-21',
       items: [
