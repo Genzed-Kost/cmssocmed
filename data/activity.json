@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8sm1sax6qnd",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-29T14:19:56.938Z"
+  },
+  {
     "id": "my8mjtte30pxr",
     "user": "Bot YouTube",
     "role": "Sistem",
@@ -3990,21 +3998,5 @@
     "action": "Tautkan link YouTube otomatis",
     "target": "\"Podcast Si Pitung Betawi\"",
     "timestamp": "2026-11-24T03:22:50.234Z"
-  },
-  {
-    "id": "mwt647ay7popa",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "jadwalkan tayang Stock Contents",
-    "target": "\"KKP Lampung\" — Liputan PH Kamis, 3 Desember 2026",
-    "timestamp": "2026-11-23T11:13:57.754Z"
-  },
-  {
-    "id": "mwt64130b3wgq",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "jadwalkan tayang Stock Contents",
-    "target": "\"KKP Sukabumi\" — Liputan PH Kamis, 26 November 2026",
-    "timestamp": "2026-11-23T11:13:49.692Z"
   }
 ]
