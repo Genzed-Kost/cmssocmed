@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8hvve25ucho",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — tiktok — Jul 2026",
+    "timestamp": "2026-12-29T09:19:39.434Z"
+  },
+  {
     "id": "my8hvopscj5ey",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-20T11:08:36.028Z"
-  },
-  {
-    "id": "mwovjrdg3ehas",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "jadwalkan tayang Stock Contents",
-    "target": "\"Liputan SMA Tarnus Cimahi\" — Liputan PH Kamis, 12 November 2026",
-    "timestamp": "2026-11-20T11:07:03.124Z"
   }
 ]
