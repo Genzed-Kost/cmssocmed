@@ -7435,7 +7435,7 @@ function renderStatChart() {
   const headerRow = document.createElement('div');
   headerRow.className = 'chart-view-toggle chart-fs-header';
   headerRow.innerHTML = `
-    <div class="stat-chart-ttl">${metric === 'retention' ? 'Retention video' : `${metric === 'followers' ? follLabel : 'Views'} per ${isWeekly ? 'minggu' : 'bulan'}`}<span>${metric === 'retention' ? 'terbit ' : ''}${esc(rangeLabel)}</span></div>
+    <div class="stat-chart-ttl">${metric === 'retention' ? 'Retention video' : `${metric === 'followers' ? follLabel : 'Views'} per ${isWeekly ? 'minggu' : 'bulan'}`}<span>${metric === 'retention' ? 'terbit ' : ''}${esc(rangeLabel)}${metric === 'retention' && _retToToday(acctId, displayRows, isWeekly) ? ' s.d. hari ini' : ''}</span></div>
     <div class="stat-metric-seg" role="tablist" aria-label="Pilih grafik">
       <button role="tab" aria-selected="${metric==='views'}" class="${metric==='views'?'active':''}" onclick="setStatChartMetric('views')">Views</button>
       <button role="tab" aria-selected="${metric==='followers'}" class="${metric==='followers'?'active':''}" onclick="setStatChartMetric('followers')">${follLabel}</button>
@@ -7783,6 +7783,12 @@ function setStatChartMetric(m) {
    channel yang terhubung ke YouTube Analytics (/api/ytstat/ret) memakai data terbaru dari server. */
 const fmtDur = sec => { sec = Math.round(+sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
   return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + ':' + String(s).padStart(2, '0'); };
+/* Periode berjalan (bukan Kustom): video yang terbit setelah minggu/bulan terakhir yang punya statistik tetap ikut, s.d. hari ini */
+function _retToToday(acctId, rows, isWeekly) {
+  if (!rows.length || /^custom/.test($('statPeriodSel')?.value || '')) return false;
+  const k = isWeekly ? 'week' : 'month', all = state.analytics?.[acctId]?.[isWeekly ? 'youtube_w' : 'youtube'] || [];
+  return !all.some(r => (r[k] || '') > rows[rows.length - 1][k]) && _retRangeOf(rows, isWeekly)[1] < scYmd(new Date());
+}
 function _retRangeOf(rows, isWeekly) {
   if (!rows.length) return ['', ''];
   if (!isWeekly) {
@@ -7854,7 +7860,7 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
     return null;
   }
   const R = state.ytRet?.[acctId];
-  const [from, to] = _retRangeOf(rows, isWeekly);
+  const [from, end] = _retRangeOf(rows, isWeekly), to = _retToToday(acctId, rows, isWeekly) ? scYmd(new Date()) : end;
   const base = _retBaselines(R?.videos || []);
   const vids = (R?.videos || []).filter(v => v.date >= from && v.date <= to && v.pct != null).sort((a, b) => a.date.localeCompare(b.date))
     .map(v => { const g = Math.max(0, _retGroupIdx(v.len)); return { ...v, g, cat: _retCat(R, v), rel: v.pct / base[g].pct, low: (+(v.rv ?? v.views) || 0) < RET_MIN_VIEWS }; });

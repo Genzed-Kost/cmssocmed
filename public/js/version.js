@@ -7,8 +7,14 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.8.1',
+  version: '2.8.2',
   changelog: [
+    {
+      version: '2.8.2', date: '2026-12-29',
+      items: [
+        '🏆 Retention YouTube: grafik dan Top 5 kini ikut memuat video terbaru, walau statistik minggu itu belum lengkap',
+      ],
+    },
     {
       version: '2.8.1', date: '2026-12-29',
       items: [
