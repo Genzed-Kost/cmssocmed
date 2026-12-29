@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8huujqnnrmy",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — tiktok — Apr 2026",
+    "timestamp": "2026-12-29T09:18:51.686Z"
+  },
+  {
     "id": "my8huojqaweng",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "update statistik",
     "target": "Penjaga Harapan Instagram — 24-30 Agt '26",
     "timestamp": "2026-11-20T07:01:36.790Z"
-  },
-  {
-    "id": "mwomqzvr639mp",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "hapus statistik",
-    "target": "Penjaga Harapan instagram — 2026-W47",
-    "timestamp": "2026-11-20T07:00:44.199Z"
   }
 ]
