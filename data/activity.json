@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8hwed3end3q",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — tiktok — Agt 2026",
+    "timestamp": "2026-12-29T09:20:04.023Z"
+  },
+  {
     "id": "my8hwaxn9fywx",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah Stock Contents",
     "target": "\"Jenis-Jenis Koperasi\" — Belajar Koperasi",
     "timestamp": "2026-11-20T11:14:16.780Z"
-  },
-  {
-    "id": "mwovsrrqmj5py",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah Stock Contents",
-    "target": "\"Podcast Dirbio PLN\" — Situation Room",
-    "timestamp": "2026-11-20T11:14:03.542Z"
   }
 ]
