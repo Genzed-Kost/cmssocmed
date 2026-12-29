@@ -4691,7 +4691,7 @@
     ],
     "_meta": {
       "youtube": {
-        "updatedAt": "2026-12-18T00:00:00.000Z",
+        "updatedAt": "2026-12-29T11:23:04.752Z",
         "updatedBy": "Admin"
       },
       "tiktok": {
@@ -5195,6 +5195,29 @@
         "impressions": 212228,
         "adImpressions": 27745,
         "peakViews": 18575
+      },
+      {
+        "week": "2026-W51",
+        "totalViews": 205809,
+        "watchHours": 2166,
+        "totalLikes": 296,
+        "totalComments": 38,
+        "totalShares": 89,
+        "subsGained": 56,
+        "jmlVideo": 42,
+        "subsEOM": 68937,
+        "_api": [
+          "totalViews",
+          "watchHours",
+          "totalLikes",
+          "totalComments",
+          "totalShares",
+          "subsGained",
+          "jmlVideo",
+          "subsEOM"
+        ],
+        "totalEngagement": 423,
+        "erPct": 0.21
       }
     ]
   },
