@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8mjtte30pxr",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"REI Joko Suranto\"",
+    "timestamp": "2026-12-29T11:30:15.602Z"
+  },
+  {
     "id": "my8mao5342hcn",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "jadwalkan tayang Stock Contents",
     "target": "\"KKP Sukabumi\" — Liputan PH Kamis, 26 November 2026",
     "timestamp": "2026-11-23T11:13:49.692Z"
-  },
-  {
-    "id": "mwt5p0kaok7pl",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"Mengapa Tidak Pemilu Ulang? Ini Alasan Konstitusionalnya\" menjadi Published",
-    "timestamp": "2026-11-23T11:02:09.178Z"
   }
 ]
