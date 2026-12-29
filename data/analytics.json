@@ -1328,7 +1328,7 @@
         "updatedBy": "Admin"
       },
       "facebook": {
-        "updatedAt": "2026-11-20T06:49:26.300Z",
+        "updatedAt": "2026-12-29T09:10:50.375Z",
         "updatedBy": "Admin"
       },
       "youtube": {
@@ -2006,6 +2006,13 @@
         "followersGained": 481,
         "pageFollowers": 184192,
         "erPct": 2.71
+      },
+      {
+        "week": "2026-W53",
+        "pageFollowers": 184879,
+        "_api": [
+          "pageFollowers"
+        ]
       }
     ],
     "youtube_w": [
