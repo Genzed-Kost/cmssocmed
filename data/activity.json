@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8sonwv8fui5",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "hapus Stock Contents",
+    "target": "\"Mazhab koperasi\"",
+    "timestamp": "2026-12-29T14:21:58.927Z"
+  },
+  {
     "id": "my8sofm9p0b1e",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah Stock Contents",
     "target": "\"Stafsus Kemenag\" — Productive Hangout",
     "timestamp": "2026-11-24T03:37:13.340Z"
-  },
-  {
-    "id": "mwu57v4wrp4ky",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "tambah Stock Contents",
-    "target": "\"Jejak Sejarah Betawi di wilayah jakarta utara\" — Podcast JA",
-    "timestamp": "2026-11-24T03:36:35.168Z"
   }
 ]
