@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8ji4k30w3mg",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Instagram — dari API",
+    "timestamp": "2026-12-29T10:04:57.363Z"
+  },
+  {
     "id": "my8jhu04d3a31",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Admin",
     "timestamp": "2026-11-23T06:56:07.498Z"
-  },
-  {
-    "id": "mwstwc4ph78zg",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-11-23T05:31:55.369Z"
   }
 ]
