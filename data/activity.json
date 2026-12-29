@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8jh86gxa80z",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Instagram — 14-20 Des '26",
+    "timestamp": "2026-12-29T10:04:15.400Z"
+  },
+  {
     "id": "my8jgsplvv83r",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah Stock Contents",
     "target": "\"Podcast Pak Arul\" — Productive Hangout",
     "timestamp": "2026-11-23T04:56:10.673Z"
-  },
-  {
-    "id": "mwsr9hrzpfwfl",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-23T04:18:10.367Z"
   }
 ]
