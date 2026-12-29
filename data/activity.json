@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8jhu04d3a31",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Instagram — 30 Nov-6 Des '26",
+    "timestamp": "2026-12-29T10:04:43.684Z"
+  },
+  {
     "id": "my8jhkjsv4z31",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "logout",
     "target": "keluar dari sistem",
     "timestamp": "2026-11-23T05:31:55.369Z"
-  },
-  {
-    "id": "mwssmeimkuzna",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "lengkapi judul video YouTube",
-    "target": "1 Stock Content",
-    "timestamp": "2026-11-23T04:56:12.286Z"
   }
 ]
