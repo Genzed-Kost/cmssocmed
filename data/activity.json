@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8jgsplvv83r",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Instagram — 21-27 Des '26",
+    "timestamp": "2026-12-29T10:03:55.353Z"
+  },
+  {
     "id": "my8jgfg5iq4a8",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-23T04:18:10.367Z"
-  },
-  {
-    "id": "mwra8df8ccv28",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Publisher",
-    "timestamp": "2026-11-22T03:33:38.420Z"
   }
 ]
