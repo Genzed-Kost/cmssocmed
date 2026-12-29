@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8i86s4lm0zf",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — tiktok — Nov 2025",
+    "timestamp": "2026-12-29T09:29:14.068Z"
+  },
+  {
     "id": "my8i83i4dv564",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah Stock Contents",
     "target": "\"Podcast Salsabila\" — Situation Room",
     "timestamp": "2026-11-20T15:13:58.437Z"
-  },
-  {
-    "id": "mwp4bzqesm5g4",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-20T15:12:57.254Z"
   }
 ]
