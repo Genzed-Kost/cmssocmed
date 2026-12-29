@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8m1kc9fncqr",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan YouTube — dari API",
+    "timestamp": "2026-12-29T11:16:03.513Z"
+  },
+  {
     "id": "my8ji4k30w3mg",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Kalau MPR Deadlock, Presiden Punya Jalan Keluar\" menjadi Published",
     "timestamp": "2026-11-23T06:56:20.204Z"
-  },
-  {
-    "id": "mwswwmdmpwimo",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-23T06:56:07.498Z"
   }
 ]
