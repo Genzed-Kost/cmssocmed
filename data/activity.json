@@ -1,5 +1,13 @@
 [
   {
+    "id": "my92odywyt0lv",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"JANGAN TELAT- Film Pendek\"",
+    "timestamp": "2026-12-29T19:01:42.200Z"
+  },
+  {
     "id": "my8sonwv8fui5",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah Stock Contents",
     "target": "\"Stafsus Kemensos\" — Podcast JA",
     "timestamp": "2026-11-24T03:37:52.605Z"
-  },
-  {
-    "id": "mwu58ol81uf1o",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "tambah Stock Contents",
-    "target": "\"Stafsus Kemenag\" — Productive Hangout",
-    "timestamp": "2026-11-24T03:37:13.340Z"
   }
 ]
