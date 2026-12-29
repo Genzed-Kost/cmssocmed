@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8jf59rz3yyg",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan TikTok — Des 2026",
+    "timestamp": "2026-12-29T10:02:38.319Z"
+  },
+  {
     "id": "my8i86s4lm0zf",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-21T05:26:07.978Z"
-  },
-  {
-    "id": "mwp4daxxmwz1c",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah Stock Contents",
-    "target": "\"Podcast Salsabila\" — Situation Room",
-    "timestamp": "2026-11-20T15:13:58.437Z"
   }
 ]
