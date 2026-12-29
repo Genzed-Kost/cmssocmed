@@ -7101,9 +7101,9 @@ async function syncMeta() {
   finally { state._metaBusy = false; renderStatChart(); }
 }
 
+const YT_WEEKS = 8;
 /* ── YouTube: statistik mingguan & retensi dari YouTube Analytics API (server /api/ytstat,
    panduan tools/YOUTUBE-SETUP.md). Channel dihubungkan sekali oleh Admin. ── */
-const YT_WEEKS = 8;
 async function _ytFetch(path, body) {
   const sess = window.db?.getSession?.();
   if (!sess) throw new Error('Sesi habis — silakan keluar lalu login ulang');
@@ -7131,8 +7131,13 @@ function renderYtBar() {
   const S = state.ytStatus, A = S?.accounts?.[acct], busy = state._ytBusy;
   if (!S) { bar.innerHTML = '<span>Memeriksa koneksi YouTube…</span>'; loadYtStatus(); return; }
   if (S.failed) { bar.innerHTML = `<span>Koneksi YouTube tidak bisa dicek: ${esc(S.failed)}</span><button type="button" class="btn-sm" onclick="loadYtStatus(true)">Coba lagi</button>`; return; }
-  if (!S.configured) { bar.innerHTML = '<span>YouTube Analytics belum aktif: kunci Google belum dipasang di Cloudflare. Data masih diisi manual.</span>'; return; }
-  if (!A) { bar.innerHTML = `<span>YouTube ${esc(getAcctName(acct))} belum terhubung.</span><button type="button" class="btn-sm blue" id="btnYtConnect" onclick="connectYt()">Hubungkan YouTube</button>`; return; }
+  if (!A) {   // tanpa sambungan Google: refresh manual dari data publik YouTube
+    const at = state.ytRet?.[acct]?.viewsAt;
+    bar.innerHTML = `<span><b>YouTube</b> · ${at ? `video & views per ${new Date(at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : 'klik Refresh untuk mengambil video baru dan views'}${state._ytInfo?.[acct] ? '<br>' + state._ytInfo[acct] : ''}</span>
+      <button type="button" class="btn-sm blue" onclick="refreshYt()"${busy ? ' disabled' : ''}>${busy ? esc(busy) : 'Refresh'}</button>
+      ${S.configured ? '<button type="button" class="btn-sm" id="btnYtConnect" onclick="connectYt()">Hubungkan YouTube</button>' : ''}`;
+    return;
+  }
   const when = A.syncedAt ? new Date(A.syncedAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   bar.innerHTML = `<span><b>${esc(A.title)}</b> terhubung · ${when ? `retensi per ${when}` : 'retensi belum pernah diambil'}${state._ytInfo?.[acct] ? '<br>' + state._ytInfo[acct] : ''}${A.error ? `<br><span class="tt-err">${esc(A.error)}</span>` : ''}</span>
     <button type="button" class="btn-sm blue" onclick="syncYt()"${busy ? ' disabled' : ''}>${busy ? esc(busy) : 'Perbarui data'}</button>
@@ -7187,6 +7192,57 @@ async function syncYt() {
   } catch (e) { toast('Gagal: ' + esc(e.message), 'error', 9000); }
   finally { state._ytBusy = ''; loadYtStatus(true); renderStatChart(); }
 }
+/* ── Refresh manual tanpa sambungan Google: video baru, judul, durasi, tanggal & views diambil langsung dari
+   halaman publik YouTube (/api/youtube). Retensi TIDAK publik → angka retensi lama dipertahankan, video baru
+   ditandai menunggu. Disimpan di data/ytManual.json { [acct]: { updatedAt, videos:[{ id, date, len, views, title }] } } ── */
+const _hms = s => /^\d+(:\d{1,2}){1,2}$/.test(String(s || '').trim()) ? String(s).trim().split(':').reduce((t, x) => t * 60 + +x, 0) : null;
+async function _ytPublic(q) {
+  const j = await fetch('/api/youtube?' + q).then(r => r.json()).catch(() => null);
+  if (!j?.ok) throw new Error(`YouTube tidak bisa dibaca${j?.error ? ` (${j.error})` : ''} — coba lagi beberapa menit lagi`);
+  return j;
+}
+async function refreshYt() {
+  if (!statEditGuard() || state._ytBusy) return;
+  const acct = state.statActiveAcct, url = String(state.settings?.analyticsUrls?.[acct]?.youtube || ''), label = t => { state._ytBusy = t; renderYtBar(); };
+  label('Mencari video baru…');
+  try {
+    const handle = (url.match(/@([\w.\-]+)/) || [])[1];
+    const ch = (url.match(/channel\/(UC[\w-]{22})/) || [])[1] || (handle && (await _ytPublic('handle=' + encodeURIComponent(handle))).channelId);
+    if (!ch) throw new Error('Link YouTube akun ini harus berbentuk https://www.youtube.com/@nama');
+    // UULF… = playlist bawaan berisi semua Video channel, tanpa Shorts & live
+    const [list, base, saved] = await Promise.all([_ytPublic(`playlist=UULF${ch.slice(2)}&fresh=1`), window.db.read('ytRetention'), window.db.read('ytManual')]);
+    const all = saved?.data && typeof saved.data === 'object' ? saved.data : {};
+    const old = new Map((base?.data?.[acct]?.videos || []).map(v => [v.id, v]));
+    const mine = new Map((all[acct]?.videos || []).map(v => [v.id, v]));
+    const todo = list.videos.filter(v => _hms(v.duration)), D = {}, SIZE = 8;   // 8 video/panggilan: di bawah batas permintaan server
+    const parts = Array.from({ length: Math.ceil(todo.length / SIZE) }, (_, i) => todo.slice(i * SIZE, i * SIZE + SIZE));
+    let next = 0, done = 0;
+    await Promise.all([1, 2, 3].map(async () => {
+      while (next < parts.length) {
+        const q = 'details=' + parts[next++].map(v => v.id).join(',');
+        const r = await _ytPublic(q).catch(() => _ytPublic(q)).catch(() => null);
+        (r?.videos || []).forEach(v => { if (v.published) D[v.id] = v; });
+        label(`Mengambil views ${done = Math.min(todo.length, done + SIZE)}/${todo.length}…`);
+      }
+    }));
+    let baru = 0, gagal = 0;
+    todo.forEach(v => {
+      const d = D[v.id], o = old.get(v.id), m = mine.get(v.id);
+      if (!d) { gagal++; return; }
+      if (!o && !m) baru++;
+      mine.set(v.id, { id: v.id, date: o?.date || m?.date || d.published.slice(0, 10), len: _hms(v.duration), views: Math.max(+d.views || 0, +o?.views || 0, +m?.views || 0), title: v.title });
+    });
+    if (gagal === todo.length) throw new Error('YouTube tidak bisa dibaca — coba lagi beberapa menit lagi');
+    label('Menyimpan…');
+    all[acct] = { updatedAt: new Date().toISOString(), videos: [...mine.values()].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)) };
+    await window.db.writeData('ytManual', all, `Video YouTube: ${getAcctName(acct)} (refresh)`);
+    await logActivity(currentUser(), 'update statistik', `${getAcctName(acct)} YouTube — refresh video & views`);
+    state.ytRet = undefined;
+    (state._ytInfo = state._ytInfo || {})[acct] = `${todo.length - gagal} video diperbarui, ${baru} baru.${gagal ? ` ${gagal} video gagal dibaca, klik lagi untuk mencoba.` : ''}`;
+    toast(`YouTube diperbarui: ${baru} video baru, views ${todo.length - gagal} video.`, 'success', 8000);
+  } catch (e) { toast('Gagal: ' + esc(e.message), 'error', 10000); }
+  finally { state._ytBusy = ''; renderStatChart(); }
+}
 (function ytReturn() {   // kembali dari halaman izin Google: /?yt=ok|error&acct=…&msg=…#statistics
   const q = new URLSearchParams(location.search), r = q.get('yt');
   if (r !== 'ok' && r !== 'error') return;
@@ -7196,7 +7252,7 @@ async function syncYt() {
   setTimeout(() => r === 'ok' ? toast('YouTube terhubung ✓ Klik "Perbarui data" untuk pengambilan pertama.', 'success', 9000)
     : toast('YouTube belum terhubung: ' + esc((q.get('msg') || 'coba lagi').slice(0, 250)), 'error', 12000), 1500);
 })();
-Object.assign(window, { loadYtStatus, connectYt, disconnectYt, syncYt });
+Object.assign(window, { loadYtStatus, connectYt, disconnectYt, syncYt, refreshYt });
 
 /* Kembali dari halaman izin TikTok: /?tiktok=ok|error&acct=…&msg=…#statistics */
 (function tiktokReturn() {
@@ -7739,6 +7795,16 @@ function _retRangeOf(rows, isWeekly) {
   a.setDate(a.getDate() - 3); b.setDate(b.getDate() + 3);
   return [scYmd(a), scYmd(b)];
 }
+/* Hasil refresh publik: views terbaru + video baru (pct null = retensi belum ada). rv = views saat retensi diukur */
+function mergeYtPublic(file, pub) {
+  const out = { ...file };
+  Object.entries(pub || {}).forEach(([acct, P]) => {
+    const R = file[acct] || {}, by = new Map((R.videos || []).map(v => [v.id, v]));
+    (P.videos || []).forEach(v => { const o = by.get(v.id); by.set(v.id, o ? { ...o, views: Math.max(+o.views || 0, v.views), rv: o.views } : { ...v, pct: null, avg: null, curve: null, ...(R.plx?.[v.id] ? { pl: R.plx[v.id] } : {}) }); });
+    out[acct] = { ...R, viewsAt: P.updatedAt, videos: [...by.values()] };
+  });
+  return out;
+}
 /* Gabung file (kategori playlist: pl / plx) dengan data server; angka server yang dipakai */
 function mergeYtRet(file, live) {
   const out = { ...file };
@@ -7753,7 +7819,8 @@ function loadYtRetention() {
   if (state.ytRet !== undefined || state._ytRetLoading) return;
   state._ytRetLoading = true;
   const live = _ytFetch('/ret').then(j => j.accounts, () => ({}));   // server tidak bisa dibaca → pakai file saja
-  Promise.resolve(window.db?.read?.('ytRetention')).then(async r => { state.ytRet = mergeYtRet((r?.data && typeof r.data === 'object') ? r.data : {}, await live); })
+  const manual = Promise.resolve(window.db?.read?.('ytManual')).then(r => (r?.data && typeof r.data === 'object') ? r.data : {}, () => ({}));
+  Promise.resolve(window.db?.read?.('ytRetention')).then(async r => { state.ytRet = mergeYtRet(mergeYtPublic((r?.data && typeof r.data === 'object') ? r.data : {}, await manual), await live); })
     .catch(() => { state.ytRet = {}; })
     .finally(() => { state._ytRetLoading = false; if (state.statChartMetric === 'retention') renderStatChart(); });
 }
@@ -7764,7 +7831,7 @@ const _median = a => { if (!a.length) return null; const s = [...a].sort((x, y) 
 const _retGroupIdx = len => RET_GROUPS.findIndex(([lo, hi]) => len >= lo && len < hi);
 // Patokan tiap grup durasi = median semua video akun itu (≥ RET_MIN_VIEWS); grup yang videonya < 3 memakai grup terdekat
 function _retBaselines(all) {
-  const ok = all.filter(v => v.pct != null && (+v.views || 0) >= RET_MIN_VIEWS && v.len > 0);
+  const ok = all.filter(v => v.pct != null && (+(v.rv ?? v.views) || 0) >= RET_MIN_VIEWS && v.len > 0);
   const raw = RET_GROUPS.map((g, i) => { const xs = ok.filter(v => _retGroupIdx(v.len) === i); return xs.length >= 3 ? { pct: _median(xs.map(v => v.pct)), avg: _median(xs.map(v => v.avg)), n: xs.length } : null; });
   return RET_GROUPS.map((g, i) => {
     if (raw[i]) return raw[i];
@@ -7790,7 +7857,9 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
   const [from, to] = _retRangeOf(rows, isWeekly);
   const base = _retBaselines(R?.videos || []);
   const vids = (R?.videos || []).filter(v => v.date >= from && v.date <= to && v.pct != null).sort((a, b) => a.date.localeCompare(b.date))
-    .map(v => { const g = Math.max(0, _retGroupIdx(v.len)); return { ...v, g, cat: _retCat(R, v), rel: v.pct / base[g].pct, low: (+v.views || 0) < RET_MIN_VIEWS }; });
+    .map(v => { const g = Math.max(0, _retGroupIdx(v.len)); return { ...v, g, cat: _retCat(R, v), rel: v.pct / base[g].pct, low: (+(v.rv ?? v.views) || 0) < RET_MIN_VIEWS }; });
+  const wait = (R?.videos || []).filter(v => v.date >= from && v.date <= to && v.pct == null).sort((a, b) => b.date.localeCompare(a.date));
+  const waitHtml = wait.length ? `<details class="ret-wait"><summary>${wait.length} video baru belum punya data retensi</summary><ul>${wait.map(v => `<li><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a> <span>${(+v.views || 0).toLocaleString('id-ID')} views · ${fmtDur(v.len)} · ${esc(v.date.split('-').reverse().join('/'))}</span></li>`).join('')}</ul></details>` : '';
   state._retAside = R ? { acctId, R, base, vids, wrap } : null;
   // Baris pencarian (di bawah tombol Views / Subscribers / Retention)
   if (R) {
@@ -7803,7 +7872,7 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
   const note = document.createElement('div');
   note.className = 'stat-ret-note';
   if (!vids.length) {
-    note.innerHTML = R ? `Tidak ada video yang terbit di periode ini.` : `Belum ada data retention untuk akun ini.`;
+    note.innerHTML = wait.length ? waitHtml : R ? `Tidak ada video yang terbit di periode ini.` : `Belum ada data retention untuk akun ini.`;
     ctx.canvas.style.display = 'none';
     wrap.appendChild(note);
     return null;
@@ -7815,8 +7884,8 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
   note.innerHTML = `<span class="ret-unit-seg" role="tablist" aria-label="Satuan retention">
       <button class="${!isMin ? 'active' : ''}" onclick="setRetUnit('pct')">% ditonton</button><button class="${isMin ? 'active' : ''}" onclick="setRetUnit('min')">Menit ditonton</button></span>
     ${vids.length} video · <b>${nAbove}</b> dari ${nOk} di atas rata-rata video sedurasi`
-    + (R.updatedAt ? ` · data per ${new Date(R.updatedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}` : '')
-    + ` · <span>klik batang untuk melihat kurva retensi</span>`;
+    + (R.updatedAt ? ` · retensi per ${new Date(R.updatedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}` : '')
+    + ` · <span>klik batang untuk melihat kurva retensi</span>` + waitHtml;
   wrap.appendChild(note);
   const MN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
   const lbl = v => { const [, m, d] = v.date.split('-').map(Number); return `${d} ${MN[m - 1]}`; };
@@ -7852,7 +7921,7 @@ function buildRetentionChart(ctx, wrap, acctId, rows, isWeekly, isMobile) {
             title: items => { const v = vids[items[0].dataIndex]; return v.title.length > 60 ? v.title.slice(0, 58) + '…' : v.title; },
             label: it => { const v = vids[it.dataIndex]; return [
               `Rata-rata ditonton: ${nf(v.pct)}% (${fmtDur(v.avg)} dari ${fmtDur(v.len)})`,
-              v.low ? `Views < ${nf(RET_MIN_VIEWS, 0)} — belum cukup untuk dinilai` : `${relTxt(v)} (${nf(base[v.g].pct)}% · ${fmtDur(base[v.g].avg)})`,
+              v.low ? `Retensi diukur saat views < ${nf(RET_MIN_VIEWS, 0)} — belum cukup untuk dinilai` : `${relTxt(v)} (${nf(base[v.g].pct)}% · ${fmtDur(base[v.g].avg)})`,
               `Views: ${(+v.views || 0).toLocaleString('id-ID')} · terbit ${lbl(v)} ${v.date.slice(0, 4)}${fresh(v.date) ? ' · masih berjalan' : ''}`]; },
           }
         }
@@ -7911,7 +7980,7 @@ function showRetentionCurve(wrap, R, v) {
         <span>Audience retention · durasi ${fmtDur(v.len)} · rata-rata ditonton ${fmtDur(v.avg)} (${pctTxt}%) · ${(+v.views || 0).toLocaleString('id-ID')} views · terbit ${esc(v.date.split('-').reverse().join('/'))}</span></div>
         <button type="button" class="ret-curve-close" aria-label="Tutup" onclick="closeRetentionCurve()">✕</button>
       </div>
-      ${v.curve?.length ? '<div class="ret-curve-canvas"><canvas></canvas></div>' : '<div class="ret-curve-empty">Kurva retensi belum tersedia untuk video ini (YouTube masih memproses data).</div>'}
+      ${v.curve?.length ? '<div class="ret-curve-canvas"><canvas></canvas></div>' : '<div class="ret-curve-empty">Kurva retensi belum tersedia untuk video ini. Kurvanya bisa dilihat di YouTube Studio.</div>'}
     </div>`;
   m.addEventListener('click', e => { if (e.target === m) closeRetentionCurve(); });
   document.body.appendChild(m);

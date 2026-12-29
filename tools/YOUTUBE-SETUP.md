@@ -3,6 +3,13 @@
 Tombol **Hubungkan YouTube / Perbarui data** (Statistik → YouTube) memakai `/api/ytstat`. Izin yang diminta
 hanya **baca**. Token Google disimpan terenkripsi di database Cloudflare, tidak pernah di repo.
 
+## Tanpa Google Console: tombol Refresh
+
+Panduan di bawah **opsional**. Tanpa kunci Google, Admin cukup klik **Statistik → YouTube → Refresh**: video baru
+(tanpa Shorts), judul, durasi, tanggal, dan views diambil dari halaman publik YouTube dan disimpan di `data/ytManual.json`.
+Persentase dan kurva retensi serta statistik mingguan tidak tersedia untuk publik, jadi tidak ikut. Langkah berikut hanya
+diperlukan bila data itu ingin terisi otomatis.
+
 ## 1. Buat project & aktifkan API
 
 1. Buka <https://console.cloud.google.com/projectcreate> → nama `CMS Penjaga Harapan` → **Create**, lalu pilih project itu.

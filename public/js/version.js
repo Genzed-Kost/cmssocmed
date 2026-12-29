@@ -7,8 +7,17 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.8.0',
+  version: '2.8.1',
   changelog: [
+    {
+      version: '2.8.1', date: '2026-12-29',
+      items: [
+        '📊 Statistik YouTube → Retention: video baru kini tampil di bawah grafik walau angka retensinya belum ada',
+      ],
+      adminItems: [
+        '🔄 Statistik → YouTube: tombol Refresh mengambil video baru dan views terbaru langsung dari YouTube, tanpa Google Console. Video baru yang belum punya angka retensi ditampilkan di bawah grafik Retention',
+      ],
+    },
     {
       version: '2.8.0', date: '2026-12-29',
       items: [
