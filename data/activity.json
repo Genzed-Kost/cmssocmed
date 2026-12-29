@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8sofm9p0b1e",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "jadwalkan tayang Stock Contents",
+    "target": "\"Mazhab koperasi\" — Belajar Koperasi Rabu, 6 Januari 2027",
+    "timestamp": "2026-12-29T14:21:48.177Z"
+  },
+  {
     "id": "my8snuz42h70l",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah Stock Contents",
     "target": "\"Jejak Sejarah Betawi di wilayah jakarta utara\" — Podcast JA",
     "timestamp": "2026-11-24T03:36:35.168Z"
-  },
-  {
-    "id": "mwu56x16l2s9p",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "tambah Stock Contents",
-    "target": "\"Mazhab koperasi\" — Belajar Koperasi",
-    "timestamp": "2026-11-24T03:35:50.970Z"
   }
 ]
