@@ -1,5 +1,13 @@
 [
   {
+    "id": "my8mao5342hcn",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Jaga Asa YouTube — dari API",
+    "timestamp": "2026-12-29T11:23:08.343Z"
+  },
+  {
     "id": "my8ma0z4zgyiy",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Mengapa Tidak Pemilu Ulang? Ini Alasan Konstitusionalnya\" menjadi Published",
     "timestamp": "2026-11-23T11:02:09.178Z"
-  },
-  {
-    "id": "mwswx1lmwu5bo",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"Presiden Punya Hak Prerogatif Mengusulkan Dua Nama\" menjadi Published",
-    "timestamp": "2026-11-23T06:56:27.226Z"
   }
 ]
