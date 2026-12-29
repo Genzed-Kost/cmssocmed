@@ -7,8 +7,14 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.8.2',
+  version: '2.8.3',
   changelog: [
+    {
+      version: '2.8.3', date: '2026-12-29',
+      items: [
+        '📊 Statistik bulan berjalan: views, watch hours, dan interaksi kini mengikuti data mingguan bila sudah melebihi angka yang diisi manual',
+      ],
+    },
     {
       version: '2.8.2', date: '2026-12-29',
       items: [

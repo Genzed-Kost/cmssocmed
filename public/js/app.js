@@ -6719,7 +6719,8 @@ function _getAnalyticsMeta(acctId, platId) {
    - Kolom puncak            → nilai tertinggi
    - Kolom rata-rata         → dihitung ulang dari total
    - Kolom unik (viewers/reach) tidak bisa dijumlah → tetap manual
-   Angka bulanan yang diisi manual TIDAK ditimpa. Kolom hasil mingguan dicatat
+   Angka bulanan yang diisi manual TIDAK ditimpa, kecuali bulan berjalan yang views mingguannya
+   sudah melebihi angka manual (lihat _raiseRunningMonth). Kolom hasil mingguan dicatat
    di row._fromWeekly, jumlah minggu di row._weeks (mis. "4/4").            */
 const WK_EOM_KEYS    = new Set(['subsEOM','followersEOM','pageFollowers','followers']);
 const WK_MAX_KEYS    = new Set(['peakViews','maxViewsSingle']);
@@ -6744,6 +6745,14 @@ function thursdaysInMonth(ym) {
   let n = 0;
   for (let d = 1; d <= new Date(y, mo, 0).getDate(); d++) if (new Date(y, mo - 1, d).getDay() === 4) n++;
   return n;
+}
+/* Bulan berjalan: angka manual (mis. diisi tgl 18) tertinggal begitu minggu berikutnya masuk. Bila jumlah views
+   mingguan sudah lebih besar, views, watch hours & interaksi ikut mingguan (hanya yang lebih besar) */
+function _raiseRunningMonth(row, derived, fromW, platId, viewKey) {
+  if (row.month !== scYmd(new Date()).slice(0, 7) || _isEmptyVal(row[viewKey]) || fromW.has(viewKey) || !(derived[viewKey] > +row[viewKey])) return false;
+  Object.entries(WK_AVG_RULES).forEach(([k, [num, den]]) => { if (num === viewKey && +row[den] && +row[k] === Math.round(row[num] / row[den])) fromW.add(k); });
+  [viewKey, 'watchHours', 'totalEngagement', ...(ENG_PARTS[platId] || [])].forEach(k => { if (derived[k] > +row[k]) fromW.add(k); });
+  return true;
 }
 function _isEmptyVal(v) { return v === undefined || v === null || v === '' || v === 0 || v === '0'; }
 
@@ -6789,6 +6798,7 @@ function rollupWeekly(acctId, platId) {
     if (partial) parts.forEach(k => delete derived[k]);
     // Kolom yang dulu dari mingguan tapi sekarang tidak ada sumbernya → kosongkan
     [...fromW].forEach(k => { if (!(k in derived)) { delete row[k]; fromW.delete(k); } });
+    const raised = _raiseRunningMonth(row, derived, fromW, platId, platM.viewKey);
     Object.entries(derived).forEach(([k, v]) => {
       const manual = !_isEmptyVal(row[k]) && !fromW.has(k);
       if (manual) return;                 // angka manual dipertahankan
@@ -6802,6 +6812,7 @@ function rollupWeekly(acctId, platId) {
       if (+row[num] && +row[den]) { row[k] = Math.round(row[num] / row[den]); fromW.add(k); }
       else if (fromW.has(k)) { delete row[k]; fromW.delete(k); }
     });
+    if (raised) { const fp = engFromParts(row, platId), er = (fp !== null && (row.totalEngagement = fp), calcER(platId, row)); if (er !== null) row.erPct = er; }
     if (fromW.size) { row._fromWeekly = [...fromW]; row._weeks = `${weeks.length}/${thursdaysInMonth(ym)}`; }
     else { delete row._fromWeekly; delete row._weeks; }
     // Baris bulanan yang hanya berasal dari mingguan dan kini kosong → hapus
