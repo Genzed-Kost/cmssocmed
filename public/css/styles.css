@@ -4315,10 +4315,6 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
   background: rgba(255,255,255,.92); color: var(--blue);
 }
 #page-statistics .t3-bad .t3-rank { color: #be123c; }
-#page-statistics .t3-tview {
-  position: absolute; left: 8px; bottom: 7px; z-index: 1; display: flex; align-items: center; gap: 4px;
-  font-size: .8rem; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.5); font-variant-numeric: tabular-nums;
-}
 #page-statistics .t3-tile.is-empty .t3-media { background: transparent; border: 1.5px dashed var(--bd); }
 #page-statistics .t3-tile.is-empty .t3-media::after { display: none; }
 #page-statistics .t3-tile.is-empty .t3-rank { background: var(--surface2, #f1f5f9); color: var(--muted); }
@@ -4337,8 +4333,11 @@ body:not(.is-admin) #btnStatImportFile { display: none !important; }
 #page-statistics .t3-grid--yt .t3-tile { gap: 8px; }
 #page-statistics .t3-grid--yt .t3-media { aspect-ratio: 16 / 9; border-radius: 12px; }
 #page-statistics .t3-grid--yt .t3-media::after { display: none; }
-#page-statistics .t3-grid--yt a.t3-media:hover img { transform: none; }
-#page-statistics .t3-grid--yt a.t3-media:hover { box-shadow: 0 0 0 2px color-mix(in srgb, #ff0000 45%, transparent); }
+#page-statistics .t3-grid--yt a.t3-media:hover img:not(.t3-blur) { transform: none; }
+#page-statistics .t3-ph:has(+ img) { color: transparent; }   /* nama platform hanya bila gambar tidak ada */
+#page-statistics .t3-grid--yt .t3-media img.t3-fit { object-fit: contain; }
+#page-statistics .t3-grid--yt .t3-media img.t3-blur, #page-statistics .t3-grid--yt a.t3-media:hover img.t3-blur { filter: blur(16px) brightness(.7); transform: scale(1.2); }
+#page-statistics .t3-grid--yt a.t3-media:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc, #ff0000) 45%, transparent); }
 #page-statistics .t3-grid--yt .t3-rank { top: 6px; left: 6px; height: 20px; min-width: 20px; font-size: .7rem; background: rgba(0,0,0,.72); color: #fff; }
 #page-statistics .t3-grid--yt .t3-bad .t3-rank { background: #be123c; color: #fff; }
 #page-statistics .t3-yt-badge {

@@ -7,8 +7,14 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.6.8',
+  version: '2.6.9',
   changelog: [
+    {
+      version: '2.6.9', date: '2026-12-29',
+      items: [
+        '🖼️ Statistik: kartu Top 3 semua platform kini seragam seperti YouTube — gambar mendatar, judul dan jumlah tayangan di bawahnya',
+      ],
+    },
     {
       version: '2.6.8', date: '2026-12-29',
       items: [

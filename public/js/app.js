@@ -8997,8 +8997,7 @@ function renderStatGoodBad(acctId) {
     </div>`;
 
   function sectionHtml(type, items, label) {
-    // Grid ala profil Reels: thumbnail 9:16, peringkat, views di atas gambar — semua user
-    // YouTube: kartu video ala YouTube (thumbnail 16:9, judul & "x ditonton" di bawah)
+    // Semua platform: kartu ala YouTube — thumbnail 16:9, judul tebal 2 baris, lalu "x ditonton · format"
     const isYt = platId === 'youtube';
     const rows = [0, 1, 2].map(i => {
       const it = items[i] || {};
@@ -9006,26 +9005,18 @@ function renderStatGoodBad(acctId) {
       const filled = it.title || it.link;
       if (!filled) return `<li class="t3-tile t3-${type} is-empty"><div class="t3-media"><span class="t3-rank">${i + 1}</span><span class="t3-empty">Belum diisi</span></div></li>`;
       const thumb = _top3ThumbUrl(platId, it);
-      const ph = `<span class="t3-ph" style="--pc:${PLATFORM_FIELDS[platId]?.color || '#64748b'}">${esc(platLabel)}</span>`;
-      if (isYt) {
-        // Kartu ala YouTube: thumbnail 16:9, judul tebal 2 baris, lalu "x ditonton · format"
-        const isShort = /shorts/i.test(it.format || '') || /\/shorts\//.test(it.link || '');
-        const ytMedia = `${ph}${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+      const isShort = isYt && (/shorts/i.test(it.format || '') || /\/shorts\//.test(it.link || ''));
+      // Selain YouTube gambarnya sering tegak → tampil utuh di atas salinannya yang diburamkan
+      const img = cls => `<img${cls ? ` class="${cls}"` : ''} src="${esc(thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"${it.mid ? ` data-mid="${esc(it.mid)}"` : ''} onerror="this.remove()">`;
+      const media = `<span class="t3-ph">${esc(platLabel)}</span>${!thumb ? '' : isYt ? img('') : img('t3-blur') + img('t3-fit')}
           <span class="t3-rank">${i + 1}</span>
           ${isShort ? `<span class="t3-yt-badge"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>SHORTS</span>` : ''}`;
-        const meta = [it.views ? `${esc(it.views)} x ditonton` : '', fmtLbl && !isShort ? esc(fmtLbl) : ''].filter(Boolean).join(' · ');
-        return `<li class="t3-tile t3-yt t3-${type}">
-        ${it.link ? `<a class="t3-media" href="${esc(it.link)}" target="_blank" rel="noopener" title="${esc(it.title || it.link)}">${ytMedia}</a>` : `<div class="t3-media">${ytMedia}</div>`}
-        <div class="t3-cap">${it.link ? `<a class="t3-cap-ttl" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.title || it.link)}</a>` : `<span class="t3-cap-ttl">${esc(it.title)}</span>`}
-          ${meta ? `<span class="t3-yt-meta">${meta}</span>` : ''}</div>
-      </li>`;
-      }
-      const media = `${ph}${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"${it.mid ? ` data-mid="${esc(it.mid)}"` : ''} onerror="this.remove()">` : ''}
-          <span class="t3-rank">${i + 1}</span>
-          ${it.views ? `<span class="t3-tview"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>${esc(it.views)}</span>` : ''}`;
+      const views = !it.views ? '' : /interaksi/i.test(it.views) ? esc(it.views) : `${esc(it.views)} x ${it.format === 'foto' ? 'dilihat' : 'ditonton'}`;
+      const meta = [views, fmtLbl && !isShort ? esc(fmtLbl) : ''].filter(Boolean).join(' · ');
       return `<li class="t3-tile t3-${type}">
         ${it.link ? `<a class="t3-media" href="${esc(it.link)}" target="_blank" rel="noopener" title="${esc(it.title || it.link)}">${media}</a>` : `<div class="t3-media">${media}</div>`}
-        <div class="t3-cap"><span class="t3-cap-ttl">${esc(it.title || it.link)}</span>${fmtLbl ? `<span class="t3-fmt">${fmtLbl}</span>` : ''}</div>
+        <div class="t3-cap">${it.link ? `<a class="t3-cap-ttl" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.title || it.link)}</a>` : `<span class="t3-cap-ttl">${esc(it.title)}</span>`}
+          ${meta ? `<span class="t3-yt-meta">${meta}</span>` : ''}</div>
       </li>`;
     }).join('');
 
@@ -9060,7 +9051,7 @@ function renderStatGoodBad(acctId) {
 
     return `<section class="t3-card t3-card--${type}" aria-label="${label}">
       <h2 class="t3-head">${label}</h2>
-      <ol class="t3-grid${isYt ? ' t3-grid--yt' : ''}">${rows}</ol>
+      <ol class="t3-grid t3-grid--yt" style="--pc:${PLATFORM_FIELDS[platId]?.color || '#64748b'}">${rows}</ol>
       ${editHtml}
     </section>`;
   }
