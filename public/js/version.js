@@ -7,8 +7,17 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.6.9',
+  version: '2.7.0',
   changelog: [
+    {
+      version: '2.7.0', date: '2026-12-29',
+      items: [
+        '📊 Statistik Instagram & Facebook: data mingguan bisa diambil langsung dari Meta oleh Admin',
+      ],
+      adminItems: [
+        '📊 Statistik → Instagram / Facebook: tombol Perbarui data mengisi 8 minggu terakhir. Angka yang diisi manual tidak ditimpa, dan ditampilkan pembandingnya dengan angka Meta',
+      ],
+    },
     {
       version: '2.6.9', date: '2026-12-29',
       items: [

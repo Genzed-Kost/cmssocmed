@@ -57,6 +57,16 @@ Assign assets (semua Page & Instagram) → Generate token (masa berlaku **Never*
 `business_management`). Satu token ini menggantikan semua token Page di `META_TOKEN`.
 Saat ini tidak bisa karena akun pembuat sedang dibatasi Meta (iklan politik).
 
+## Statistik mingguan (tombol "Perbarui data")
+
+`/api/db/meta/weeks` mengisi 8 minggu terakhir (Senin–Minggu) Instagram / Facebook. Angka manual tidak ditimpa.
+
+- Instagram: batas minggu WIB. Followers akhir minggu hanya tersedia untuk minggu berjalan.
+- Facebook: butuh izin `read_insights`; hari mengikuti batas hari Meta, bukan WIB. Comments & Shares
+  tingkat Page tidak disediakan Meta; Total Eng. memakai `page_post_engagements` (bisa termasuk klik).
+- `me/accounts` kosong saat membuat token = Page belum dicentang. Hapus app di Facebook → Integrasi Bisnis,
+  lalu Generate ulang dan centang semua Page. Seluruh hasil JSON boleh ditempel ke `META_TOKEN`.
+
 ## Cara kerja & batasan
 
 - Konten diambil per bulan (batas bulan WIB), diurutkan menurut **tayangan** (`views` untuk

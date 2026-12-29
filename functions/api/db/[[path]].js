@@ -475,6 +475,84 @@ async function metaThumbs(env, platform, handle, items) {
   return { thumbs };
 }
 
+/* Statistik mingguan akun (Senin–Minggu) untuk tombol "Perbarui data" di Statistik.
+   Instagram: tiap metrik diminta terpisah per minggu (batas WIB) → satu metrik ditolak, yang lain tetap terisi.
+   Facebook : nilai harian Meta dijumlah per minggu; hari mengikuti batas hari Meta (end_time), bukan WIB.
+   Angka yang tidak diberikan Meta tidak dikirim (bukan 0); alasannya ada di `failed`. */
+async function metaWeeks(env, platform, handle, from, n) {
+  const ig = platform === 'instagram';
+  const page = metaFind(await metaPages(env), platform, handle);
+  if (!page) throw new MetaErr(`Akun ${ig ? 'Instagram' : 'Facebook'} "${handle}" tidak bisa diakses token Meta. Buat ulang token dengan Page akun ini tercentang.`);
+  const token = page.access_token, now = Date.now(), DAY = 864e5, WIB = 7 * 36e5;
+  const ymd = ms => new Date(ms).toISOString().slice(0, 10);
+  const weeks = [];
+  for (let i = 0, m = Date.parse(from + 'T00:00:00Z'); i < n && m - WIB < now; i++, m += 7 * DAY)
+    weeks.push({ mon: ymd(m), partial: m + 7 * DAY - WIB > now, v: {}, _s: m });
+  const failed = {};
+  const fail = (k, r) => { if (r?.__error && !failed[k]) failed[k] = String(r.__error).slice(0, 200); };
+
+  if (ig) {
+    const id = page.instagram_business_account.id;
+    const METRICS = [['totalViews', 'views'], ['totalReach', 'reach'], ['totalLikes', 'likes'], ['totalComments', 'comments'],
+      ['totalShares', 'shares'], ['profileVisits', 'profile_views'], ['followersGained', 'follows_and_unfollows', '&breakdown=follow_type']];
+    const reqs = weeks.flatMap(w => {
+      const a = (w._s - WIB) / 1000, b = Math.floor(Math.min(w._s + 7 * DAY - WIB, now) / 1000) - 1;   // until inklusif
+      return METRICS.map(([k, metric, extra = '']) => ({ w, k, url: `${id}/insights?metric=${metric}&period=day&metric_type=total_value&since=${a}&until=${b}${extra}` }));
+    });
+    const first = (weeks[0]._s - WIB) / 1000, ts = m => Date.parse(m.timestamp) / 1000;
+    const [res, prof, media] = await Promise.all([
+      graphBatch(env, token, reqs.map(r => r.url)),
+      graph(env, id, { fields: 'followers_count' }, token).catch(e => ({ __error: e.message })),
+      metaList(env, `${id}/media`, { fields: 'timestamp', limit: 100 }, token, ts, first).catch(e => ({ __error: e.message })),
+    ]);
+    reqs.forEach(({ w, k }, i) => {
+      const r = res[i], t = r?.data?.[0]?.total_value;
+      fail(k, r);
+      const x = k === 'followersGained'
+        ? t?.breakdowns?.[0]?.results?.find(g => g.dimension_values?.[0] === 'FOLLOWER')?.value   // follow baru; NON_FOLLOWER = unfollow
+        : t?.value;
+      if (Number.isFinite(x)) w.v[k] = x;
+    });
+    fail('followersEOM', prof);
+    const cur = weeks.find(w => w.partial);
+    if (cur && prof?.followers_count) cur.v.followersEOM = prof.followers_count;
+    if (Array.isArray(media)) {
+      const oldest = Math.min(...media.map(ts));
+      const full = media.length < 100 * META_MAX_PAGES || oldest < first;   // daftar terpotong → minggu terlama tidak dihitung
+      weeks.forEach(w => {
+        const a = (w._s - WIB) / 1000, b = a + 7 * 86400;
+        if (full || oldest < a) w.v.jmlPost = media.filter(m => ts(m) >= a && ts(m) < b).length;
+      });
+    } else fail('jmlPost', media);
+  } else {
+    const since = weeks[0].mon, until = ymd(Math.min(weeks.at(-1)._s + 8 * DAY, now + DAY));
+    const METRICS = [['totalViews', 'page_media_view'], ['totalReactions', 'page_actions_post_reactions_total'], ['totalEngagement', 'page_post_engagements'],
+      ['profileVisits', 'page_views_total'], ['followersGained', 'page_daily_follows_unique'], ['pageFollowers', 'page_follows'],
+      ['totalViewers', 'page_total_media_view_unique', 'week']];
+    const [res, prof] = await Promise.all([
+      graphBatch(env, token, METRICS.map(([, m, p = 'day']) => `${page.id}/insights?metric=${m}&period=${p}&since=${since}&until=${until}`)),
+      graph(env, page.id, { fields: 'followers_count' }, token).catch(e => ({ __error: e.message })),
+    ]);
+    const num = x => typeof x === 'number' ? x : x && typeof x === 'object' ? Object.values(x).reduce((s, y) => s + (+y || 0), 0) : null;
+    METRICS.forEach(([k], i) => {
+      fail(k, res[i]);
+      // end_time = akhir hari yang dihitung → harinya sehari sebelum end_time
+      const by = {};
+      (res[i]?.data?.[0]?.values || []).forEach(x => { const y = num(x.value); if (y !== null && x.end_time) by[ymd(Date.parse(x.end_time) - DAY)] = y; });
+      weeks.forEach(w => {
+        const days = Array.from({ length: 7 }, (_, d) => ymd(w._s + d * DAY)), got = days.filter(d => d in by);
+        if (k === 'totalViewers') { if (days[6] in by) w.v[k] = by[days[6]]; }              // unik 7 hari s/d Minggu
+        else if (k === 'pageFollowers') { if (got.length && (w.partial || days[6] in by)) w.v[k] = by[got.at(-1)]; }
+        else if (got.length && (w.partial || got.length === 7)) w.v[k] = got.reduce((s, d) => s + by[d], 0);
+      });
+    });
+    const cur = weeks.find(w => w.partial);
+    if (cur && cur.v.pageFollowers == null && prof?.followers_count) cur.v.pageFollowers = prof.followers_count;
+  }
+  return { platform, account: ig ? page.instagram_business_account.username || page.name : page.name,
+    weeks: weeks.map(({ mon, partial, v }) => ({ mon, partial, v })), failed };
+}
+
 /* Total views tingkat akun per bulan (batas bulan WIB) — untuk mencocokkan angka Statistik.
    Instagram: /{ig}/insights metric=views (total_value), rentang ≤ 30 hari → tiap bulan dipecah 2.
    Facebook : /{page}/insights metric=page_media_view (cadangan page_impressions), nilai harian dijumlah. */
@@ -642,6 +720,23 @@ export async function onRequest({ request, env, params }) {
       if (!handle) return err('Akun belum diisi');
       if (!/^\d{4}-\d{2}$/.test(from) || !/^\d{4}-\d{2}$/.test(to) || from > to) return err('Rentang bulan tidak valid (from/to = YYYY-MM)');
       try { return J({ ok: true, ...(await metaMonthlyViews(env, platform, handle, from, to)) }); }
+      catch (e) { if (e instanceof MetaErr) return J({ ok: false, error: e.message }); throw e; }
+    }
+
+    /* Statistik mingguan Instagram / Facebook — hanya Admin */
+    if (route === '/meta/weeks' && method === 'GET') {
+      if (!env.META_TOKEN) return err('Token Meta belum dipasang di server (secret META_TOKEN di Cloudflare)', 503, { code: 'no_key' });
+      const me = await requireUser(env, request);
+      if (!me) return err('Sesi habis, silakan login ulang', 401, { code: 'auth' });
+      if (!canManageUsers(me.role)) return err('Hanya untuk Admin', 403, { code: 'forbidden' });
+      const platform = url.searchParams.get('platform');
+      const handle = String(url.searchParams.get('handle') || '').trim().slice(0, 100);
+      const from = url.searchParams.get('from') || '', n = Math.min(8, Math.max(1, Math.floor(+url.searchParams.get('n')) || 1));
+      if (!['instagram', 'facebook'].includes(platform)) return err('Platform harus instagram atau facebook');
+      if (!handle) return err('Akun belum diisi');
+      const t = /^\d{4}-\d{2}-\d{2}$/.test(from) ? Date.parse(from + 'T00:00:00Z') : NaN;
+      if (!(t < Date.now() + 7 * 36e5) || new Date(t).getUTCDay() !== 1) return err('from harus hari Senin (YYYY-MM-DD) yang sudah berjalan');
+      try { return J({ ok: true, ...(await metaWeeks(env, platform, handle, from, n)) }); }
       catch (e) { if (e instanceof MetaErr) return J({ ok: false, error: e.message }); throw e; }
     }
 

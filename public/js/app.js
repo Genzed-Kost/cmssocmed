@@ -6913,6 +6913,7 @@ async function loadTiktokStatus(force) {
 function renderTiktokBar() {
   const bar = $('statTiktokBar');
   if (!bar) return;
+  if (['instagram', 'facebook'].includes(state.statActivePlat)) return;   // bar dipakai renderMetaBar
   const show = state.statActivePlat === 'tiktok' && canEditStats();
   bar.classList.toggle('hidden', !show);
   if (!show) return;
@@ -7018,6 +7019,74 @@ async function syncTiktok() {
   } catch (e) { toast('Gagal: ' + esc(e.message), 'error', 8000); }
   finally { loadTiktokStatus(true); }
 }
+/* ── Instagram & Facebook: statistik mingguan dari Meta API (server /api/db/meta/weeks) ──
+   Mengisi 8 minggu terakhir. Aturan sama dengan TikTok: angka manual tidak ditimpa. */
+const META_WEEKS = 8;
+function renderMetaBar() {
+  const bar = $('statTiktokBar'), p = state.statActivePlat, acct = state.statActiveAcct;
+  if (!bar || !TOP3_META_PLATS.includes(p)) return;
+  const show = canEditStats() && !!_metaHandleOf(acct, p);
+  bar.classList.toggle('hidden', !show);
+  if (!show) return;
+  const L = state._metaSync?.[acct + p], busy = state._metaBusy;
+  bar.innerHTML = `<span>${L ? L : `Isi data mingguan ${PLATFORM_FIELDS[p].label} ${esc(getAcctName(acct))} dari Meta (${META_WEEKS} minggu terakhir). Angka yang diisi manual tidak ditimpa.`}</span>
+    <button type="button" class="btn-sm blue" id="btnMetaSync" onclick="syncMeta()"${busy ? ' disabled' : ''}>${busy ? 'Mengambil data…' : 'Perbarui data'}</button>`;
+}
+/* Siapkan angka Meta untuk digabung: perkiraan followers boleh diganti angka asli; bila Total Eng.
+   diisi manual, rinciannya dilewati (rincian lengkap akan menghitung ulang Total Eng.). */
+function prepMetaWeeks(rows, weeks, platId) {
+  const fk = PLATFORM_FIELDS[platId].followerKey, parts = ENG_PARTS[platId];
+  return weeks.filter(w => Object.keys(w.v).length).map(({ mon, v }) => {
+    const week = _ttWeek(mon).week, row = rows.find(r => r.week === week), out = { ...v };
+    if (row?._fEst && out[fk] != null) { delete row[fk]; delete row._fEst; }
+    if (row && !_isEmptyVal(row.totalEngagement) && !row._api?.includes('totalEngagement') && !parts.some(k => row._api?.includes(k))) parts.forEach(k => delete out[k]);
+    return { week, v: out };
+  });
+}
+/* Pembanding: minggu terakhir yang angkanya diisi manual vs angka Meta */
+function metaCompare(rows, weeks, platId) {
+  const fmt = x => Number(x).toLocaleString('id-ID');
+  const keys = [['totalViews', 'Views'], ['profileVisits', 'Visits'], ['followersGained', 'Follows']];
+  for (const w of weeks.slice().reverse()) {
+    if (w.partial) continue;
+    const week = _ttWeek(w.mon).week, row = rows.find(r => r.week === week);
+    const list = keys.filter(([k]) => row && !_isEmptyVal(row[k]) && !row._api?.includes(k) && w.v[k] != null);
+    if (list.length) return `Pembanding minggu ${week.slice(5)}: ` + list.map(([k, l]) => `${l} manual ${fmt(row[k])} · Meta ${fmt(w.v[k])}`).join('; ');
+  }
+  return '';
+}
+async function syncMeta() {
+  if (!statEditGuard() || state._metaBusy) return;
+  const acct = state.statActiveAcct, p = state.statActivePlat, label = PLATFORM_FIELDS[p].label, handle = _metaHandleOf(acct, p);
+  const sess = window.db?.getSession?.();
+  if (!sess) { toast('Sesi habis — silakan keluar lalu login ulang', 'error', 5000); return; }
+  state._metaBusy = true; renderMetaBar();
+  try {
+    const mon = _ttWeek(new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10)).mon;
+    const q = new URLSearchParams({ platform: p, handle, from: _ttAdd(mon, -7 * (META_WEEKS - 1)), n: META_WEEKS });
+    const r = await fetch(`/api/db/meta/weeks?${q}`, { headers: { Accept: 'application/json', Authorization: `Bearer ${sess.token}` } });
+    if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('Fitur ini hanya jalan di situs live (butuh server)');
+    const j = await r.json();
+    if (r.status === 401) { window.db.clearSession?.(); throw new Error('Sesi habis — silakan keluar lalu login ulang'); }
+    if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    const A = (state.analytics = state.analytics || {})[acct] = state.analytics[acct] || {};
+    const rows = A[p + '_w'] = A[p + '_w'] || [];
+    const cmp = metaCompare(rows, j.weeks, p);
+    const n = mergeTiktokWeeks(rows, prepMetaWeeks(rows, j.weeks, p));
+    if (n) {
+      applyWeeklyFollowers(acct, p); rollupWeekly(acct, p); applyAutoER(acct, p); _setAnalyticsMeta(state.analytics, acct, p);
+      state.shas.analytics = await window.db.writeData('analytics', state.analytics, `Statistik mingguan: ${getAcctName(acct)} ${label} (API)`);
+      await logActivity(currentUser(), 'update statistik', `${getAcctName(acct)} ${label} — dari API`);
+    }
+    const lbl = k => PLATFORM_FIELDS[p].fields.find(f => f.key === k)?.label || k;
+    const bad = Object.entries(j.failed || {});
+    (state._metaSync = state._metaSync || {})[acct + p] = [`<b>${esc(j.account)}</b> · ${n ? `${n} angka diperbarui` : 'tidak ada angka baru'}`,
+      esc(cmp), bad.length ? `<span class="tt-err">Tidak diberikan Meta: ${esc(bad.map(([k]) => lbl(k)).join(', '))} (${esc(bad[0][1])})</span>` : ''].filter(Boolean).join('<br>');
+    toast(n ? `Data mingguan ${label} diperbarui.` : `Tidak ada angka baru dari ${label}.`, n ? 'success' : 'warn', 6000);
+  } catch (e) { toast('Gagal: ' + esc(e.message), 'error', 9000); }
+  finally { state._metaBusy = false; renderStatChart(); }
+}
+
 /* Kembali dari halaman izin TikTok: /?tiktok=ok|error&acct=…&msg=…#statistics */
 (function tiktokReturn() {
   const q = new URLSearchParams(location.search), r = q.get('tiktok');
@@ -7028,7 +7097,7 @@ async function syncTiktok() {
   setTimeout(() => r === 'ok' ? toast('TikTok terhubung ✓ Klik "Perbarui data" untuk pengambilan pertama.', 'success', 9000)
     : toast('TikTok belum terhubung: ' + esc((q.get('msg') || 'coba lagi').slice(0, 250)), 'error', 12000), 1500);
 })();
-Object.assign(window, { loadTiktokStatus, connectTiktok, disconnectTiktok, syncTiktok });
+Object.assign(window, { loadTiktokStatus, connectTiktok, disconnectTiktok, syncTiktok, syncMeta });
 
 function renderStatTable() { renderStatChart(); }
 
@@ -7038,6 +7107,7 @@ function renderStatChart() {
   const platM  = PLATFORM_FIELDS[platId];
   if (!platM) return;
   renderTiktokBar();
+  renderMetaBar();
 
   applyWeeklyFollowers(acctId, platId); // Followers mingguan otomatis
   rollupWeekly(acctId, platId);  // Data Bulanan otomatis dari Data Mingguan
