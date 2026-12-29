@@ -1,0 +1,29 @@
+name: Retensi YouTube (harian)
+
+# Memperbarui retensi & views semua video channel yang terhubung ke YouTube Analytics,
+# termasuk video baru. Data disimpan di database Cloudflare, bukan di repo ini.
+on:
+  schedule:
+    - cron: '40 21 * * *'   # 04:40 WIB
+  workflow_dispatch:
+
+concurrency:
+  group: yt-retention
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: node tools/yt-stats.mjs
+        env:
+          CMS_URL: https://cmssocmed.pages.dev
+          TIKTOK_CRON_KEY: ${{ secrets.TIKTOK_CRON_KEY }}

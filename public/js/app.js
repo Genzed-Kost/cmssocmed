@@ -6925,7 +6925,7 @@ async function loadTiktokStatus(force) {
 function renderTiktokBar() {
   const bar = $('statTiktokBar');
   if (!bar) return;
-  if (['instagram', 'facebook'].includes(state.statActivePlat)) return;   // bar dipakai renderMetaBar
+  if (['instagram', 'facebook', 'youtube'].includes(state.statActivePlat)) return;   // bar dipakai renderMetaBar / renderYtBar
   const show = state.statActivePlat === 'tiktok' && canEditStats();
   bar.classList.toggle('hidden', !show);
   if (!show) return;
@@ -7058,12 +7058,14 @@ function prepMetaWeeks(rows, weeks, platId) {
 /* Pembanding: minggu terakhir yang angkanya diisi manual vs angka Meta */
 function metaCompare(rows, weeks, platId) {
   const fmt = x => Number(x).toLocaleString('id-ID');
-  const keys = [['totalViews', 'Views'], ['profileVisits', 'Visits'], ['followersGained', 'Follows']];
+  const src = platId === 'youtube' ? 'YouTube' : 'Meta';
+  const keys = platId === 'youtube' ? [['totalViews', 'Views'], ['watchHours', 'Watch Hours'], ['subsGained', 'Subs']]
+    : [['totalViews', 'Views'], ['profileVisits', 'Visits'], ['followersGained', 'Follows']];
   for (const w of weeks.slice().reverse()) {
     if (w.partial) continue;
     const week = _ttWeek(w.mon).week, row = rows.find(r => r.week === week);
     const list = keys.filter(([k]) => row && !_isEmptyVal(row[k]) && !row._api?.includes(k) && w.v[k] != null);
-    if (list.length) return `Pembanding minggu ${week.slice(5)}: ` + list.map(([k, l]) => `${l} manual ${fmt(row[k])} · Meta ${fmt(w.v[k])}`).join('; ');
+    if (list.length) return `Pembanding minggu ${week.slice(5)}: ` + list.map(([k, l]) => `${l} manual ${fmt(row[k])} · ${src} ${fmt(w.v[k])}`).join('; ');
   }
   return '';
 }
@@ -7099,6 +7101,103 @@ async function syncMeta() {
   finally { state._metaBusy = false; renderStatChart(); }
 }
 
+/* ── YouTube: statistik mingguan & retensi dari YouTube Analytics API (server /api/ytstat,
+   panduan tools/YOUTUBE-SETUP.md). Channel dihubungkan sekali oleh Admin. ── */
+const YT_WEEKS = 8;
+async function _ytFetch(path, body) {
+  const sess = window.db?.getSession?.();
+  if (!sess) throw new Error('Sesi habis — silakan keluar lalu login ulang');
+  const r = await fetch('/api/ytstat' + path, { method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined,
+    headers: { Accept: 'application/json', Authorization: `Bearer ${sess.token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('Fitur ini hanya jalan di situs live (butuh server)');
+  const j = await r.json();
+  if (r.status === 401) { window.db.clearSession?.(); throw new Error('Sesi habis — silakan keluar lalu login ulang'); }
+  if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+async function loadYtStatus(force) {
+  if (state._ytStLoading || (state.ytStatus && !force)) return;
+  state._ytStLoading = true;
+  try { state.ytStatus = await _ytFetch('/status'); } catch (e) { state.ytStatus = { failed: e.message, accounts: {} }; }
+  state._ytStLoading = false;
+  renderYtBar();
+}
+function renderYtBar() {
+  const bar = $('statTiktokBar'), acct = state.statActiveAcct;
+  if (!bar || state.statActivePlat !== 'youtube') return;
+  const show = canEditStats() && !!state.settings?.analyticsUrls?.[acct]?.youtube;
+  bar.classList.toggle('hidden', !show);
+  if (!show) return;
+  const S = state.ytStatus, A = S?.accounts?.[acct], busy = state._ytBusy;
+  if (!S) { bar.innerHTML = '<span>Memeriksa koneksi YouTube…</span>'; loadYtStatus(); return; }
+  if (S.failed) { bar.innerHTML = `<span>Koneksi YouTube tidak bisa dicek: ${esc(S.failed)}</span><button type="button" class="btn-sm" onclick="loadYtStatus(true)">Coba lagi</button>`; return; }
+  if (!S.configured) { bar.innerHTML = '<span>YouTube Analytics belum aktif: kunci Google belum dipasang di Cloudflare. Data masih diisi manual.</span>'; return; }
+  if (!A) { bar.innerHTML = `<span>YouTube ${esc(getAcctName(acct))} belum terhubung.</span><button type="button" class="btn-sm blue" id="btnYtConnect" onclick="connectYt()">Hubungkan YouTube</button>`; return; }
+  const when = A.syncedAt ? new Date(A.syncedAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  bar.innerHTML = `<span><b>${esc(A.title)}</b> terhubung · ${when ? `retensi per ${when}` : 'retensi belum pernah diambil'}${state._ytInfo?.[acct] ? '<br>' + state._ytInfo[acct] : ''}${A.error ? `<br><span class="tt-err">${esc(A.error)}</span>` : ''}</span>
+    <button type="button" class="btn-sm blue" onclick="syncYt()"${busy ? ' disabled' : ''}>${busy ? esc(busy) : 'Perbarui data'}</button>
+    ${A.error ? '<button type="button" class="btn-sm" id="btnYtConnect" onclick="connectYt()">Hubungkan ulang</button>' : ''}
+    <button type="button" class="btn-sm" onclick="disconnectYt()"${busy ? ' disabled' : ''}>Lepas</button>`;
+}
+async function connectYt() {
+  if (!statEditGuard()) return;
+  const b = $('btnYtConnect'); if (b) b.disabled = true;
+  try { location.href = (await _ytFetch('/connect', { acct: state.statActiveAcct })).url; }
+  catch (e) { toast('Gagal: ' + esc(e.message), 'error', 8000); if (b) b.disabled = false; }
+}
+async function disconnectYt() {
+  if (!statEditGuard()) return;
+  const acct = state.statActiveAcct;
+  if (!confirm(`Lepas koneksi YouTube ${getAcctName(acct)}? Data statistik dan retensi yang sudah ada tidak dihapus.`)) return;
+  try { await _ytFetch('/disconnect', { acct }); toast('Koneksi YouTube dilepas', 'success'); loadYtStatus(true); }
+  catch (e) { toast('Gagal: ' + esc(e.message), 'error', 8000); }
+}
+/* API hanya memberi subscriber yang dibulatkan → dihitung dari angka asli minggu sebelumnya + kenaikan bersih */
+function fillYtSubs(rows, weeks) {
+  weeks.forEach(({ mon, v }) => {
+    if (v.subsGained == null) return;
+    const prev = rows.find(r => r.week === _ttWeek(_ttAdd(mon, -7)).week);
+    const calc = weeks.find(w => w.mon === _ttAdd(mon, -7))?.v.subsEOM;
+    const base = prev && !_isEmptyVal(prev.subsEOM) && !prev._api?.includes('subsEOM') ? +prev.subsEOM : calc ?? (+prev?.subsEOM || null);
+    if (base != null) v.subsEOM = base + v.subsGained;
+  });
+}
+async function syncYt() {
+  if (!statEditGuard() || state._ytBusy) return;
+  const acct = state.statActiveAcct, label = t => { state._ytBusy = t; renderYtBar(); };
+  label('Mengambil data…');
+  try {
+    const mon = _ttWeek(new Date().toISOString().slice(0, 10)).mon;
+    const j = await _ytFetch(`/weeks?${new URLSearchParams({ acct, from: _ttAdd(mon, -7 * (YT_WEEKS - 1)), n: YT_WEEKS })}`);
+    const A = (state.analytics = state.analytics || {})[acct] = state.analytics[acct] || {};
+    const rows = A.youtube_w = A.youtube_w || [], cmp = metaCompare(rows, j.weeks, 'youtube');
+    fillYtSubs(rows, j.weeks);
+    const n = mergeTiktokWeeks(rows, prepMetaWeeks(rows, j.weeks, 'youtube'));
+    if (n) {
+      rollupWeekly(acct, 'youtube'); applyAutoER(acct, 'youtube'); _setAnalyticsMeta(state.analytics, acct, 'youtube');
+      state.shas.analytics = await window.db.writeData('analytics', state.analytics, `Statistik mingguan: ${getAcctName(acct)} YouTube (API)`);
+      await logActivity(currentUser(), 'update statistik', `${getAcctName(acct)} YouTube — dari API`);
+    }
+    const wait = j.weeks.some(w => w.waiting) ? `Minggu lalu belum lengkap di YouTube (data baru sampai ${j.last.split('-').reverse().join('/')}).` : '';
+    (state._ytInfo = state._ytInfo || {})[acct] = [n ? `${n} angka mingguan diperbarui` : 'Tidak ada angka mingguan baru', cmp, wait].filter(Boolean).map(esc).join('<br>');
+    let r = { more: true, run: 0 };
+    for (let i = 0; i < 80 && r.more; i++) { label(r.total ? `Retensi ${r.done}/${r.total}…` : 'Membaca daftar video…'); r = await _ytFetch('/ret-sync', { acct, run: r.run }); }
+    state.ytRet = undefined;   // muat ulang data retensi
+    toast(`Data YouTube diperbarui. Retensi ${r.done} dari ${r.total} video sudah dicek.`, 'success', 8000);
+  } catch (e) { toast('Gagal: ' + esc(e.message), 'error', 9000); }
+  finally { state._ytBusy = ''; loadYtStatus(true); renderStatChart(); }
+}
+(function ytReturn() {   // kembali dari halaman izin Google: /?yt=ok|error&acct=…&msg=…#statistics
+  const q = new URLSearchParams(location.search), r = q.get('yt');
+  if (r !== 'ok' && r !== 'error') return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  if (/^[\w-]{1,60}$/.test(q.get('acct') || '')) state.statActiveAcct = q.get('acct');
+  state.statActivePlat = 'youtube';
+  setTimeout(() => r === 'ok' ? toast('YouTube terhubung ✓ Klik "Perbarui data" untuk pengambilan pertama.', 'success', 9000)
+    : toast('YouTube belum terhubung: ' + esc((q.get('msg') || 'coba lagi').slice(0, 250)), 'error', 12000), 1500);
+})();
+Object.assign(window, { loadYtStatus, connectYt, disconnectYt, syncYt });
+
 /* Kembali dari halaman izin TikTok: /?tiktok=ok|error&acct=…&msg=…#statistics */
 (function tiktokReturn() {
   const q = new URLSearchParams(location.search), r = q.get('tiktok');
@@ -7120,6 +7219,7 @@ function renderStatChart() {
   if (!platM) return;
   renderTiktokBar();
   renderMetaBar();
+  renderYtBar();
 
   applyWeeklyFollowers(acctId, platId); // Followers mingguan otomatis
   rollupWeekly(acctId, platId);  // Data Bulanan otomatis dari Data Mingguan
@@ -7623,7 +7723,8 @@ function setStatChartMetric(m) {
    Data: data/ytRetention.json → { [acct]: { updatedAt, pts:[% durasi], videos:[{ id, date, len, views, pct, avg, title, curve }] } }
    (file terpisah, dimuat hanya saat tab Retention dibuka, agar analytics.json tetap ringan)
    pct = rata-rata persentase ditonton, avg = rata-rata durasi tonton (detik),
-   curve = % penonton yang masih menonton di tiap titik pts (sejak video terbit). Diambil dari YouTube Studio. */
+   curve = % penonton yang masih menonton di tiap titik pts (sejak video terbit). File itu salinan YouTube Studio;
+   channel yang terhubung ke YouTube Analytics (/api/ytstat/ret) memakai data terbaru dari server. */
 const fmtDur = sec => { sec = Math.round(+sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
   return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + ':' + String(s).padStart(2, '0'); };
 function _retRangeOf(rows, isWeekly) {
@@ -7638,10 +7739,21 @@ function _retRangeOf(rows, isWeekly) {
   a.setDate(a.getDate() - 3); b.setDate(b.getDate() + 3);
   return [scYmd(a), scYmd(b)];
 }
+/* Gabung file (kategori playlist: pl / plx) dengan data server; angka server yang dipakai */
+function mergeYtRet(file, live) {
+  const out = { ...file };
+  Object.entries(live || {}).forEach(([acct, L]) => {
+    const R = file[acct] || {}, by = new Map((R.videos || []).map(v => [v.id, v]));
+    L.videos.forEach(v => { const o = by.get(v.id), pl = o?.pl || R.plx?.[v.id]; by.set(v.id, { ...v, curve: v.curve || o?.curve || null, ...(pl ? { pl } : {}) }); });
+    out[acct] = { ...R, updatedAt: L.updatedAt, pts: L.pts, videos: [...by.values()] };
+  });
+  return out;
+}
 function loadYtRetention() {
   if (state.ytRet !== undefined || state._ytRetLoading) return;
   state._ytRetLoading = true;
-  Promise.resolve(window.db?.read?.('ytRetention')).then(r => { state.ytRet = (r?.data && typeof r.data === 'object') ? r.data : {}; })
+  const live = _ytFetch('/ret').then(j => j.accounts, () => ({}));   // server tidak bisa dibaca → pakai file saja
+  Promise.resolve(window.db?.read?.('ytRetention')).then(async r => { state.ytRet = mergeYtRet((r?.data && typeof r.data === 'object') ? r.data : {}, await live); })
     .catch(() => { state.ytRet = {}; })
     .finally(() => { state._ytRetLoading = false; if (state.statChartMetric === 'retention') renderStatChart(); });
 }

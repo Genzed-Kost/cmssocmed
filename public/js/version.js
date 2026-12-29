@@ -7,8 +7,17 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.7.1',
+  version: '2.8.0',
   changelog: [
+    {
+      version: '2.8.0', date: '2026-12-29',
+      items: [
+        '▶️ Statistik YouTube: retensi video baru bisa masuk otomatis tiap hari setelah channel dihubungkan Admin',
+      ],
+      adminItems: [
+        '▶️ Statistik → YouTube: tombol Hubungkan YouTube & Perbarui data mengisi statistik 8 minggu terakhir dan retensi semua video (tanpa Shorts). Angka manual tidak ditimpa',
+      ],
+    },
     {
       version: '2.7.1', date: '2026-12-29',
       items: [

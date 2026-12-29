@@ -115,6 +115,9 @@ def main():
         for v in data[acct]['videos']:
             v.pop('pl', None)
             if v['id'] in member: v['pl'] = member[v['id']]
+        # Video yang datanya hanya ada di server (YouTube Analytics API, belum ada di file ini)
+        known = {v['id'] for v in data[acct]['videos']}
+        data[acct]['plx'] = {vid: p for vid, p in sorted(member.items()) if vid not in known}
         print(f'{acct}: {sum(1 for v in data[acct]["videos"] if "pl" in v)}/{len(data[acct]["videos"])} video punya playlist')
     dump(data)
 
