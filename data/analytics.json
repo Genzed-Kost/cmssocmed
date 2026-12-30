@@ -342,6 +342,7 @@
         "month": "2026-12",
         "jmlVideo": 307,
         "totalViews": 2786752,
+        "uniqueViewers": 466201,
         "subsEOM": 151000,
         "subsGained": 21368,
         "totalLikes": 30041,
@@ -352,12 +353,10 @@
         "impressions": 195389,
         "adImpressions": 37076,
         "peakViews": 410311,
-        "uniqueViewers": 466201,
         "erPct": 1.16,
         "_fromWeekly": [
           "jmlVideo",
           "totalViews",
-          "subsEOM",
           "subsGained",
           "totalLikes",
           "totalComments",
@@ -367,6 +366,7 @@
           "adImpressions",
           "peakViews",
           "totalShares",
+          "subsEOM",
           "avgViewsPerVideo"
         ],
         "_weeks": "5/5",
@@ -1347,7 +1347,7 @@
         "updatedBy": "Admin"
       },
       "youtube": {
-        "updatedAt": "2026-12-30T04:29:41.451Z",
+        "updatedAt": "2026-12-30T04:32:21.628Z",
         "updatedBy": "Admin"
       },
       "tiktok": {
