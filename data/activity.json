@@ -1,5 +1,13 @@
 [
   {
+    "id": "my9o3zxu7zvzk",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan TikTok — dari API",
+    "timestamp": "2026-12-30T05:01:42.450Z"
+  },
+  {
     "id": "my9nwwnos738s",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "jadwalkan tayang Stock Contents",
     "target": "\"Stafsus Kemensos\" — Productive Hangout Sabtu, 12 Desember 2026",
     "timestamp": "2026-11-24T07:59:54.872Z"
-  },
-  {
-    "id": "mwuemfghlc3nz",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "jadwalkan tayang Stock Contents",
-    "target": "\"Stafsus Kemenag\" — Productive Hangout Sabtu, 5 Desember 2026",
-    "timestamp": "2026-11-24T07:59:51.233Z"
   }
 ]
