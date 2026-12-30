@@ -355,6 +355,26 @@ function metaFind(pages, platform, handle) {
   return pages.find(p => p.id === h || metaNorm(p.username) === h || slug(p) === h)
       || pages.find(p => flat(p.name) && flat(p.name) === flat(h));
 }
+/* Page untuk akun CMS. Bila username/nama Page Facebook beda dengan link di CMS (mis. Page "33official.id", link
+   …/33officialdotid), dicocokkan lewat Instagram: akun CMS yang sama & Instagram yang terhubung ke Page itu */
+async function metaPageOf(env, pages, platform, handle) {
+  let page = metaFind(pages, platform, handle);
+  if (!page && platform === 'facebook') {
+    const urls = Object.values((await readJsonFile(env, 'data/settings.json').catch(() => ({}))).data?.analyticsUrls || {});
+    const seg = (u, host) => metaNorm((String(u || '').match(new RegExp(host + '\\.com/([\\w.-]+)', 'i')) || [])[1]);
+    const own = urls.filter(u => seg(u?.facebook, 'facebook') === metaNorm(handle));
+    const ig = own.length === 1 ? seg(own[0].instagram, 'instagram') : '';
+    if (ig) page = metaFind(pages, 'instagram', ig);
+  }
+  if (page) return page;
+  const avail = platform === 'instagram'
+    ? pages.map(p => p.instagram_business_account?.username).filter(Boolean).map(u => '@' + u)
+    : pages.map(p => p.username || p.name).filter(Boolean);
+  throw new MetaErr(`Akun ${platform === 'instagram' ? 'Instagram' : 'Facebook'} "${handle}" tidak bisa diakses token Meta.` +
+    (avail.length ? ` Yang bisa diakses: ${avail.slice(0, 15).join(', ')}.` : ' Token tidak punya akses ke Page mana pun.') +
+    (platform === 'instagram' ? ' Pastikan akun Instagram berjenis Bisnis/Kreator dan terhubung ke Page Facebook.' : '') +
+    (pages.bad ? ` ${pages.bad} token di META_TOKEN tidak valid/kedaluwarsa — buat ulang token Page akun ini.` : ''));
+}
 const metaTitle = s => (String(s || '').split('\n').map(x => x.trim()).find(Boolean) || '').slice(0, 140);
 /* Ambil semua halaman daftar (urut terbaru → terlama) sampai melewati awal bulan */
 async function metaList(env, path, params, token, tsOf, since) {
@@ -389,16 +409,7 @@ async function metaTopPosts(env, platform, handle, month) {
   const since = (Date.UTC(y, mo - 1, 1) - 7 * 36e5) / 1000, until = (Date.UTC(y, mo, 1) - 7 * 36e5) / 1000;   // batas bulan WIB
   const ts = s => Date.parse(s) / 1000;
   const pages = await metaPages(env);
-  const page = metaFind(pages, platform, handle);
-  if (!page) {
-    const avail = platform === 'instagram'
-      ? pages.map(p => p.instagram_business_account?.username).filter(Boolean).map(u => '@' + u)
-      : pages.map(p => p.username || p.name).filter(Boolean);
-    throw new MetaErr(`Akun ${platform === 'instagram' ? 'Instagram' : 'Facebook'} "${handle}" tidak bisa diakses token Meta.` +
-      (avail.length ? ` Yang bisa diakses: ${avail.slice(0, 15).join(', ')}.` : ' Token tidak punya akses ke Page mana pun.') +
-      (platform === 'instagram' ? ' Pastikan akun Instagram berjenis Bisnis/Kreator dan terhubung ke Page Facebook.' : '') +
-      (pages.bad ? ` ${pages.bad} token di META_TOKEN tidak valid/kedaluwarsa — buat ulang token Page akun ini.` : ''));
-  }
+  const page = await metaPageOf(env, pages, platform, handle);
   const token = page.access_token;
   let items;
   if (platform === 'instagram') {
@@ -457,8 +468,7 @@ async function metaTopPosts(env, platform, handle, month) {
    items: [{ mid, mk: 'ig'|'post'|'video' }] → { thumbs: { mid: url } } */
 async function metaThumbs(env, platform, handle, items) {
   const pages = await metaPages(env);
-  const page = metaFind(pages, platform, handle);
-  if (!page) throw new MetaErr(`Akun "${handle}" tidak bisa diakses token Meta`);
+  const page = await metaPageOf(env, pages, platform, handle);
   const FIELDS = { ig: 'thumbnail_url,media_url,media_type', post: 'full_picture', video: 'picture' };
   const thumbs = {};
   for (const mk of Object.keys(FIELDS)) {
@@ -481,8 +491,7 @@ async function metaThumbs(env, platform, handle, items) {
    Angka yang tidak diberikan Meta tidak dikirim (bukan 0); alasannya ada di `failed`. */
 async function metaWeeks(env, platform, handle, from, n) {
   const ig = platform === 'instagram';
-  const page = metaFind(await metaPages(env), platform, handle);
-  if (!page) throw new MetaErr(`Akun ${ig ? 'Instagram' : 'Facebook'} "${handle}" tidak bisa diakses token Meta. Buat ulang token dengan Page akun ini tercentang.`);
+  const page = await metaPageOf(env, await metaPages(env), platform, handle);
   const token = page.access_token, now = Date.now(), DAY = 864e5, WIB = 7 * 36e5;
   const ymd = ms => new Date(ms).toISOString().slice(0, 10);
   const weeks = [];
@@ -561,8 +570,7 @@ async function metaMonthlyViews(env, platform, handle, from, to) {
   for (let [y, m] = from.split('-').map(Number); `${y}-${String(m).padStart(2, '0')}` <= to && months.length < 24; m === 12 ? (y++, m = 1) : m++)
     months.push(`${y}-${String(m).padStart(2, '0')}`);
   const pages = await metaPages(env);
-  const page = metaFind(pages, platform, handle);
-  if (!page) throw new MetaErr(`Akun ${platform === 'instagram' ? 'Instagram' : 'Facebook'} "${handle}" tidak bisa diakses token Meta.`);
+  const page = await metaPageOf(env, pages, platform, handle);
   const token = page.access_token;
   const bound = (ym, day) => { const [y, m] = ym.split('-').map(Number); return (Date.UTC(y, m - 1, day) - 7 * 36e5) / 1000; };
   const nowS = Math.floor(Date.now() / 1000);
