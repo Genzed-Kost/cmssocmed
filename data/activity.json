@@ -1,5 +1,13 @@
 [
   {
+    "id": "my9n7ph2q3wx1",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan Facebook — dari API",
+    "timestamp": "2026-12-30T04:36:35.894Z"
+  },
+  {
     "id": "my9n52hgok3j5",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "jadwalkan tayang Stock Contents",
     "target": "\"Stafsus Kemensos\" — Productive Hangout Sabtu, 5 Desember 2026",
     "timestamp": "2026-11-24T06:08:25.145Z"
-  },
-  {
-    "id": "mwuamzuwn6ubr",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "jadwalkan tayang Stock Contents",
-    "target": "\"Sandwich Generation - Dr. Moh. Faiz Maulana, M.Si.\" — Konsultasi Hukum Keluarga Minggu, 29 November 2026",
-    "timestamp": "2026-11-24T06:08:19.208Z"
   }
 ]
