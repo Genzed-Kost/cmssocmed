@@ -1,5 +1,13 @@
 [
   {
+    "id": "my9n2b31qr6le",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan YouTube — Des 2026",
+    "timestamp": "2026-12-30T04:32:23.965Z"
+  },
+  {
     "id": "my9myw8r0jvyk",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah Stock Contents",
     "target": "\"Sandwich Generation - Dr. Moh. Faiz Maulana, M.Si.\" — Konsultasi Hukum Keluarga",
     "timestamp": "2026-11-24T03:40:25.931Z"
-  },
-  {
-    "id": "mwu5bv6geb86z",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "tambah Stock Contents",
-    "target": "\"Stafsus Kemensos\" — Productive Hangout",
-    "timestamp": "2026-11-24T03:39:41.848Z"
   }
 ]
