@@ -61,6 +61,6 @@ Lalu deploy ulang.
 - Video baru muncul di grafik setelah YouTube punya datanya, biasanya beberapa hari.
 - Statistik mingguan (8 minggu) hanya diisi saat **Perbarui data** diklik. Angka manual tidak ditimpa. Hari mengikuti
   zona waktu Pasifik seperti laporan YouTube. Minggu lalu yang datanya belum lengkap ditunda.
-- Subscribers dihitung dari angka minggu sebelumnya + kenaikan bersih, karena API membulatkan jumlah subscriber.
+- Subscribers dihitung dari angka minggu sebelumnya + kenaikan bersih, karena API membulatkan jumlah subscriber. Minggu berjalan disesuaikan ke jumlah yang tampil di channel saat ini (mis. 151 ribu).
 - Tetap manual: Unique Viewers, Thumbnail Impressions, Ad Impressions, Peak Views.
 - Kategori playlist video baru (Podcast / Liputan) tetap diisi tiap Senin oleh `yt-playlists.yml`.

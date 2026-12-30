@@ -6720,7 +6720,7 @@ function _getAnalyticsMeta(acctId, platId) {
    - Kolom rata-rata         → dihitung ulang dari total
    - Kolom unik (viewers/reach) tidak bisa dijumlah → tetap manual
    Angka bulanan yang diisi manual TIDAK ditimpa, kecuali bulan berjalan yang views mingguannya
-   sudah melebihi angka manual (lihat _raiseRunningMonth). Kolom hasil mingguan dicatat
+   sudah melebihi angka manual, dan followers-nya bila minggu ini sudah diambil dari API (lihat _raiseRunningMonth). Kolom hasil mingguan dicatat
    di row._fromWeekly, jumlah minggu di row._weeks (mis. "4/4").            */
 const WK_EOM_KEYS    = new Set(['subsEOM','followersEOM','pageFollowers','followers']);
 const WK_MAX_KEYS    = new Set(['peakViews','maxViewsSingle']);
@@ -6747,11 +6747,15 @@ function thursdaysInMonth(ym) {
   return n;
 }
 /* Bulan berjalan: angka manual (mis. diisi tgl 18) tertinggal begitu minggu berikutnya masuk. Bila jumlah views
-   mingguan sudah lebih besar, views, watch hours & interaksi ikut mingguan (hanya yang lebih besar) */
-function _raiseRunningMonth(row, derived, fromW, platId, viewKey) {
-  if (row.month !== scYmd(new Date()).slice(0, 7) || _isEmptyVal(row[viewKey]) || fromW.has(viewKey) || !(derived[viewKey] > +row[viewKey])) return false;
+   mingguan sudah lebih besar, views, watch hours, interaksi & kenaikan followers ikut mingguan (hanya yang
+   lebih besar). Followers ikut angka minggu ini bila angka itu dari API (posisi terbaru, boleh naik/turun) */
+function _raiseRunningMonth(row, derived, fromW, platId, weeks) {
+  if (row.month !== scYmd(new Date()).slice(0, 7)) return false;
+  const { viewKey, followerKey: fk } = PLATFORM_FIELDS[platId], wk = dateToISOWeek(new Date());
+  if (weeks.some(w => w.week === wk && !_isEmptyVal(w[fk]) && w._api?.includes(fk))) fromW.add(fk);
+  if (_isEmptyVal(row[viewKey]) || !(derived[viewKey] > +row[viewKey] || fromW.has(viewKey))) return false;
   Object.entries(WK_AVG_RULES).forEach(([k, [num, den]]) => { if (num === viewKey && +row[den] && +row[k] === Math.round(row[num] / row[den])) fromW.add(k); });
-  [viewKey, 'watchHours', 'totalEngagement', ...(ENG_PARTS[platId] || [])].forEach(k => { if (derived[k] > +row[k]) fromW.add(k); });
+  [viewKey, 'watchHours', 'subsGained', 'followersGained', 'totalEngagement', ...(ENG_PARTS[platId] || [])].forEach(k => { if (derived[k] > +row[k]) fromW.add(k); });
   return true;
 }
 function _isEmptyVal(v) { return v === undefined || v === null || v === '' || v === 0 || v === '0'; }
@@ -6798,7 +6802,7 @@ function rollupWeekly(acctId, platId) {
     if (partial) parts.forEach(k => delete derived[k]);
     // Kolom yang dulu dari mingguan tapi sekarang tidak ada sumbernya → kosongkan
     [...fromW].forEach(k => { if (!(k in derived)) { delete row[k]; fromW.delete(k); } });
-    const raised = _raiseRunningMonth(row, derived, fromW, platId, platM.viewKey);
+    const raised = _raiseRunningMonth(row, derived, fromW, platId, weeks);
     Object.entries(derived).forEach(([k, v]) => {
       const manual = !_isEmptyVal(row[k]) && !fromW.has(k);
       if (manual) return;                 // angka manual dipertahankan
@@ -7168,8 +7172,10 @@ async function disconnectYt() {
   try { await _ytFetch('/disconnect', { acct }); toast('Koneksi YouTube dilepas', 'success'); loadYtStatus(true); }
   catch (e) { toast('Gagal: ' + esc(e.message), 'error', 8000); }
 }
-/* API hanya memberi subscriber yang dibulatkan → dihitung dari angka asli minggu sebelumnya + kenaikan bersih */
-function fillYtSubs(rows, weeks) {
+/* API hanya memberi subscriber yang dibulatkan → dihitung dari angka asli minggu sebelumnya + kenaikan bersih.
+   Minggu berjalan: data harian YouTube telat 1–2 hari, jadi hasilnya disesuaikan ke jumlah saat ini (now, dibulatkan
+   ke bawah 3 angka penting) supaya sama dengan yang tampil di channel */
+function fillYtSubs(rows, weeks, now) {
   weeks.forEach(({ mon, v }) => {
     if (v.subsGained == null) return;
     const prev = rows.find(r => r.week === _ttWeek(_ttAdd(mon, -7)).week);
@@ -7177,6 +7183,10 @@ function fillYtSubs(rows, weeks) {
     const base = prev && !_isEmptyVal(prev.subsEOM) && !prev._api?.includes('subsEOM') ? +prev.subsEOM : calc ?? (+prev?.subsEOM || null);
     if (base != null) v.subsEOM = base + v.subsGained;
   });
+  const cur = weeks[weeks.length - 1];
+  if (!now || !cur?.partial) return;
+  const step = 10 ** Math.max(0, String(now).length - 3);
+  cur.v.subsEOM = Math.min(Math.max(cur.v.subsEOM || 0, now), now + step - 1);
 }
 async function syncYt() {
   if (!statEditGuard() || state._ytBusy) return;
@@ -7187,7 +7197,7 @@ async function syncYt() {
     const j = await _ytFetch(`/weeks?${new URLSearchParams({ acct, from: _ttAdd(mon, -7 * (YT_WEEKS - 1)), n: YT_WEEKS })}`);
     const A = (state.analytics = state.analytics || {})[acct] = state.analytics[acct] || {};
     const rows = A.youtube_w = A.youtube_w || [], cmp = metaCompare(rows, j.weeks, 'youtube');
-    fillYtSubs(rows, j.weeks);
+    fillYtSubs(rows, j.weeks, j.subs);
     const n = mergeTiktokWeeks(rows, prepMetaWeeks(rows, j.weeks, 'youtube'));
     if (n) {
       rollupWeekly(acct, 'youtube'); applyAutoER(acct, 'youtube'); _setAnalyticsMeta(state.analytics, acct, 'youtube');

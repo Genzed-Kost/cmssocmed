@@ -102,10 +102,12 @@ const isoDur = s => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)
 /* ── Statistik mingguan ── */
 async function weeks(env, acct, from, n) {
   const row = await rowOf(env, acct), token = await accessToken(env, row), start = Date.parse(from + 'T00:00:00Z');
-  const [days, ups] = await Promise.all([
+  const [days, ups, subs] = await Promise.all([
     report(token, { startDate: from, endDate: ymd(Date.now()), dimensions: 'day', sort: 'day',
       metrics: 'views,estimatedMinutesWatched,likes,comments,shares,subscribersGained,subscribersLost' }),
     listPlaylist(token, 'UU' + row.channel.slice(2), 16, from).catch(e => { if (e.limited) throw e; return { items: [], full: false }; }),
+    // Jumlah subscriber saat ini, dibulatkan YouTube ke 3 angka penting (151.100 → 151.000)
+    api(token, `${DATA}/channels`, { part: 'statistics', mine: 'true' }).then(j => +j.items?.[0]?.statistics?.subscriberCount || null).catch(() => null),
   ]);
   const by = Object.fromEntries(days.map(d => [d.day, d])), last = days.at(-1)?.day || '', today = ymd(Date.now() - 8 * 36e5), out = [];
   for (let i = 0; i < n && start + i * 7 * DAY <= Date.now(); i++) {
@@ -119,7 +121,7 @@ async function weeks(env, acct, from, n) {
     }
     out.push({ mon: list[0], partial, waiting: !ready && !partial, v });
   }
-  return { title: row.title, last, weeks: out };
+  return { title: row.title, last, subs, weeks: out };
 }
 
 /* ── Retensi: panggilan pertama membaca daftar video, lalu tiap panggilan memproses PER_CALL video ── */
