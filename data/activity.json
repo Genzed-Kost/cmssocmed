@@ -1,5 +1,13 @@
 [
   {
+    "id": "my9n8o8jx1dx1",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Instagram — dari API",
+    "timestamp": "2026-12-30T04:37:20.947Z"
+  },
+  {
     "id": "my9n7ph2q3wx1",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "hapus Stock Contents",
     "target": "\"Stafsus Kemensos\"",
     "timestamp": "2026-11-24T06:48:02.263Z"
-  },
-  {
-    "id": "mwuan4fts2ncx",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "jadwalkan tayang Stock Contents",
-    "target": "\"Stafsus Kemensos\" — Productive Hangout Sabtu, 5 Desember 2026",
-    "timestamp": "2026-11-24T06:08:25.145Z"
   }
 ]
