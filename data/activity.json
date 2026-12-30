@@ -1,5 +1,13 @@
 [
   {
+    "id": "my9n52hgok3j5",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Jaga Asa YouTube — dari API",
+    "timestamp": "2026-12-30T04:34:32.788Z"
+  },
+  {
     "id": "my9n315b99xgv",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "jadwalkan tayang Stock Contents",
     "target": "\"Sandwich Generation - Dr. Moh. Faiz Maulana, M.Si.\" — Konsultasi Hukum Keluarga Minggu, 29 November 2026",
     "timestamp": "2026-11-24T06:08:19.208Z"
-  },
-  {
-    "id": "mwuamw1hoogh8",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "jadwalkan tayang Stock Contents",
-    "target": "\"Stafsus Kemenag\" — Productive Hangout Sabtu, 28 November 2026",
-    "timestamp": "2026-11-24T06:08:14.261Z"
   }
 ]
