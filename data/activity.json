@@ -1,5 +1,13 @@
 [
   {
+    "id": "my9ntfdrvt4jf",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official TikTok — dari API",
+    "timestamp": "2026-12-30T04:53:29.247Z"
+  },
+  {
     "id": "my9nghj2dyb9f",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah Stock Contents",
     "target": "\"TAM Menpan RB\" — Productive Hangout",
     "timestamp": "2026-11-24T07:59:39.348Z"
-  },
-  {
-    "id": "mwuejd7kcrs0m",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah Stock Contents",
-    "target": "\"Stafsus Kemensos\" — Productive Hangout",
-    "timestamp": "2026-11-24T07:57:28.352Z"
   }
 ]
