@@ -340,20 +340,20 @@
       },
       {
         "month": "2026-12",
-        "jmlVideo": 198,
-        "totalViews": 2064389,
-        "subsEOM": 137605,
-        "subsGained": 10509,
-        "totalLikes": 18131,
-        "totalComments": 938,
-        "totalShares": 442,
-        "totalEngagement": 19511,
-        "watchHours": 16862,
+        "jmlVideo": 307,
+        "totalViews": 2786752,
+        "subsEOM": 151000,
+        "subsGained": 21368,
+        "totalLikes": 30041,
+        "totalComments": 1159,
+        "totalShares": 1156,
+        "totalEngagement": 32356,
+        "watchHours": 51858,
         "impressions": 195389,
         "adImpressions": 37076,
         "peakViews": 410311,
         "uniqueViewers": 466201,
-        "erPct": 0.95,
+        "erPct": 1.16,
         "_fromWeekly": [
           "jmlVideo",
           "totalViews",
@@ -366,10 +366,11 @@
           "impressions",
           "adImpressions",
           "peakViews",
+          "totalShares",
           "avgViewsPerVideo"
         ],
-        "_weeks": "3/5",
-        "avgViewsPerVideo": 10426
+        "_weeks": "5/5",
+        "avgViewsPerVideo": 9077
       }
     ],
     "tiktok": [
@@ -1346,7 +1347,7 @@
         "updatedBy": "Admin"
       },
       "youtube": {
-        "updatedAt": "2026-12-29T11:16:00.167Z",
+        "updatedAt": "2026-12-30T04:29:41.451Z",
         "updatedBy": "Admin"
       },
       "tiktok": {
@@ -2534,7 +2535,7 @@
         "totalComments": 362,
         "totalShares": 239,
         "subsGained": 4971,
-        "jmlVideo": 47,
+        "jmlVideo": 46,
         "subsEOM": 137605,
         "_api": [
           "totalViews",
@@ -2548,6 +2549,36 @@
         ],
         "totalEngagement": 3968,
         "erPct": 0.49
+      },
+      {
+        "week": "2026-W52",
+        "totalViews": 722363,
+        "watchHours": 34996,
+        "totalLikes": 11910,
+        "totalComments": 221,
+        "totalShares": 475,
+        "subsGained": 10859,
+        "jmlVideo": 110,
+        "subsEOM": 148464,
+        "_api": [
+          "totalViews",
+          "watchHours",
+          "totalLikes",
+          "totalComments",
+          "totalShares",
+          "subsGained",
+          "jmlVideo",
+          "subsEOM"
+        ],
+        "totalEngagement": 12606,
+        "erPct": 1.75
+      },
+      {
+        "week": "2026-W53",
+        "subsEOM": 151000,
+        "_api": [
+          "subsEOM"
+        ]
       }
     ],
     "tiktok_w": [
