@@ -976,8 +976,12 @@
         "totalEngagement": 22467,
         "profileVisits": 3898,
         "followersGained": 1560,
-        "pageFollowers": 184221,
-        "erPct": 2.57
+        "pageFollowers": 184971,
+        "erPct": 2.57,
+        "_fromWeekly": [
+          "pageFollowers"
+        ],
+        "_weeks": "3/5"
       }
     ],
     "instagram": [
@@ -1343,7 +1347,7 @@
         "updatedBy": "Admin"
       },
       "facebook": {
-        "updatedAt": "2026-12-29T09:10:50.375Z",
+        "updatedAt": "2026-12-30T04:36:32.129Z",
         "updatedBy": "Admin"
       },
       "youtube": {
@@ -2044,7 +2048,7 @@
       },
       {
         "week": "2026-W53",
-        "pageFollowers": 184879,
+        "pageFollowers": 184971,
         "_api": [
           "pageFollowers"
         ]
@@ -4784,7 +4788,8 @@
         "profileViews": 1232,
         "followersEOM": 10896,
         "followersGained": 387,
-        "totalEngagement": 9135
+        "totalEngagement": 9135,
+        "erPct": 2.82
       }
     ],
     "instagram": [
@@ -5323,7 +5328,8 @@
           "subsEOM"
         ]
       }
-    ]
+    ],
+    "facebook": []
   },
   "warga-negara": {
     "instagram": [
