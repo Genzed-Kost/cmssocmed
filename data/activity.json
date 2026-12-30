@@ -1,5 +1,13 @@
 [
   {
+    "id": "my9myw8r0jvyk",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan YouTube — dari API",
+    "timestamp": "2026-12-30T04:29:44.763Z"
+  },
+  {
     "id": "my9mktw0gbhpo",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "tambah Stock Contents",
     "target": "\"Stafsus Kemensos\" — Productive Hangout",
     "timestamp": "2026-11-24T03:39:41.848Z"
-  },
-  {
-    "id": "mwu5amp6ozhol",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "hapus Stock Contents",
-    "target": "\"Podcast TAM Menpan RB\"",
-    "timestamp": "2026-11-24T03:38:44.202Z"
   }
 ]
