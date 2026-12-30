@@ -7012,34 +7012,49 @@ function mergeTiktokWeeks(rows, weeks) {
   rows.sort((a, b) => (a.week || '').localeCompare(b.week || ''));
   return n;
 }
+/* Jml Video bulanan = jumlah video per bulan terbit di daftar TikTok (sama dengan TikTok Studio), menggantikan isian
+   manual & hasil mingguan. Bulan tanpa baris dibuatkan baris yang hanya berisi jumlah video. */
+function fillTiktokPosts(acct, posted) {
+  const A = state.analytics[acct], rows = A.tiktok = A.tiktok || [], by = {};
+  Object.entries(posted || {}).forEach(([day, n]) => { const ym = day.slice(0, 7); if (/^20\d\d-\d\d$/.test(ym) && +n) by[ym] = (by[ym] || 0) + +n; });
+  let n = 0;
+  Object.entries(by).forEach(([month, x]) => {
+    let row = rows.find(r => r.month === month);
+    if (!row) rows.push(row = { month });
+    if (row._fromWeekly) row._fromWeekly = row._fromWeekly.filter(k => k !== 'jmlVideo');
+    if (row.jmlVideo !== x) { row.jmlVideo = x; n++; }
+  });
+  rows.sort((a, b) => (a.month || '').localeCompare(b.month || ''));
+  return n;
+}
 async function syncTiktok() {
   if (!statEditGuard()) return;
   const acct = state.statActiveAcct, b = $('btnTtSync');
   if (b) { b.disabled = true; b.textContent = 'Mengambil data…'; }
   try {
-    let cursor = 0, total = 0, waits = 0, limited = '', warn = '';
+    let cursor = 0, total = 0, waits = 0, limited = '', warn = '', whole = false;
     for (let i = 0; i < 150; i++) {
       const j = await _ttFetch('/sync', { acct, cursor });
       total += j.videos; cursor = j.cursor; limited = j.limited || ''; warn = j.warn || warn;
       const label = t => { const x = $('btnTtSync'); if (x) { x.disabled = true; x.textContent = t; } };
       label(`${total} video…`);
-      if (!j.more) break;
+      if (!j.more) { whole = true; break; }
       if (limited) {   // dibatasi TikTok → tunggu semenit lalu lanjut dari posisi terakhir
         waits = j.videos ? 1 : waits + 1;   // berhenti hanya bila 3 kali menunggu tanpa kemajuan
         if (waits > 3) break;
         for (let s = 65; s > 0; s--) { label(`${total} video · lanjut ${s} dtk`); await new Promise(r => setTimeout(r, 1000)); }
       }
     }
-    const weeks = tiktokWeeks(await _ttFetch('/days?acct=' + encodeURIComponent(acct)));
+    const rec = await _ttFetch('/days?acct=' + encodeURIComponent(acct)), weeks = tiktokWeeks(rec);
     const A = (state.analytics = state.analytics || {})[acct] = state.analytics[acct] || {};
-    const n = mergeTiktokWeeks(A.tiktok_w = A.tiktok_w || [], weeks);
+    const nWk = mergeTiktokWeeks(A.tiktok_w = A.tiktok_w || [], weeks), n = nWk + (whole ? fillTiktokPosts(acct, rec.posted) : 0);   // daftar terpotong → jumlah video tidak dihitung ulang
     if (n) {
       rollupWeekly(acct, 'tiktok'); applyAutoER(acct, 'tiktok'); _setAnalyticsMeta(state.analytics, acct, 'tiktok');
       state.shas.analytics = await window.db.writeData('analytics', state.analytics, `Statistik mingguan: ${getAcctName(acct)} TikTok (API)`);
       await logActivity(currentUser(), 'update statistik', `${getAcctName(acct)} TikTok — dari API`);
     }
     if (limited) toast(`TikTok masih membatasi permintaan. ${total} video sudah tersimpan; klik "Perbarui data" lagi nanti. (${esc(limited)})`, 'warn', 15000);
-    else toast(`${total} video TikTok dibaca. ` + (weeks.some(w => w.exact) ? (n ? 'Data mingguan diperbarui.' : 'Tidak ada angka baru.')
+    else toast(`${total} video TikTok dibaca. ` + (weeks.some(w => w.exact) ? (n ? 'Statistik diperbarui.' : 'Tidak ada angka baru.')
       : 'Followers & jumlah video terisi; views dan interaksi mulai terisi pada minggu penuh pertama setelah akun dihubungkan.'), 'success', 9000);
     if (warn && !limited) toast(`Jumlah followers belum terbarui karena dibatasi TikTok. (${esc(warn)})`, 'warn', 15000);
     renderStatChart();
@@ -7330,7 +7345,7 @@ function renderStatChart() {
 
   /* ── Range filter ───────────────────────────────────────────────── */
   const periodSel = $('statPeriodSel')?.value || (isWeekly ? '12w' : '12');
-  let displayRows = rows;
+  let displayRows = rows, noData = false;
 
   let fromM = $('statFromMonth')?.value || '';
   let toM   = $('statToMonth')?.value   || '';
@@ -7351,15 +7366,12 @@ function renderStatChart() {
     });
   }
   if (!displayRows.length) {
-    const periodSel2 = $('statPeriodSel')?.value;
-    if (!isWeekly && periodSel2 === '1' && rows.length) {
-      // "Bulan Ini" tapi belum ada data → tampilkan bulan terbaru
-      displayRows = [rows[rows.length - 1]];
-      fromM = toM = displayRows[0].month || '';
-    } else {
-      displayRows = rows;
-    }
+    // Periode terpilih belum ada datanya → tampilkan bulan/minggu terakhir, diberi keterangan di ringkasan
+    displayRows = [rows[rows.length - 1]];
+    fromM = toM = displayRows[0][isWeekly ? 'week' : 'month'] || '';
+    noData = true;
   }
+  state._statNoData = noData;
   // Cuplikan periode yang tampil — dipakai unduhan Grafik (JPG)
   window._statView = { acctId, platId, isWeekly, rows: displayRows.slice(), fromM, toM };
 
@@ -7470,7 +7482,7 @@ function renderStatChart() {
 
   const labels     = displayRows.map(r => isWeekly ? fmtWeek(r.week||'') : fmtMonth(r.month||''));
   const follData   = displayRows.map(r => +(r[platM.followerKey] || 0));
-  const viewData   = displayRows.map(r => +(r[platM.viewKey]     || 0));
+  const viewData   = displayRows.map(r => _isEmptyVal(r[platM.viewKey]) ? null : +r[platM.viewKey]);   // belum ada data → garis putus, bukan 0
   const barColor   = platM.color;
 
   if (window._statChart) { window._statChart.destroy(); window._statChart = null; }
@@ -7483,7 +7495,7 @@ function renderStatChart() {
   const ctx = canvas.getContext('2d');
 
   // Fitur 4 — Average reference line
-  const avgViews  = viewData.length ? viewData.reduce((a,b)=>a+b,0)/viewData.length : 0;
+  const withViews = viewData.filter(v => v !== null), avgViews = withViews.length ? withViews.reduce((a,b)=>a+b,0)/withViews.length : 0;
   const avgLine   = viewData.map(() => Math.round(avgViews));
 
   // Fitur 8 — Perbandingan periode sebelumnya (Views)
@@ -7700,8 +7712,10 @@ function statKpiRangeHtml(platId, range, rows, isWeekly) {
   const trend = (up, txt, sub) => `<span class="stat-kpi-trend ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${txt} <span>${esc(sub)}</span></span>`;
   const none = `<span class="stat-kpi-trend none">belum ada data ${n} ${unit} sebelumnya</span>`;
   const card = (label, v, fmt, tr) => `<div class="stat-kpi"><span class="stat-kpi-lbl">${label}</span><span class="stat-kpi-val">${v === null || (!v && fmt !== 'pt') ? '—' : fmt === 'pt' ? v.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : v.toLocaleString('id-ID')}</span>${tr}</div>`;
+  const gap = f => !!prev && [...cmpCur, ...prev].some(r => !f([r]));   // ada bulan yang kosong → tidak adil dibandingkan
+  const partial = '<span class="stat-kpi-trend none">sebagian bulan belum ada datanya</span>'.replace('bulan', unit);
   const pctCard = (label, f) => { const v = f(cur), vc = f(cmpCur), pv = prev ? f(prev) : 0;
-    return card(label, v, '', vc && pv ? trend(vc >= pv, pct(vc, pv), cmp) : none); };
+    return card(label, v, '', gap(f) ? partial : vc && pv ? trend(vc >= pv, pct(vc, pv), cmp) : none); };
   const erV = er(cur), erC = er(cmpCur), erP = prev ? er(prev) : null;
   const cards = [
     pctCard('Views', views),
@@ -7709,7 +7723,7 @@ function statKpiRangeHtml(platId, range, rows, isWeekly) {
     card(`${platId === 'youtube' ? 'Subscribers' : 'Followers'}`, fEnd || null, '',
       fEnd && fStart ? trend(fEnd >= fStart, `${Math.abs(fEnd - fStart).toLocaleString('id-ID')} bersih`, 'selama periode')
         : `<span class="stat-kpi-trend none">angka akhir periode</span>`),
-    card('ER', erV, 'pt', erC !== null && erP !== null
+    card('ER', erV, 'pt', gap(views) ? partial : erC !== null && erP !== null
       ? trend(erC >= erP, `${Math.abs(erC - erP).toLocaleString('id-ID', { maximumFractionDigits: 2 })} poin`, cmp) : none),
     ...(postKey ? [pctCard('Konten', rs => sum(rs, r => +r[postKey] || 0))] : []),
   ].join('');
@@ -7779,8 +7793,8 @@ function statKpiHtml(platId, row, rows, isWeekly, picked) {
     return `<div class="stat-kpi${picked ? ' picked' : ''}"><span class="stat-kpi-lbl">${d.label}</span><span class="stat-kpi-val"${exact}>${val}</span>${trend}</div>`;
   }).join('');
   const running = isWeekly ? row.week === dateToISOWeek(new Date()) : row.month === getCurrentYM();
-  const stale = !picked && !isWeekly && $('statPeriodSel')?.value === '1' && row.month !== getCurrentYM();
-  return `<div class="stat-kpi-head">${picked ? 'Dipilih dari grafik: ' : ''}<b>${esc(fmtP(row[rk] || ''))}</b>${running ? ` · <span class="stat-kpi-run">${isWeekly ? 'minggu' : 'bulan'} berjalan, angka belum penuh</span>` : ''}${!running && wkPart ? ` · <span class="stat-kpi-run">data mingguan baru ${esc(wkPart.replace('/', ' dari '))} minggu</span>` : ''}${stale ? ` · <span class="stat-kpi-run">data ${esc(fmtMonth(getCurrentYM()))} belum diisi — menampilkan bulan terakhir yang ada</span>` : ''}${picked ? ' · <button type="button" class="stat-kpi-reset" onclick="renderStatChart()">kembali ke periode</button>' : ''}</div>
+  const stale = !picked && !!state._statNoData, only = $('statPeriodSel')?.value === '1' && !isWeekly;
+  return `<div class="stat-kpi-head">${picked ? 'Dipilih dari grafik: ' : ''}<b>${esc(fmtP(row[rk] || ''))}</b>${running ? ` · <span class="stat-kpi-run">${isWeekly ? 'minggu' : 'bulan'} berjalan, angka belum penuh</span>` : ''}${!running && wkPart ? ` · <span class="stat-kpi-run">data mingguan baru ${esc(wkPart.replace('/', ' dari '))} minggu</span>` : ''}${stale ? ` · <span class="stat-kpi-run">${only ? `data ${esc(fmtMonth(getCurrentYM()))} belum diisi` : 'belum ada data di periode yang dipilih'} — menampilkan ${isWeekly ? 'minggu' : 'bulan'} terakhir yang ada</span>` : ''}${picked ? ' · <button type="button" class="stat-kpi-reset" onclick="renderStatChart()">kembali ke periode</button>' : ''}</div>
     <div class="stat-kpi-row">${cards}</div>`;
 }
 
