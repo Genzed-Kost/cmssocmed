@@ -1,5 +1,13 @@
 [
   {
+    "id": "my9mktw0gbhpo",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-30T04:18:48.528Z"
+  },
+  {
     "id": "my92odywyt0lv",
     "user": "Bot YouTube",
     "role": "Sistem",
@@ -3990,13 +3998,5 @@
     "action": "hapus Stock Contents",
     "target": "\"Podcast TAM Menpan RB\"",
     "timestamp": "2026-11-24T03:38:44.202Z"
-  },
-  {
-    "id": "mwu59ivxyy21a",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "tambah Stock Contents",
-    "target": "\"Stafsus Kemensos\" — Podcast JA",
-    "timestamp": "2026-11-24T03:37:52.605Z"
   }
 ]
