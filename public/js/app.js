@@ -7012,8 +7012,8 @@ function mergeTiktokWeeks(rows, weeks) {
   rows.sort((a, b) => (a.week || '').localeCompare(b.week || ''));
   return n;
 }
-/* Jml Video bulanan = jumlah video per bulan terbit di daftar TikTok (sama dengan TikTok Studio), menggantikan isian
-   manual & hasil mingguan. Bulan tanpa baris dibuatkan baris yang hanya berisi jumlah video. */
+/* Jml Video bulanan dari daftar video TikTok per bulan terbit. Daftar API bisa kurang lengkap dibanding TikTok Studio,
+   jadi isian yang lebih besar tidak pernah diturunkan. Bulan tanpa baris dibuatkan baris yang hanya berisi jumlah video. */
 function fillTiktokPosts(acct, posted) {
   const A = state.analytics[acct], rows = A.tiktok = A.tiktok || [], by = {};
   Object.entries(posted || {}).forEach(([day, n]) => { const ym = day.slice(0, 7); if (/^20\d\d-\d\d$/.test(ym) && +n) by[ym] = (by[ym] || 0) + +n; });
@@ -7021,8 +7021,9 @@ function fillTiktokPosts(acct, posted) {
   Object.entries(by).forEach(([month, x]) => {
     let row = rows.find(r => r.month === month);
     if (!row) rows.push(row = { month });
-    if (row._fromWeekly) row._fromWeekly = row._fromWeekly.filter(k => k !== 'jmlVideo');
-    if (row.jmlVideo !== x) { row.jmlVideo = x; n++; }
+    const derived = !!row._fromWeekly?.includes('jmlVideo');
+    if (derived) row._fromWeekly = row._fromWeekly.filter(k => k !== 'jmlVideo');
+    if (derived ? row.jmlVideo !== x : (+row.jmlVideo || 0) < x) { row.jmlVideo = x; n++; }
   });
   rows.sort((a, b) => (a.month || '').localeCompare(b.month || ''));
   return n;

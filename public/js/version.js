@@ -7,8 +7,14 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.8.5',
+  version: '2.8.6',
   changelog: [
+    {
+      version: '2.8.6', date: '2026-12-30',
+      items: [
+        '🎬 TikTok: jumlah video bulanan yang sudah diisi tidak lagi diturunkan saat "Perbarui data" diklik',
+      ],
+    },
     {
       version: '2.8.5', date: '2026-12-30',
       items: [

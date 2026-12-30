@@ -408,7 +408,7 @@
       },
       {
         "month": "2025-07",
-        "jmlVideo": 214,
+        "jmlVideo": 221,
         "totalVideoViews": 2480390,
         "profileViews": 25866,
         "followersEOM": 10228,
@@ -424,7 +424,7 @@
       },
       {
         "month": "2025-08",
-        "jmlVideo": 249,
+        "jmlVideo": 254,
         "totalVideoViews": 2041908,
         "profileViews": 6711,
         "followersEOM": 21420,
@@ -440,7 +440,7 @@
       },
       {
         "month": "2025-09",
-        "jmlVideo": 279,
+        "jmlVideo": 283,
         "totalVideoViews": 5241221,
         "profileViews": 39174,
         "followersEOM": 23480,
@@ -456,7 +456,7 @@
       },
       {
         "month": "2025-10",
-        "jmlVideo": 208,
+        "jmlVideo": 209,
         "totalVideoViews": 4826288,
         "profileViews": 22272,
         "followersEOM": 32103,
@@ -472,7 +472,7 @@
       },
       {
         "month": "2025-11",
-        "jmlVideo": 115,
+        "jmlVideo": 116,
         "totalVideoViews": 6228466,
         "profileViews": 37779,
         "followersEOM": 32807,
@@ -488,7 +488,7 @@
       },
       {
         "month": "2025-12",
-        "jmlVideo": 173,
+        "jmlVideo": 175,
         "totalVideoViews": 1761797,
         "profileViews": 8320,
         "followersEOM": 30887,
@@ -504,7 +504,7 @@
       },
       {
         "month": "2026-01",
-        "jmlVideo": 195,
+        "jmlVideo": 198,
         "totalVideoViews": 3245345,
         "profileViews": 11512,
         "followersEOM": 32082,
@@ -520,7 +520,7 @@
       },
       {
         "month": "2026-02",
-        "jmlVideo": 133,
+        "jmlVideo": 134,
         "totalVideoViews": 1522330,
         "profileViews": 5730,
         "followersEOM": 33225,
@@ -536,7 +536,7 @@
       },
       {
         "month": "2026-03",
-        "jmlVideo": 114,
+        "jmlVideo": 115,
         "totalVideoViews": 877176,
         "profileViews": 5107,
         "followersEOM": 33648,
@@ -568,7 +568,7 @@
       },
       {
         "month": "2026-05",
-        "jmlVideo": 160,
+        "jmlVideo": 162,
         "totalVideoViews": 1199363,
         "profileViews": 7187,
         "followersEOM": 34391,
@@ -584,7 +584,7 @@
       },
       {
         "month": "2026-06",
-        "jmlVideo": 207,
+        "jmlVideo": 209,
         "totalVideoViews": 6701271,
         "profileViews": 21618,
         "followersEOM": 38563,
@@ -600,8 +600,8 @@
       },
       {
         "month": "2026-07",
-        "jmlVideo": 169,
-        "totalVideoViews": 2865585,
+        "jmlVideo": 173,
+        "totalVideoViews": 2931611,
         "profileViews": 11419,
         "followersEOM": 40965,
         "followersGained": 2418,
@@ -612,11 +612,11 @@
         "totalComments": 8487,
         "totalShares": 8861,
         "totalEngagement": 193584,
-        "erPct": 6.76
+        "erPct": 6.6
       },
       {
         "month": "2026-08",
-        "jmlVideo": 135,
+        "jmlVideo": 136,
         "totalVideoViews": 3203635,
         "profileViews": 6682,
         "followersEOM": 42484,
@@ -649,7 +649,7 @@
       {
         "month": "2026-10",
         "jmlVideo": 119,
-        "totalVideoViews": 609303,
+        "totalVideoViews": 1046898,
         "profileViews": 2240,
         "followersEOM": 43298,
         "followersGained": 414,
@@ -660,31 +660,24 @@
         "totalComments": 1319,
         "totalShares": 1765,
         "totalEngagement": 33215,
-        "erPct": 5.45
+        "erPct": 3.17
       },
       {
         "month": "2026-11",
         "jmlVideo": 93,
-        "totalVideoViews": 421512,
+        "totalVideoViews": 799484,
         "profileViews": 1138,
-        "followersEOM": 43500,
-        "followersGained": 202,
-        "totalLikes": 18070,
-        "totalComments": 968,
-        "totalShares": 1501,
-        "totalEngagement": 20539,
+        "followersEOM": 43672,
+        "followersGained": 374,
+        "totalLikes": 33495,
+        "totalComments": 2591,
+        "totalShares": 2153,
+        "totalEngagement": 38239,
         "_fromWeekly": [
-          "totalVideoViews",
-          "profileViews",
-          "followersEOM",
-          "followersGained",
-          "totalLikes",
-          "totalComments",
-          "totalShares",
-          "totalEngagement"
+          "profileViews"
         ],
-        "_weeks": "2/4",
-        "erPct": 4.87
+        "_weeks": "4/4",
+        "erPct": 4.78
       },
       {
         "month": "2026-12",
@@ -698,15 +691,15 @@
           "totalShares",
           "totalEngagement"
         ],
-        "_weeks": "2/5",
+        "_weeks": "5/5",
         "jmlVideo": 164,
-        "totalVideoViews": 75898,
-        "followersGained": 126,
-        "totalLikes": 4525,
-        "totalComments": 210,
-        "totalShares": 175,
-        "totalEngagement": 4910,
-        "erPct": 6.47
+        "totalVideoViews": 618254,
+        "followersGained": 497,
+        "totalLikes": 28243,
+        "totalComments": 1739,
+        "totalShares": 1496,
+        "totalEngagement": 31478,
+        "erPct": 5.09
       }
     ],
     "facebook": [
@@ -2935,13 +2928,79 @@
         "erPct": 3.69
       },
       {
+        "week": "2026-W47",
+        "jmlVideo": 16,
+        "totalVideoViews": 222354,
+        "totalLikes": 11313,
+        "totalComments": 1348,
+        "totalShares": 407,
+        "followersEOM": 43645,
+        "followersGained": 145,
+        "totalEngagement": 13068,
+        "erPct": 5.88
+      },
+      {
+        "week": "2026-W48",
+        "jmlVideo": 9,
+        "totalVideoViews": 124946,
+        "totalLikes": 3214,
+        "totalComments": 214,
+        "totalShares": 145,
+        "followersEOM": 43669,
+        "followersGained": 24,
+        "totalEngagement": 3573,
+        "erPct": 2.86
+      },
+      {
+        "week": "2026-W49",
+        "jmlVideo": 43,
+        "totalVideoViews": 98457,
+        "totalLikes": 3787,
+        "totalComments": 204,
+        "totalShares": 247,
+        "followersEOM": 43675,
+        "followersGained": 6,
+        "totalEngagement": 4238,
+        "erPct": 4.3
+      },
+      {
+        "week": "2026-W50",
+        "jmlVideo": 46,
+        "totalVideoViews": 109269,
+        "totalLikes": 3663,
+        "totalComments": 272,
+        "totalShares": 204,
+        "followersEOM": 43698,
+        "followersGained": 23,
+        "totalEngagement": 4139,
+        "erPct": 3.79
+      },
+      {
+        "week": "2026-W51",
+        "jmlVideo": 35,
+        "totalVideoViews": 91528,
+        "totalLikes": 3515,
+        "totalComments": 238,
+        "totalShares": 213,
+        "followersEOM": 43715,
+        "followersGained": 17,
+        "totalEngagement": 3966,
+        "erPct": 4.33
+      },
+      {
         "week": "2026-W52",
         "jmlVideo": 33,
-        "followersEOM": 44009,
+        "followersEOM": 44040,
         "_api": [
-          "jmlVideo",
-          "followersEOM"
-        ]
+          "jmlVideo"
+        ],
+        "totalVideoViews": 243102,
+        "totalLikes": 12753,
+        "totalComments": 815,
+        "totalShares": 657,
+        "followersGained": 325,
+        "totalEngagement": 14225,
+        "erPct": 5.85
       },
       {
         "week": "2026-W53",
