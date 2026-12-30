@@ -3246,7 +3246,7 @@
         "updatedBy": "Admin"
       },
       "tiktok": {
-        "updatedAt": "2026-12-21T10:00:43.819Z",
+        "updatedAt": "2026-12-30T04:43:22.754Z",
         "updatedBy": "Admin"
       },
       "facebook": {
@@ -3764,21 +3764,16 @@
         "totalVideoViews": 116914,
         "profileViews": 308,
         "followersEOM": 7593,
-        "totalEngagement": 548,
+        "totalEngagement": 2612,
         "jmlVideo": 9,
         "followersGained": 3,
-        "totalLikes": 528,
-        "totalComments": 7,
-        "totalShares": 13,
         "_fromWeekly": [
           "jmlVideo",
           "followersGained",
-          "totalLikes",
-          "totalComments",
-          "totalShares"
+          "totalEngagement"
         ],
         "_weeks": "4/4",
-        "erPct": 0.47
+        "erPct": 2.23
       },
       {
         "month": "2026-07",
@@ -3795,20 +3790,34 @@
           "jmlVideo",
           "totalLikes",
           "totalComments",
-          "totalShares"
+          "totalShares",
+          "totalEngagement"
         ],
         "_weeks": "5/5",
         "erPct": 1.93
       },
       {
         "month": "2026-12",
-        "jmlVideo": 1,
-        "followersEOM": 10139,
+        "jmlVideo": 18,
+        "followersEOM": 10135,
         "_fromWeekly": [
           "jmlVideo",
-          "followersEOM"
+          "followersEOM",
+          "totalVideoViews",
+          "followersGained",
+          "totalLikes",
+          "totalComments",
+          "totalShares",
+          "totalEngagement"
         ],
-        "_weeks": "1/5"
+        "_weeks": "2/5",
+        "totalVideoViews": 6947,
+        "followersGained": 2,
+        "totalLikes": 281,
+        "totalComments": 11,
+        "totalShares": 7,
+        "totalEngagement": 299,
+        "erPct": 4.3
       }
     ],
     "tiktok_w": [
@@ -3916,12 +3925,33 @@
       },
       {
         "week": "2026-W52",
-        "jmlVideo": 1,
-        "followersEOM": 10139,
+        "jmlVideo": 13,
+        "followersEOM": 10133,
         "_api": [
           "jmlVideo",
           "followersEOM"
         ]
+      },
+      {
+        "week": "2026-W53",
+        "jmlVideo": 5,
+        "followersEOM": 10135,
+        "totalVideoViews": 6947,
+        "totalLikes": 281,
+        "totalComments": 11,
+        "totalShares": 7,
+        "followersGained": 2,
+        "_api": [
+          "jmlVideo",
+          "followersEOM",
+          "totalVideoViews",
+          "totalLikes",
+          "totalComments",
+          "totalShares",
+          "followersGained"
+        ],
+        "totalEngagement": 299,
+        "erPct": 4.3
       }
     ],
     "facebook": [
