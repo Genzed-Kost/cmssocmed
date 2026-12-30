@@ -1,5 +1,13 @@
 [
   {
+    "id": "my9nfhld9mu1f",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "33 Official Facebook — dari API",
+    "timestamp": "2026-12-30T04:42:38.929Z"
+  },
+  {
     "id": "my9n8o8jx1dx1",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah Stock Contents",
     "target": "\"Stafsus Kemenag\" — Productive Hangout",
     "timestamp": "2026-11-24T07:57:21.252Z"
-  },
-  {
-    "id": "mwuc22mv5uz65",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "hapus Stock Contents",
-    "target": "\"Stafsus Kemensos\"",
-    "timestamp": "2026-11-24T06:48:02.263Z"
   }
 ]
