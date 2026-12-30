@@ -3246,7 +3246,7 @@
         "updatedBy": "Admin"
       },
       "tiktok": {
-        "updatedAt": "2026-12-30T04:43:22.754Z",
+        "updatedAt": "2026-12-30T04:53:25.905Z",
         "updatedBy": "Admin"
       },
       "facebook": {
@@ -3811,13 +3811,13 @@
           "totalEngagement"
         ],
         "_weeks": "2/5",
-        "totalVideoViews": 6947,
+        "totalVideoViews": 6966,
         "followersGained": 2,
         "totalLikes": 281,
         "totalComments": 11,
         "totalShares": 7,
         "totalEngagement": 299,
-        "erPct": 4.3
+        "erPct": 4.29
       }
     ],
     "tiktok_w": [
@@ -3936,7 +3936,7 @@
         "week": "2026-W53",
         "jmlVideo": 5,
         "followersEOM": 10135,
-        "totalVideoViews": 6947,
+        "totalVideoViews": 6966,
         "totalLikes": 281,
         "totalComments": 11,
         "totalShares": 7,
@@ -3951,7 +3951,7 @@
           "followersGained"
         ],
         "totalEngagement": 299,
-        "erPct": 4.3
+        "erPct": 4.29
       }
     ],
     "facebook": [
