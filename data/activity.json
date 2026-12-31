@@ -1,5 +1,13 @@
 [
   {
+    "id": "myazudiitahl5",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "ubah URL platform",
+    "target": "",
+    "timestamp": "2026-12-31T03:17:55.050Z"
+  },
+  {
     "id": "my9o3zxu7zvzk",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Hati-Hati! Banyak Rentenir Berbaju Koperasi\" menjadi Published",
     "timestamp": "2026-11-24T08:50:12.725Z"
-  },
-  {
-    "id": "mwuemi9kkbeez",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "jadwalkan tayang Stock Contents",
-    "target": "\"Stafsus Kemensos\" — Productive Hangout Sabtu, 12 Desember 2026",
-    "timestamp": "2026-11-24T07:59:54.872Z"
   }
 ]
