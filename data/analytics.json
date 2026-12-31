@@ -5023,7 +5023,7 @@
       },
       {
         "month": "2026-12",
-        "jmlVideo": 39,
+        "jmlVideo": 41,
         "totalViews": 358934,
         "uniqueViewers": 72711,
         "subsEOM": 74800,
@@ -5050,12 +5050,12 @@
           "avgViewsPerVideo"
         ],
         "_weeks": "5/5",
-        "avgViewsPerVideo": 9203
+        "avgViewsPerVideo": 8754
       }
     ],
     "_meta": {
       "youtube": {
-        "updatedAt": "2026-12-31T04:22:16.089Z",
+        "updatedAt": "2026-12-31T07:55:28.978Z",
         "updatedBy": "Admin"
       },
       "tiktok": {
@@ -5621,7 +5621,7 @@
           "totalShares",
           "subsGained"
         ],
-        "jmlVideo": 4,
+        "jmlVideo": 6,
         "totalViews": 14691,
         "watchHours": 366,
         "totalLikes": 62,
@@ -5629,7 +5629,8 @@
         "totalShares": 8,
         "subsGained": 2506,
         "totalEngagement": 78,
-        "erPct": 0.53
+        "erPct": 0.53,
+        "_run": 1
       }
     ],
     "facebook": []
