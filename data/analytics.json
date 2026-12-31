@@ -5022,16 +5022,16 @@
       {
         "month": "2026-12",
         "jmlVideo": 39,
-        "totalViews": 344247,
+        "totalViews": 358934,
         "uniqueViewers": 72711,
         "subsEOM": 74800,
-        "subsGained": 3675,
-        "totalLikes": 1045,
-        "totalComments": 206,
-        "totalShares": 368,
-        "totalEngagement": 1619,
+        "subsGained": 6181,
+        "totalLikes": 1107,
+        "totalComments": 214,
+        "totalShares": 376,
+        "totalEngagement": 1697,
         "erPct": 0.47,
-        "watchHours": 8109,
+        "watchHours": 8475,
         "impressions": 446649,
         "adImpressions": 55199,
         "peakViews": 74370,
@@ -5048,12 +5048,12 @@
           "avgViewsPerVideo"
         ],
         "_weeks": "5/5",
-        "avgViewsPerVideo": 8827
+        "avgViewsPerVideo": 9203
       }
     ],
     "_meta": {
       "youtube": {
-        "updatedAt": "2026-12-30T04:34:29.760Z",
+        "updatedAt": "2026-12-31T04:22:16.089Z",
         "updatedBy": "Admin"
       },
       "tiktok": {
@@ -5585,7 +5585,7 @@
       },
       {
         "week": "2026-W52",
-        "totalViews": 27987,
+        "totalViews": 27983,
         "watchHours": 845,
         "totalLikes": 167,
         "totalComments": 28,
@@ -5611,9 +5611,23 @@
         "subsEOM": 74800,
         "_api": [
           "subsEOM",
-          "jmlVideo"
+          "jmlVideo",
+          "totalViews",
+          "watchHours",
+          "totalLikes",
+          "totalComments",
+          "totalShares",
+          "subsGained"
         ],
-        "jmlVideo": 4
+        "jmlVideo": 4,
+        "totalViews": 14691,
+        "watchHours": 366,
+        "totalLikes": 62,
+        "totalComments": 8,
+        "totalShares": 8,
+        "subsGained": 2506,
+        "totalEngagement": 78,
+        "erPct": 0.53
       }
     ],
     "facebook": []
