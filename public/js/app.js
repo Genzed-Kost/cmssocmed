@@ -7207,6 +7207,43 @@ function fillYtSubs(rows, weeks, now) {
   const step = 10 ** Math.max(0, String(now).length - 3);
   cur.v.subsEOM = Math.min(Math.max(cur.v.subsEOM || 0, now), now + step - 1);
 }
+/* Jml Video YouTube dikunci ke jumlah video publik channel (videoCount API), supaya total di CMS selalu sama dengan channel.
+   Selisihnya masuk ke minggu "terbuka": minggu berjalan, minggu yang masih berjalan saat pembaruan terakhir (_run), dan minggu
+   sesudahnya yang belum terisi. Bila lebih dari satu, dibagi menurut hitungan unggahan (up). Isian manual tidak diubah.
+   Riwayat CMS jauh kurang dari channel → tidak bisa dikunci, minggu kosong diisi hitungan unggahan. */
+function fillYtVideos(acct, weeks, total) {
+  const A = state.analytics[acct], rows = A.youtube_w = A.youtube_w || [], months = A.youtube = A.youtube || [];
+  const cur = weeks[weeks.length - 1];
+  if (!total || !cur?.partial) return 0;
+  rollupWeekly(acct, 'youtube');
+  const num = x => +x || 0, wkOf = w => _ttWeek(w.mon).week, now = wkOf(cur), find = k => rows.find(r => r.week === k);
+  const filled = rows.filter(r => r.week < now && !_isEmptyVal(r.jmlVideo)).map(r => r.week).sort().pop() || '';
+  const open = weeks.filter(w => { const k = wkOf(w), r = find(k), m = months.find(x => x.month === weekMonthKey(k));
+    if (!_isEmptyVal(r?.jmlVideo) && !r._api?.includes('jmlVideo')) return false;                 // minggu diisi manual
+    if (m && !_isEmptyVal(m.jmlVideo) && !m._fromWeekly?.includes('jmlVideo')) return false;      // bulan diisi manual
+    return k === now || !!r?._run || (_isEmptyVal(r?.jmlVideo) && k > filled); });
+  if (!open.length) return 0;
+  const had = open.reduce((s, w) => s + num(find(wkOf(w))?.jmlVideo), 0), up = open.reduce((s, w) => s + num(w.up), 0);
+  const left = total - (months.reduce((s, m) => s + num(m.jmlVideo), 0) - had);
+  let share;
+  if (left > up * 2 + 20) share = open.map(w => num(find(wkOf(w))?.jmlVideo) || num(w.up));
+  else {
+    const weight = up ? open.map(w => num(w.up)) : open.map(() => 1), sum = weight.reduce((a, b) => a + b, 0), all = Math.max(0, left);
+    share = weight.map(x => Math.floor(all * x / sum));
+    share[share.length - 1] += all - share.reduce((a, b) => a + b, 0);
+  }
+  let n = 0;
+  rows.forEach(r => { if (r.week !== now) delete r._run; });
+  open.forEach((w, i) => {
+    let r = find(wkOf(w));
+    if (!r) { if (!share[i]) return; rows.push(r = { week: wkOf(w) }); }
+    if (num(r.jmlVideo) !== share[i]) { r.jmlVideo = share[i]; n++; }
+    r._api = [...new Set([...(r._api || []), 'jmlVideo'])];
+    if (r.week === now) r._run = 1;
+  });
+  rows.sort((a, b) => (a.week || '').localeCompare(b.week || ''));
+  return n;
+}
 async function syncYt() {
   if (!statEditGuard() || state._ytBusy) return;
   const acct = state.statActiveAcct, label = t => { state._ytBusy = t; renderYtBar(); };
@@ -7217,7 +7254,7 @@ async function syncYt() {
     const A = (state.analytics = state.analytics || {})[acct] = state.analytics[acct] || {};
     const rows = A.youtube_w = A.youtube_w || [], cmp = metaCompare(rows, j.weeks, 'youtube');
     fillYtSubs(rows, j.weeks, j.subs);
-    const n = mergeTiktokWeeks(rows, prepMetaWeeks(rows, j.weeks, 'youtube'));
+    const n = mergeTiktokWeeks(rows, prepMetaWeeks(rows, j.weeks, 'youtube')) + fillYtVideos(acct, j.weeks, j.videos);
     if (n) {
       rollupWeekly(acct, 'youtube'); applyAutoER(acct, 'youtube'); _setAnalyticsMeta(state.analytics, acct, 'youtube');
       state.shas.analytics = await window.db.writeData('analytics', state.analytics, `Statistik mingguan: ${getAcctName(acct)} YouTube (API)`);

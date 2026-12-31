@@ -114,12 +114,12 @@ const isoDur = s => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)
 /* ── Statistik mingguan ── */
 async function weeks(env, acct, from, n) {
   const row = await rowOf(env, acct), token = await accessToken(env, row), start = Date.parse(from + 'T00:00:00Z');
-  const [days, ups, subs] = await Promise.all([
+  const [days, ups, stats] = await Promise.all([
     report(token, { startDate: from, endDate: ymd(Date.now()), dimensions: 'day', sort: 'day',
       metrics: 'views,estimatedMinutesWatched,likes,comments,shares,subscribersGained,subscribersLost' }),
     publicDays(token, row.channel, from).catch(e => { if (e.limited) throw e; return null; }),
-    // Jumlah subscriber saat ini, dibulatkan YouTube ke 3 angka penting (151.100 → 151.000)
-    api(token, `${DATA}/channels`, { part: 'statistics', mine: 'true' }).then(j => +j.items?.[0]?.statistics?.subscriberCount || null).catch(() => null),
+    // videoCount = jumlah video publik channel (pasti). Jumlah subscriber saat ini, dibulatkan YouTube ke 3 angka penting (151.100 → 151.000)
+    api(token, `${DATA}/channels`, { part: 'statistics', mine: 'true' }).then(j => j.items?.[0]?.statistics || {}).catch(() => ({})),
   ]);
   const by = Object.fromEntries(days.map(d => [d.day, d])), last = days.at(-1)?.day || '', today = ymd(Date.now() - 8 * 36e5), out = [];
   for (let i = 0; i < n && start + i * 7 * DAY <= Date.now(); i++) {
@@ -130,10 +130,11 @@ async function weeks(env, acct, from, n) {
       Object.assign(v, { totalViews: sum('views'), watchHours: Math.round(sum('estimatedMinutesWatched') / 60), totalLikes: sum('likes'),
         totalComments: sum('comments'), totalShares: sum('shares'), subsGained: sum('subscribersGained') - sum('subscribersLost') });
     }
-    if (ups && (ready || partial)) v.jmlVideo = ups.filter(d => d >= list[0] && d <= list[6]).length;
-    out.push({ mon: list[0], partial, waiting: !ready && !partial, v });
+    // Hitungan per minggu dari daftar unggahan bisa meleset → hanya jadi pembagi antar minggu (fillYtVideos), jumlahnya dari videoCount
+    const up = ups ? ups.filter(d => d >= list[0] && d <= list[6]).length : null;
+    out.push({ mon: list[0], partial, waiting: !ready && !partial, up, v });
   }
-  return { title: row.title, last, subs, weeks: out };
+  return { title: row.title, last, subs: +stats.subscriberCount || null, videos: +stats.videoCount || null, weeks: out };
 }
 
 /* ── Retensi: panggilan pertama membaca daftar video, lalu tiap panggilan memproses PER_CALL video ── */

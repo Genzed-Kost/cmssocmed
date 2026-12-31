@@ -7,8 +7,14 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.8.8',
+  version: '2.8.9',
   changelog: [
+    {
+      version: '2.8.9', date: '2026-12-31',
+      items: [
+        '▶️ YouTube: jumlah video dari API kini dikunci ke jumlah video publik channel, sehingga totalnya sama dengan YouTube',
+      ],
+    },
     {
       version: '2.8.8', date: '2026-12-31',
       items: [
