@@ -1,5 +1,13 @@
 [
   {
+    "id": "myb9rei1bu54s",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Jaga Asa YouTube — dari API",
+    "timestamp": "2026-12-31T07:55:32.521Z"
+  },
+  {
     "id": "myb9pr3d6fccq",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah Stock Contents",
     "target": "\"Sandwich Generation - Dr. Moh. Faiz Maulana, M.Si.\" — Konsultasi Hukum Keluarga",
     "timestamp": "2026-11-25T05:33:57.864Z"
-  },
-  {
-    "id": "mwvou6zsdzdgk",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "login",
-    "target": "masuk ke sistem sebagai Admin",
-    "timestamp": "2026-11-25T05:33:35.848Z"
   }
 ]
