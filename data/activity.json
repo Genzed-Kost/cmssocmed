@@ -1,5 +1,13 @@
 [
   {
+    "id": "myb1bbubhh159",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "login",
+    "target": "masuk ke sistem sebagai Admin",
+    "timestamp": "2026-12-31T03:59:05.651Z"
+  },
+  {
     "id": "myb17bn62yzcm",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "generate caption AI",
     "target": "\"Kemiskinan Ekstrem Turun dari 3 Juta Jadi 1,8 Juta Jiwa!\" — INSTAGRAM, TIKTOK",
     "timestamp": "2026-11-24T12:58:27.987Z"
-  },
-  {
-    "id": "mwuj0hk2k0xos",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "Tautkan link YouTube otomatis",
-    "target": "\"Podcast Menko PM (Cak Imin)\"",
-    "timestamp": "2026-11-24T10:02:45.602Z"
   }
 ]
