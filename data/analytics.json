@@ -699,7 +699,7 @@
       },
       {
         "month": "2026-12",
-        "followersEOM": 44135,
+        "followersEOM": 44181,
         "_fromWeekly": [
           "followersEOM",
           "totalVideoViews",
@@ -710,14 +710,14 @@
           "totalEngagement"
         ],
         "_weeks": "5/5",
-        "jmlVideo": 164,
-        "totalVideoViews": 618254,
-        "followersGained": 497,
-        "totalLikes": 28243,
-        "totalComments": 1739,
-        "totalShares": 1496,
-        "totalEngagement": 31478,
-        "erPct": 5.09
+        "jmlVideo": 170,
+        "totalVideoViews": 654471,
+        "followersGained": 543,
+        "totalLikes": 30545,
+        "totalComments": 1807,
+        "totalShares": 1546,
+        "totalEngagement": 33898,
+        "erPct": 5.18
       }
     ],
     "facebook": [
@@ -1364,7 +1364,7 @@
         "updatedBy": "Admin"
       },
       "tiktok": {
-        "updatedAt": "2026-12-30T05:01:40.151Z",
+        "updatedAt": "2026-12-31T03:55:55.998Z",
         "updatedBy": "Admin"
       }
     },
@@ -3054,13 +3054,13 @@
       },
       {
         "week": "2026-W53",
-        "jmlVideo": 14,
-        "followersEOM": 44135,
-        "totalVideoViews": 75898,
-        "totalLikes": 4525,
-        "totalComments": 210,
-        "totalShares": 175,
-        "followersGained": 126,
+        "jmlVideo": 20,
+        "followersEOM": 44181,
+        "totalVideoViews": 112115,
+        "totalLikes": 6827,
+        "totalComments": 278,
+        "totalShares": 225,
+        "followersGained": 172,
         "_api": [
           "jmlVideo",
           "followersEOM",
@@ -3070,8 +3070,8 @@
           "totalShares",
           "followersGained"
         ],
-        "totalEngagement": 4910,
-        "erPct": 6.47
+        "totalEngagement": 7330,
+        "erPct": 6.54
       }
     ]
   },
@@ -5068,7 +5068,8 @@
         "followersEOM": 15114,
         "totalViews": 329428,
         "followersGained": 394,
-        "totalEngagement": 24623
+        "totalEngagement": 24623,
+        "erPct": 7.47
       }
     ],
     "youtube_w": [
@@ -5611,7 +5612,8 @@
         "jmlPost": 60,
         "totalViews": 25791,
         "followersGained": 35,
-        "totalEngagement": 1442
+        "totalEngagement": 1442,
+        "erPct": 5.59
       }
     ],
     "_meta": {
@@ -5619,7 +5621,10 @@
         "updatedAt": "2026-08-03T03:50:42.567Z",
         "updatedBy": "Admin"
       }
-    }
+    },
+    "youtube": [],
+    "tiktok": [],
+    "facebook": []
   },
   "republik-receh": {
     "instagram": [
@@ -5629,7 +5634,8 @@
         "jmlPost": 36,
         "totalViews": 11689,
         "followersGained": 24,
-        "totalEngagement": 419
+        "totalEngagement": 419,
+        "erPct": 3.58
       }
     ],
     "_meta": {
@@ -5663,7 +5669,8 @@
           "followersEOM"
         ]
       }
-    ]
+    ],
+    "youtube": []
   },
   "jejak-data": {
     "instagram": [
