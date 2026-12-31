@@ -1,5 +1,13 @@
 [
   {
+    "id": "myb9pr3d6fccq",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan YouTube — dari API",
+    "timestamp": "2026-12-31T07:54:15.529Z"
+  },
+  {
     "id": "myb256nwkooq3",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Admin",
     "timestamp": "2026-11-25T05:33:35.848Z"
-  },
-  {
-    "id": "mwvou01yht5qn",
-    "user": "Umar",
-    "role": "Publisher",
-    "action": "logout",
-    "target": "keluar dari sistem",
-    "timestamp": "2026-11-25T05:33:26.854Z"
   }
 ]
