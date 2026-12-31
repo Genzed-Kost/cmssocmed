@@ -1,5 +1,13 @@
 [
   {
+    "id": "myb24q7avfit9",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "Update Top Content",
+    "target": "Penjaga Harapan — youtube — Des 2026",
+    "timestamp": "2026-12-31T04:21:57.286Z"
+  },
+  {
     "id": "myb24n1hesrt3",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "login",
     "target": "masuk ke sistem sebagai Publisher",
     "timestamp": "2026-11-25T05:32:22.765Z"
-  },
-  {
-    "id": "mwvk71w2z2etc",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"Kemiskinan Ekstrem Turun dari 3 Juta Jadi 1,8 Juta Jiwa!\" menjadi Published",
-    "timestamp": "2026-11-25T03:23:37.682Z"
   }
 ]
