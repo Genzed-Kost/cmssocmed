@@ -357,19 +357,19 @@
       {
         "month": "2026-12",
         "jmlVideo": 287,
-        "totalViews": 2786752,
+        "totalViews": 2889612,
         "uniqueViewers": 466201,
         "subsEOM": 151119,
-        "subsGained": 21368,
-        "totalLikes": 30041,
-        "totalComments": 1159,
-        "totalShares": 1156,
-        "totalEngagement": 32356,
-        "watchHours": 51858,
+        "subsGained": 22946,
+        "totalLikes": 30190,
+        "totalComments": 1175,
+        "totalShares": 1216,
+        "totalEngagement": 32581,
+        "watchHours": 59181,
         "impressions": 195389,
         "adImpressions": 37076,
         "peakViews": 410311,
-        "erPct": 1.16,
+        "erPct": 1.13,
         "_fromWeekly": [
           "jmlVideo",
           "totalViews",
@@ -388,7 +388,7 @@
         ],
         "_weeks": "5/5",
         "jmlPostingan": 33,
-        "avgViewsPerVideo": 9710
+        "avgViewsPerVideo": 10068
       }
     ],
     "tiktok": [
@@ -1360,7 +1360,7 @@
         "updatedBy": "Admin"
       },
       "youtube": {
-        "updatedAt": "2026-12-30T04:32:54.081Z",
+        "updatedAt": "2026-12-31T04:20:17.758Z",
         "updatedBy": "Admin"
       },
       "tiktok": {
@@ -2593,8 +2593,8 @@
       },
       {
         "week": "2026-W52",
-        "totalViews": 722363,
-        "watchHours": 34996,
+        "totalViews": 721844,
+        "watchHours": 34902,
         "totalLikes": 11910,
         "totalComments": 221,
         "totalShares": 475,
@@ -2619,8 +2619,22 @@
         "subsEOM": 151119,
         "jmlVideo": 32,
         "_api": [
-          "jmlVideo"
-        ]
+          "jmlVideo",
+          "totalViews",
+          "watchHours",
+          "totalLikes",
+          "totalComments",
+          "totalShares",
+          "subsGained"
+        ],
+        "totalViews": 103379,
+        "watchHours": 7417,
+        "totalLikes": 149,
+        "totalComments": 16,
+        "totalShares": 60,
+        "subsGained": 1578,
+        "totalEngagement": 225,
+        "erPct": 0.22
       }
     ],
     "tiktok_w": [
