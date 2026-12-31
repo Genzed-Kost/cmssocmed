@@ -1,5 +1,13 @@
 [
   {
+    "id": "myb17bn62yzcm",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Penjaga Harapan TikTok — dari API",
+    "timestamp": "2026-12-31T03:55:58.770Z"
+  },
+  {
     "id": "myazuuw7j4dr2",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "Tautkan link YouTube otomatis",
     "target": "\"Podcast Menko PM (Cak Imin)\"",
     "timestamp": "2026-11-24T10:02:45.602Z"
-  },
-  {
-    "id": "mwuj07bz76761",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"Kompromi Politik Dibutuhkan untuk Menjalankan Agenda Negara\" menjadi Published",
-    "timestamp": "2026-11-24T10:02:32.351Z"
   }
 ]
