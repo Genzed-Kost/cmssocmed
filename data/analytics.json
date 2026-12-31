@@ -5725,11 +5725,118 @@
       "instagram": {
         "updatedAt": "2026-12-31T06:23:33.166Z",
         "updatedBy": "Admin"
+      },
+      "facebook": {
+        "updatedAt": "2026-12-31T07:29:52.124Z",
+        "updatedBy": "Admin"
       }
     },
     "youtube": [],
     "tiktok": [],
-    "facebook": [],
+    "facebook": [
+      {
+        "month": "2026-07",
+        "totalViews": 7444,
+        "totalReactions": 36,
+        "totalComments": 4,
+        "totalShares": 3,
+        "totalEngagement": 43,
+        "profileVisits": 18,
+        "followersGained": 20,
+        "pageFollowers": 42,
+        "_fromWeekly": [
+          "pageFollowers"
+        ],
+        "_weeks": "4/5",
+        "erPct": 0.58
+      },
+      {
+        "month": "2026-08",
+        "totalViews": 15575,
+        "totalReactions": 99,
+        "totalComments": 4,
+        "totalShares": 4,
+        "totalEngagement": 107,
+        "profileVisits": 19,
+        "followersGained": 9,
+        "pageFollowers": 49,
+        "_fromWeekly": [
+          "pageFollowers"
+        ],
+        "_weeks": "4/4",
+        "erPct": 0.69
+      },
+      {
+        "month": "2026-09",
+        "totalViews": 11655,
+        "totalReactions": 149,
+        "totalComments": 19,
+        "totalShares": 5,
+        "totalEngagement": 173,
+        "profileVisits": 57,
+        "followersGained": 5,
+        "pageFollowers": 56,
+        "_fromWeekly": [
+          "pageFollowers"
+        ],
+        "_weeks": "4/4",
+        "erPct": 1.48
+      },
+      {
+        "month": "2026-10",
+        "totalViews": 145614,
+        "totalReactions": 5804,
+        "totalComments": 540,
+        "totalShares": 694,
+        "totalEngagement": 7038,
+        "profileVisits": 357,
+        "followersGained": 386,
+        "pageFollowers": 430,
+        "_fromWeekly": [
+          "pageFollowers"
+        ],
+        "_weeks": "5/5",
+        "erPct": 4.83
+      },
+      {
+        "month": "2026-11",
+        "totalViews": 192280,
+        "totalReactions": 9005,
+        "totalComments": 751,
+        "totalShares": 570,
+        "totalEngagement": 10326,
+        "profileVisits": 549,
+        "followersGained": 948,
+        "pageFollowers": 1356,
+        "_fromWeekly": [
+          "pageFollowers"
+        ],
+        "_weeks": "4/4",
+        "erPct": 5.37
+      },
+      {
+        "month": "2026-12",
+        "totalViews": 42223,
+        "totalReactions": 2303,
+        "totalComments": 138,
+        "totalShares": 112,
+        "totalEngagement": 2553,
+        "profileVisits": 104,
+        "followersGained": 274,
+        "pageFollowers": 1616,
+        "erPct": 6.05,
+        "_fromWeekly": [
+          "totalViews",
+          "followersGained",
+          "totalEngagement",
+          "totalReactions",
+          "totalComments",
+          "totalShares",
+          "pageFollowers"
+        ],
+        "_weeks": "5/5"
+      }
+    ],
     "instagram_w": [
       {
         "week": "2026-W28",
@@ -5991,6 +6098,320 @@
         "followersGained": 2,
         "followersEOM": 2538,
         "erPct": 4.15
+      }
+    ],
+    "facebook_w": [
+      {
+        "week": "2026-W28",
+        "totalViews": 2672,
+        "totalReactions": 13,
+        "totalComments": 3,
+        "totalShares": 0,
+        "profileVisits": 13,
+        "pageFollowers": 42,
+        "followersGained": 20,
+        "totalEngagement": 16,
+        "erPct": 0.6
+      },
+      {
+        "week": "2026-W29",
+        "totalViews": 2381,
+        "totalReactions": 10,
+        "totalComments": 0,
+        "totalShares": 1,
+        "profileVisits": 4,
+        "pageFollowers": 42,
+        "followersGained": 0,
+        "totalEngagement": 11,
+        "erPct": 0.46
+      },
+      {
+        "week": "2026-W30",
+        "totalViews": 1057,
+        "totalReactions": 8,
+        "totalComments": 0,
+        "totalShares": 2,
+        "profileVisits": 0,
+        "pageFollowers": 42,
+        "followersGained": 0,
+        "totalEngagement": 10,
+        "erPct": 0.95
+      },
+      {
+        "week": "2026-W31",
+        "totalViews": 1582,
+        "totalReactions": 15,
+        "totalComments": 1,
+        "totalShares": 0,
+        "profileVisits": 5,
+        "pageFollowers": 42,
+        "followersGained": 0,
+        "totalEngagement": 16,
+        "erPct": 1.01
+      },
+      {
+        "week": "2026-W32",
+        "totalViews": 1599,
+        "totalReactions": 1,
+        "totalComments": 0,
+        "totalShares": 1,
+        "profileVisits": 0,
+        "pageFollowers": 43,
+        "followersGained": 1,
+        "totalEngagement": 2,
+        "erPct": 0.13
+      },
+      {
+        "week": "2026-W33",
+        "totalViews": 2123,
+        "totalReactions": 6,
+        "totalComments": 0,
+        "totalShares": 0,
+        "profileVisits": 6,
+        "pageFollowers": 44,
+        "followersGained": 1,
+        "totalEngagement": 6,
+        "erPct": 0.28
+      },
+      {
+        "week": "2026-W34",
+        "totalViews": 4627,
+        "totalReactions": 20,
+        "totalComments": 1,
+        "totalShares": 0,
+        "profileVisits": 7,
+        "pageFollowers": 45,
+        "followersGained": 1,
+        "totalEngagement": 21,
+        "erPct": 0.45
+      },
+      {
+        "week": "2026-W35",
+        "totalViews": 4814,
+        "totalReactions": 31,
+        "totalComments": 0,
+        "totalShares": 3,
+        "profileVisits": 0,
+        "pageFollowers": 49,
+        "followersGained": 4,
+        "totalEngagement": 34,
+        "erPct": 0.71
+      },
+      {
+        "week": "2026-W36",
+        "totalViews": 4194,
+        "totalReactions": 43,
+        "totalComments": 4,
+        "totalShares": 0,
+        "profileVisits": 6,
+        "pageFollowers": 51,
+        "followersGained": 2,
+        "totalEngagement": 47,
+        "erPct": 1.12
+      },
+      {
+        "week": "2026-W37",
+        "totalViews": 3583,
+        "totalReactions": 68,
+        "totalComments": 15,
+        "totalShares": 1,
+        "profileVisits": 10,
+        "pageFollowers": 52,
+        "followersGained": 1,
+        "totalEngagement": 84,
+        "erPct": 2.34
+      },
+      {
+        "week": "2026-W38",
+        "totalViews": 2486,
+        "totalReactions": 35,
+        "totalComments": 3,
+        "totalShares": 3,
+        "profileVisits": 37,
+        "pageFollowers": 56,
+        "followersGained": 4,
+        "totalEngagement": 41,
+        "erPct": 1.65
+      },
+      {
+        "week": "2026-W39",
+        "totalViews": 2571,
+        "totalReactions": 24,
+        "totalComments": 0,
+        "totalShares": 1,
+        "profileVisits": 4,
+        "pageFollowers": 56,
+        "followersGained": 0,
+        "totalEngagement": 25,
+        "erPct": 0.97
+      },
+      {
+        "week": "2026-W40",
+        "totalViews": 1399,
+        "totalReactions": 12,
+        "totalComments": 0,
+        "totalShares": 0,
+        "profileVisits": 2,
+        "pageFollowers": 56,
+        "followersGained": 0,
+        "totalEngagement": 12,
+        "erPct": 0.86
+      },
+      {
+        "week": "2026-W41",
+        "totalViews": 939,
+        "totalReactions": 3,
+        "totalComments": 0,
+        "totalShares": 0,
+        "profileVisits": 0,
+        "pageFollowers": 56,
+        "followersGained": 0,
+        "totalEngagement": 3,
+        "erPct": 0.32
+      },
+      {
+        "week": "2026-W42",
+        "totalViews": 4368,
+        "totalReactions": 16,
+        "totalComments": 1,
+        "totalShares": 0,
+        "profileVisits": 4,
+        "pageFollowers": 59,
+        "followersGained": 3,
+        "totalEngagement": 17,
+        "erPct": 0.39
+      },
+      {
+        "week": "2026-W43",
+        "totalViews": 3329,
+        "totalReactions": 25,
+        "totalComments": 0,
+        "totalShares": 0,
+        "profileVisits": 10,
+        "pageFollowers": 60,
+        "followersGained": 1,
+        "totalEngagement": 25,
+        "erPct": 0.75
+      },
+      {
+        "week": "2026-W44",
+        "totalViews": 137110,
+        "totalReactions": 5787,
+        "totalComments": 540,
+        "totalShares": 700,
+        "profileVisits": 346,
+        "pageFollowers": 430,
+        "followersGained": 383,
+        "totalEngagement": 7027,
+        "erPct": 5.13
+      },
+      {
+        "week": "2026-W45",
+        "totalViews": 7505,
+        "totalReactions": 289,
+        "totalComments": 11,
+        "totalShares": 78,
+        "profileVisits": 30,
+        "pageFollowers": 448,
+        "followersGained": 18,
+        "totalEngagement": 378,
+        "erPct": 5.04
+      },
+      {
+        "week": "2026-W46",
+        "totalViews": 146691,
+        "totalReactions": 6603,
+        "totalComments": 618,
+        "totalShares": 364,
+        "profileVisits": 422,
+        "pageFollowers": 1138,
+        "followersGained": 700,
+        "totalEngagement": 7585,
+        "erPct": 5.17
+      },
+      {
+        "week": "2026-W47",
+        "totalViews": 17216,
+        "totalReactions": 982,
+        "totalComments": 65,
+        "totalShares": 63,
+        "profileVisits": 45,
+        "pageFollowers": 1237,
+        "followersGained": 107,
+        "totalEngagement": 1110,
+        "erPct": 6.45
+      },
+      {
+        "week": "2026-W48",
+        "totalViews": 19599,
+        "totalReactions": 1046,
+        "totalComments": 54,
+        "totalShares": 56,
+        "profileVisits": 47,
+        "pageFollowers": 1356,
+        "followersGained": 120,
+        "totalEngagement": 1156,
+        "erPct": 5.9
+      },
+      {
+        "week": "2026-W49",
+        "totalViews": 16152,
+        "totalReactions": 1022,
+        "totalComments": 71,
+        "totalShares": 37,
+        "profileVisits": 40,
+        "pageFollowers": 1466,
+        "followersGained": 114,
+        "totalEngagement": 1130,
+        "erPct": 7
+      },
+      {
+        "week": "2026-W50",
+        "totalViews": 16345,
+        "totalReactions": 930,
+        "totalComments": 52,
+        "totalShares": 58,
+        "profileVisits": 50,
+        "pageFollowers": 1582,
+        "followersGained": 118,
+        "totalEngagement": 1040,
+        "erPct": 6.36
+      },
+      {
+        "week": "2026-W51",
+        "totalViews": 7024,
+        "totalReactions": 311,
+        "totalComments": 15,
+        "totalShares": 17,
+        "profileVisits": 12,
+        "pageFollowers": 1613,
+        "followersGained": 36,
+        "totalEngagement": 343,
+        "erPct": 4.88
+      },
+      {
+        "week": "2026-W52",
+        "totalViews": 2021,
+        "totalReactions": 26,
+        "totalComments": 0,
+        "totalShares": 0,
+        "profileVisits": 2,
+        "pageFollowers": 1614,
+        "followersGained": 4,
+        "totalEngagement": 26,
+        "erPct": 1.29
+      },
+      {
+        "week": "2026-W53",
+        "totalViews": 681,
+        "totalReactions": 14,
+        "totalComments": 0,
+        "totalShares": 0,
+        "profileVisits": 2,
+        "pageFollowers": 1616,
+        "followersGained": 2,
+        "totalEngagement": 14,
+        "erPct": 2.06
       }
     ]
   },
