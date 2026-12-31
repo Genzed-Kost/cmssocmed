@@ -5063,7 +5063,7 @@
         "updatedBy": "Admin"
       },
       "instagram": {
-        "updatedAt": "2026-08-03T09:42:30.641Z",
+        "updatedAt": "2026-12-31T08:52:46.284Z",
         "updatedBy": "Admin"
       }
     },
@@ -5236,12 +5236,136 @@
     ],
     "instagram": [
       {
+        "month": "2026-01",
+        "followersEOM": 11752,
+        "jmlPost": 1,
+        "totalViews": 4083,
+        "totalEngagement": 187,
+        "profileVisits": 84,
+        "followersGained": 178,
+        "erPct": 4.58
+      },
+      {
+        "month": "2026-02",
+        "followersEOM": 11394,
+        "jmlPost": 1,
+        "totalViews": 3184,
+        "totalEngagement": 124,
+        "profileVisits": 51,
+        "followersGained": 111,
+        "erPct": 3.89
+      },
+      {
+        "month": "2026-03",
+        "followersEOM": 10990,
+        "jmlPost": 0,
+        "totalViews": 567,
+        "totalEngagement": 7,
+        "profileVisits": 19,
+        "followersGained": 89,
+        "erPct": 1.23
+      },
+      {
+        "month": "2026-04",
+        "followersEOM": 10665,
+        "jmlPost": 15,
+        "totalViews": 37520,
+        "totalEngagement": 1637,
+        "profileVisits": 285,
+        "followersGained": 133,
+        "erPct": 4.36
+      },
+      {
+        "month": "2026-05",
+        "followersEOM": 13389,
+        "jmlPost": 19,
+        "totalViews": 991569,
+        "totalEngagement": 73981,
+        "profileVisits": 5882,
+        "followersGained": 3122,
+        "erPct": 7.46
+      },
+      {
+        "month": "2026-06",
+        "followersEOM": 14648,
+        "jmlPost": 22,
+        "totalViews": 439008,
+        "totalEngagement": 36233,
+        "profileVisits": 2147,
+        "followersGained": 1867,
+        "erPct": 8.25
+      },
+      {
         "month": "2026-07",
         "followersEOM": 15114,
-        "totalViews": 329428,
+        "totalViews": 398983,
         "followersGained": 394,
         "totalEngagement": 24623,
-        "erPct": 7.47
+        "erPct": 6.17,
+        "totalReach": 196800,
+        "profileVisits": 1178,
+        "jmlPost": 33
+      },
+      {
+        "month": "2026-08",
+        "followersEOM": 15629,
+        "jmlPost": 44,
+        "totalViews": 324935,
+        "totalReach": 169400,
+        "totalEngagement": 16801,
+        "profileVisits": 992,
+        "followersGained": 745,
+        "erPct": 5.17
+      },
+      {
+        "month": "2026-09",
+        "followersEOM": 15196,
+        "jmlPost": 44,
+        "totalViews": 110937,
+        "totalReach": 61700,
+        "totalEngagement": 4630,
+        "profileVisits": 300,
+        "followersGained": 216,
+        "erPct": 4.17
+      },
+      {
+        "month": "2026-10",
+        "followersEOM": 15322,
+        "jmlPost": 47,
+        "totalViews": 597290,
+        "totalReach": 413000,
+        "totalEngagement": 37637,
+        "profileVisits": 1192,
+        "followersGained": 1329,
+        "erPct": 6.3
+      },
+      {
+        "month": "2026-11",
+        "followersEOM": 16657,
+        "jmlPost": 46,
+        "totalViews": 662423,
+        "totalReach": 385700,
+        "totalEngagement": 36714,
+        "profileVisits": 3142,
+        "followersGained": 1714,
+        "erPct": 5.54
+      },
+      {
+        "month": "2026-12",
+        "followersEOM": 16776,
+        "jmlPost": 51,
+        "totalViews": 308880,
+        "totalReach": 129900,
+        "totalEngagement": 10724,
+        "profileVisits": 797,
+        "followersGained": 451,
+        "erPct": 3.47,
+        "_fromWeekly": [
+          "totalViews",
+          "followersGained",
+          "totalEngagement"
+        ],
+        "_weeks": "5/5"
       }
     ],
     "youtube_w": [
@@ -6479,6 +6603,565 @@
         "totalShares": 131,
         "totalEngagement": 2409,
         "erPct": 3.06
+      }
+    ],
+    "instagram_w": [
+      {
+        "week": "2026-W01",
+        "followersEOM": 12136,
+        "jmlPost": 0,
+        "totalViews": 174,
+        "totalEngagement": 2,
+        "profileVisits": 6,
+        "followersGained": 31,
+        "erPct": 1.15
+      },
+      {
+        "week": "2026-W02",
+        "followersEOM": 11997,
+        "jmlPost": 0,
+        "totalViews": 872,
+        "totalEngagement": 73,
+        "profileVisits": 22,
+        "followersGained": 58,
+        "erPct": 8.37
+      },
+      {
+        "week": "2026-W03",
+        "followersEOM": 11917,
+        "jmlPost": 1,
+        "totalViews": 2504,
+        "totalEngagement": 94,
+        "profileVisits": 29,
+        "followersGained": 33,
+        "erPct": 3.75
+      },
+      {
+        "week": "2026-W04",
+        "followersEOM": 11831,
+        "jmlPost": 0,
+        "totalViews": 155,
+        "totalEngagement": 5,
+        "profileVisits": 13,
+        "followersGained": 29,
+        "erPct": 3.23
+      },
+      {
+        "week": "2026-W05",
+        "followersEOM": 11745,
+        "jmlPost": 0,
+        "totalViews": 426,
+        "totalEngagement": 13,
+        "profileVisits": 17,
+        "followersGained": 32,
+        "erPct": 3.05
+      },
+      {
+        "week": "2026-W06",
+        "followersEOM": 11664,
+        "jmlPost": 1,
+        "totalViews": 2134,
+        "totalEngagement": 97,
+        "profileVisits": 11,
+        "followersGained": 44,
+        "erPct": 4.55
+      },
+      {
+        "week": "2026-W07",
+        "followersEOM": 11607,
+        "jmlPost": 0,
+        "totalViews": 495,
+        "totalEngagement": 14,
+        "profileVisits": 17,
+        "followersGained": 16,
+        "erPct": 2.83
+      },
+      {
+        "week": "2026-W08",
+        "followersEOM": 11577,
+        "jmlPost": 0,
+        "totalViews": 268,
+        "totalEngagement": 6,
+        "profileVisits": 8,
+        "followersGained": 18,
+        "erPct": 2.24
+      },
+      {
+        "week": "2026-W09",
+        "followersEOM": 11373,
+        "jmlPost": 0,
+        "totalViews": 252,
+        "totalEngagement": 7,
+        "profileVisits": 13,
+        "followersGained": 35,
+        "erPct": 2.78
+      },
+      {
+        "week": "2026-W10",
+        "followersEOM": 11321,
+        "jmlPost": 0,
+        "totalViews": 186,
+        "totalEngagement": 0,
+        "profileVisits": 5,
+        "followersGained": 36
+      },
+      {
+        "week": "2026-W11",
+        "followersEOM": 11180,
+        "jmlPost": 0,
+        "totalViews": 105,
+        "totalEngagement": 3,
+        "profileVisits": 3,
+        "followersGained": 16,
+        "erPct": 2.86
+      },
+      {
+        "week": "2026-W12",
+        "followersEOM": 11082,
+        "jmlPost": 0,
+        "totalViews": 69,
+        "totalEngagement": 3,
+        "profileVisits": 4,
+        "followersGained": 13,
+        "erPct": 4.35
+      },
+      {
+        "week": "2026-W13",
+        "followersEOM": 11019,
+        "jmlPost": 0,
+        "totalViews": 156,
+        "totalEngagement": 1,
+        "profileVisits": 5,
+        "followersGained": 13,
+        "erPct": 0.64
+      },
+      {
+        "week": "2026-W14",
+        "followersEOM": 10957,
+        "jmlPost": 0,
+        "totalViews": 611,
+        "totalEngagement": 32,
+        "profileVisits": 17,
+        "followersGained": 18,
+        "erPct": 5.24
+      },
+      {
+        "week": "2026-W15",
+        "followersEOM": 10895,
+        "jmlPost": 5,
+        "totalViews": 9206,
+        "totalEngagement": 390,
+        "profileVisits": 79,
+        "followersGained": 34,
+        "erPct": 4.24
+      },
+      {
+        "week": "2026-W16",
+        "followersEOM": 10825,
+        "jmlPost": 5,
+        "totalViews": 3794,
+        "totalEngagement": 232,
+        "profileVisits": 43,
+        "followersGained": 24,
+        "erPct": 6.11
+      },
+      {
+        "week": "2026-W17",
+        "followersEOM": 10719,
+        "jmlPost": 5,
+        "totalViews": 21337,
+        "totalEngagement": 895,
+        "profileVisits": 125,
+        "followersGained": 38,
+        "erPct": 4.19
+      },
+      {
+        "week": "2026-W18",
+        "followersEOM": 10597,
+        "jmlPost": 0,
+        "totalViews": 4274,
+        "totalEngagement": 136,
+        "profileVisits": 32,
+        "followersGained": 28,
+        "erPct": 3.18
+      },
+      {
+        "week": "2026-W19",
+        "followersEOM": 10663,
+        "jmlPost": 4,
+        "totalViews": 46008,
+        "totalEngagement": 2618,
+        "profileVisits": 230,
+        "followersGained": 162,
+        "erPct": 5.69
+      },
+      {
+        "week": "2026-W20",
+        "followersEOM": 10824,
+        "jmlPost": 5,
+        "totalViews": 46578,
+        "totalEngagement": 3874,
+        "profileVisits": 239,
+        "followersGained": 260,
+        "erPct": 8.32
+      },
+      {
+        "week": "2026-W21",
+        "followersEOM": 12484,
+        "jmlPost": 5,
+        "totalViews": 627718,
+        "totalEngagement": 47405,
+        "profileVisits": 3377,
+        "followersGained": 1726,
+        "erPct": 7.55
+      },
+      {
+        "week": "2026-W22",
+        "followersEOM": 13389,
+        "jmlPost": 5,
+        "totalViews": 269601,
+        "totalEngagement": 20036,
+        "profileVisits": 2026,
+        "followersGained": 969,
+        "erPct": 7.43
+      },
+      {
+        "week": "2026-W23",
+        "followersEOM": 13926,
+        "jmlPost": 5,
+        "totalViews": 147694,
+        "totalEngagement": 13186,
+        "profileVisits": 885,
+        "followersGained": 600,
+        "erPct": 8.93
+      },
+      {
+        "week": "2026-W24",
+        "followersEOM": 14446,
+        "jmlPost": 5,
+        "totalViews": 123371,
+        "totalEngagement": 9842,
+        "profileVisits": 632,
+        "followersGained": 600,
+        "erPct": 7.98
+      },
+      {
+        "week": "2026-W25",
+        "followersEOM": 14597,
+        "jmlPost": 5,
+        "totalViews": 80812,
+        "totalEngagement": 5732,
+        "profileVisits": 312,
+        "followersGained": 328,
+        "erPct": 7.09
+      },
+      {
+        "week": "2026-W26",
+        "followersEOM": 14646,
+        "jmlPost": 5,
+        "totalViews": 75372,
+        "totalReach": 50100,
+        "totalEngagement": 6520,
+        "profileVisits": 264,
+        "followersGained": 292,
+        "erPct": 8.65
+      },
+      {
+        "week": "2026-W27",
+        "followersEOM": 14610,
+        "jmlPost": 5,
+        "totalViews": 36938,
+        "totalReach": 24200,
+        "totalEngagement": 3532,
+        "profileVisits": 160,
+        "followersGained": 196,
+        "erPct": 9.56
+      },
+      {
+        "week": "2026-W28",
+        "followersEOM": 14608,
+        "jmlPost": 5,
+        "totalViews": 27635,
+        "totalReach": 17300,
+        "totalEngagement": 2293,
+        "profileVisits": 111,
+        "followersGained": 147,
+        "erPct": 8.3
+      },
+      {
+        "week": "2026-W29",
+        "followersEOM": 14614,
+        "jmlPost": 5,
+        "totalViews": 34222,
+        "totalReach": 23100,
+        "totalEngagement": 3166,
+        "profileVisits": 156,
+        "followersGained": 138,
+        "erPct": 9.25
+      },
+      {
+        "week": "2026-W30",
+        "followersEOM": 14747,
+        "jmlPost": 10,
+        "totalViews": 71688,
+        "totalReach": 50600,
+        "totalEngagement": 6871,
+        "profileVisits": 232,
+        "followersGained": 219,
+        "erPct": 9.58
+      },
+      {
+        "week": "2026-W31",
+        "followersEOM": 15202,
+        "jmlPost": 11,
+        "totalViews": 287144,
+        "totalReach": 136800,
+        "totalEngagement": 14674,
+        "profileVisits": 692,
+        "followersGained": 540,
+        "erPct": 5.11
+      },
+      {
+        "week": "2026-W32",
+        "followersEOM": 15440,
+        "jmlPost": 10,
+        "totalViews": 93258,
+        "totalReach": 55400,
+        "totalEngagement": 5784,
+        "profileVisits": 331,
+        "followersGained": 287,
+        "erPct": 6.2
+      },
+      {
+        "week": "2026-W33",
+        "followersEOM": 15566,
+        "jmlPost": 10,
+        "totalViews": 97991,
+        "totalReach": 61600,
+        "totalEngagement": 4664,
+        "profileVisits": 253,
+        "followersGained": 183,
+        "erPct": 4.76
+      },
+      {
+        "week": "2026-W34",
+        "followersEOM": 15629,
+        "jmlPost": 10,
+        "totalViews": 48355,
+        "totalReach": 28500,
+        "totalEngagement": 2303,
+        "profileVisits": 167,
+        "followersGained": 96,
+        "erPct": 4.76
+      },
+      {
+        "week": "2026-W35",
+        "followersEOM": 15630,
+        "jmlPost": 11,
+        "totalViews": 34321,
+        "totalReach": 20000,
+        "totalEngagement": 1250,
+        "profileVisits": 101,
+        "followersGained": 47,
+        "erPct": 3.64
+      },
+      {
+        "week": "2026-W36",
+        "followersEOM": 15568,
+        "jmlPost": 10,
+        "totalViews": 30151,
+        "totalReach": 16500,
+        "totalEngagement": 1060,
+        "profileVisits": 95,
+        "followersGained": 50,
+        "erPct": 3.52
+      },
+      {
+        "week": "2026-W37",
+        "followersEOM": 15474,
+        "jmlPost": 10,
+        "totalViews": 32690,
+        "totalReach": 20300,
+        "totalEngagement": 1530,
+        "profileVisits": 54,
+        "followersGained": 42,
+        "erPct": 4.68
+      },
+      {
+        "week": "2026-W38",
+        "followersEOM": 15409,
+        "jmlPost": 10,
+        "totalViews": 24199,
+        "totalReach": 15100,
+        "totalEngagement": 1050,
+        "profileVisits": 75,
+        "followersGained": 53,
+        "erPct": 4.34
+      },
+      {
+        "week": "2026-W39",
+        "followersEOM": 15260,
+        "jmlPost": 10,
+        "totalViews": 18978,
+        "totalReach": 11600,
+        "totalEngagement": 855,
+        "profileVisits": 71,
+        "followersGained": 66,
+        "erPct": 4.51
+      },
+      {
+        "week": "2026-W40",
+        "followersEOM": 15066,
+        "jmlPost": 10,
+        "totalViews": 13417,
+        "totalReach": 6500,
+        "totalEngagement": 504,
+        "profileVisits": 53,
+        "followersGained": 46,
+        "erPct": 3.76
+      },
+      {
+        "week": "2026-W41",
+        "followersEOM": 14862,
+        "jmlPost": 10,
+        "totalViews": 12563,
+        "totalReach": 7900,
+        "totalEngagement": 730,
+        "profileVisits": 42,
+        "followersGained": 69,
+        "erPct": 5.81
+      },
+      {
+        "week": "2026-W42",
+        "followersEOM": 14652,
+        "jmlPost": 11,
+        "totalViews": 28574,
+        "totalReach": 14000,
+        "totalEngagement": 808,
+        "profileVisits": 67,
+        "followersGained": 85,
+        "erPct": 2.83
+      },
+      {
+        "week": "2026-W43",
+        "followersEOM": 14430,
+        "jmlPost": 11,
+        "totalViews": 16712,
+        "totalReach": 9500,
+        "totalEngagement": 651,
+        "profileVisits": 77,
+        "followersGained": 126,
+        "erPct": 3.9
+      },
+      {
+        "week": "2026-W44",
+        "followersEOM": 15339,
+        "jmlPost": 11,
+        "totalViews": 547730,
+        "totalReach": 393900,
+        "totalEngagement": 36079,
+        "profileVisits": 1013,
+        "followersGained": 1052,
+        "erPct": 6.59
+      },
+      {
+        "week": "2026-W45",
+        "followersEOM": 15578,
+        "jmlPost": 11,
+        "totalViews": 164954,
+        "totalReach": 118000,
+        "totalEngagement": 11339,
+        "profileVisits": 445,
+        "followersGained": 341,
+        "erPct": 6.87
+      },
+      {
+        "week": "2026-W46",
+        "followersEOM": 16002,
+        "jmlPost": 11,
+        "totalViews": 147825,
+        "totalReach": 91900,
+        "totalEngagement": 8238,
+        "profileVisits": 971,
+        "followersGained": 509,
+        "erPct": 5.57
+      },
+      {
+        "week": "2026-W47",
+        "followersEOM": 16423,
+        "jmlPost": 11,
+        "totalViews": 191350,
+        "totalReach": 128400,
+        "totalEngagement": 9694,
+        "profileVisits": 1002,
+        "followersGained": 490,
+        "erPct": 5.07
+      },
+      {
+        "week": "2026-W48",
+        "followersEOM": 16645,
+        "jmlPost": 11,
+        "totalViews": 134294,
+        "totalReach": 85500,
+        "totalEngagement": 6042,
+        "profileVisits": 640,
+        "followersGained": 311,
+        "erPct": 4.5
+      },
+      {
+        "week": "2026-W49",
+        "followersEOM": 16698,
+        "jmlPost": 11,
+        "totalViews": 64007,
+        "totalReach": 38800,
+        "totalEngagement": 3166,
+        "profileVisits": 235,
+        "followersGained": 131,
+        "erPct": 4.95
+      },
+      {
+        "week": "2026-W50",
+        "followersEOM": 16774,
+        "jmlPost": 11,
+        "totalViews": 65689,
+        "totalReach": 46200,
+        "totalEngagement": 2979,
+        "profileVisits": 205,
+        "followersGained": 158,
+        "erPct": 4.54
+      },
+      {
+        "week": "2026-W51",
+        "followersEOM": 16765,
+        "jmlPost": 11,
+        "totalViews": 70399,
+        "totalReach": 41200,
+        "totalEngagement": 2579,
+        "profileVisits": 207,
+        "followersGained": 65,
+        "erPct": 3.66
+      },
+      {
+        "week": "2026-W52",
+        "followersEOM": 16775,
+        "jmlPost": 11,
+        "totalViews": 94457,
+        "totalReach": 14700,
+        "totalEngagement": 1264,
+        "profileVisits": 147,
+        "followersGained": 80,
+        "erPct": 1.34
+      },
+      {
+        "week": "2026-W53",
+        "followersEOM": 16776,
+        "jmlPost": 9,
+        "totalViews": 14328,
+        "totalReach": 7800,
+        "totalEngagement": 736,
+        "profileVisits": 53,
+        "followersGained": 17,
+        "erPct": 5.14
       }
     ]
   },
