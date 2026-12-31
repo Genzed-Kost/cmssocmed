@@ -1,5 +1,13 @@
 [
   {
+    "id": "myazuuw7j4dr2",
+    "user": "Admin",
+    "role": "Admin",
+    "action": "update statistik",
+    "target": "Republik Receh TikTok — dari API",
+    "timestamp": "2026-12-31T03:18:17.575Z"
+  },
+  {
     "id": "myazudiitahl5",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "ubah status",
     "target": "\"Kompromi Politik Dibutuhkan untuk Menjalankan Agenda Negara\" menjadi Published",
     "timestamp": "2026-11-24T10:02:32.351Z"
-  },
-  {
-    "id": "mwugf6utux429",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah status",
-    "target": "\"Hati-Hati! Banyak Rentenir Berbaju Koperasi\" menjadi Published",
-    "timestamp": "2026-11-24T08:50:12.725Z"
   }
 ]
