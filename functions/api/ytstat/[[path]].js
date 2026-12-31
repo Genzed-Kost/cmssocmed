@@ -90,12 +90,24 @@ async function listPlaylist(token, id, maxPages, until) {
   const out = [];
   let pageToken = '', p = 0;
   for (; p < maxPages; p++) {
-    const j = await api(token, `${DATA}/playlistItems`, { part: 'contentDetails,status', playlistId: id, maxResults: 50, ...(pageToken ? { pageToken } : {}) });
-    (j.items || []).forEach(x => out.push({ id: x.contentDetails.videoId, at: x.contentDetails.videoPublishedAt || '', pub: x.status?.privacyStatus === 'public' }));
+    const j = await api(token, `${DATA}/playlistItems`, { part: 'contentDetails', playlistId: id, maxResults: 50, ...(pageToken ? { pageToken } : {}) });
+    (j.items || []).forEach(x => out.push({ id: x.contentDetails.videoId, at: x.contentDetails.videoPublishedAt || '' }));
     pageToken = j.nextPageToken || '';
     if (!pageToken || (until && out.length && out.at(-1).at && out.at(-1).at < until)) return { items: out, full: true };
   }
   return { items: out, full: false };
+}
+/* Video publik (Video, Shorts, Live) sejak `from`, tanggal terbit WIB. Tanggal di daftar unggahan tidak tepat untuk video
+   terjadwal → dibaca dari data tiap video. Urutan daftar = waktu unggah, jadi dibaca 4 minggu lebih jauh.
+   Maks 19 halaman + 19 permintaan video, di bawah batas 50 subrequest Cloudflare. */
+async function publicDays(token, channel, from) {
+  const { items, full } = await listPlaylist(token, 'UU' + channel.slice(2), 19, ymd(Date.parse(from) - 28 * DAY));
+  if (!full) return null;
+  const ids = items.map(x => x.id), parts = [];
+  for (let i = 0; i < ids.length; i += 50) parts.push(ids.slice(i, i + 50));
+  const got = await Promise.all(parts.map(p => api(token, `${DATA}/videos`, { part: 'snippet,status', id: p.join(','), maxResults: 50 })));
+  return got.flatMap(j => j.items || []).filter(v => v.status?.privacyStatus === 'public' && v.snippet?.liveBroadcastContent !== 'upcoming')
+    .map(v => ymd(Date.parse(v.snippet.publishedAt) + 7 * 36e5));
 }
 const isoDur = s => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(s || ''); return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 0; };
 
@@ -105,8 +117,7 @@ async function weeks(env, acct, from, n) {
   const [days, ups, subs] = await Promise.all([
     report(token, { startDate: from, endDate: ymd(Date.now()), dimensions: 'day', sort: 'day',
       metrics: 'views,estimatedMinutesWatched,likes,comments,shares,subscribersGained,subscribersLost' }),
-    // Urutan daftar = waktu unggah: video yang diunggah jauh hari lalu dijadwalkan ada di bawah → baca 6 minggu lebih jauh
-    listPlaylist(token, 'UU' + row.channel.slice(2), 20, ymd(start - 42 * DAY)).catch(e => { if (e.limited) throw e; return { items: [], full: false }; }),
+    publicDays(token, row.channel, from).catch(e => { if (e.limited) throw e; return null; }),
     // Jumlah subscriber saat ini, dibulatkan YouTube ke 3 angka penting (151.100 → 151.000)
     api(token, `${DATA}/channels`, { part: 'statistics', mine: 'true' }).then(j => +j.items?.[0]?.statistics?.subscriberCount || null).catch(() => null),
   ]);
@@ -119,8 +130,7 @@ async function weeks(env, acct, from, n) {
       Object.assign(v, { totalViews: sum('views'), watchHours: Math.round(sum('estimatedMinutesWatched') / 60), totalLikes: sum('likes'),
         totalComments: sum('comments'), totalShares: sum('shares'), subsGained: sum('subscribersGained') - sum('subscribersLost') });
     }
-    // Hanya video publik (Video, Shorts, Live) menurut tanggal terbit WIB; yang masih terjadwal/privat tidak dihitung
-    if (ups.full && (ready || partial)) v.jmlVideo = ups.items.filter(x => { const d = x.pub && x.at ? ymd(Date.parse(x.at) + 7 * 36e5) : ''; return d >= list[0] && d <= list[6]; }).length;
+    if (ups && (ready || partial)) v.jmlVideo = ups.filter(d => d >= list[0] && d <= list[6]).length;
     out.push({ mon: list[0], partial, waiting: !ready && !partial, v });
   }
   return { title: row.title, last, subs, weeks: out };

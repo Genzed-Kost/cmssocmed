@@ -7,8 +7,14 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.8.7',
+  version: '2.8.8',
   changelog: [
+    {
+      version: '2.8.8', date: '2026-12-31',
+      items: [
+        '▶️ YouTube: jumlah video per minggu dihitung dari tanggal terbit tiap video, sehingga video terjadwal masuk ke minggu yang benar',
+      ],
+    },
     {
       version: '2.8.7', date: '2026-12-30',
       items: [
