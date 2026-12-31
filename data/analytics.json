@@ -5059,7 +5059,7 @@
         "updatedBy": "Admin"
       },
       "tiktok": {
-        "updatedAt": "2026-12-31T08:27:48.215Z",
+        "updatedAt": "2026-12-31T08:33:04.437Z",
         "updatedBy": "Admin"
       },
       "instagram": {
@@ -5148,13 +5148,16 @@
       },
       {
         "month": "2026-07",
-        "totalVideoViews": 323822,
-        "profileViews": 1232,
-        "followersEOM": 10896,
-        "followersGained": 387,
-        "totalEngagement": 9135,
-        "erPct": 2.82,
-        "jmlVideo": 23
+        "jmlVideo": 23,
+        "totalVideoViews": 336646,
+        "profileViews": 1258,
+        "followersEOM": 10911,
+        "followersGained": 389,
+        "totalLikes": 8697,
+        "totalComments": 392,
+        "totalShares": 661,
+        "totalEngagement": 9750,
+        "erPct": 2.9
       },
       {
         "month": "2026-08",
@@ -6133,6 +6136,9 @@
         "profileViews": 252,
         "followersEOM": 10563,
         "followersGained": 86,
+        "totalLikes": 1165,
+        "totalComments": 55,
+        "totalShares": 173,
         "totalEngagement": 1393,
         "erPct": 2.7
       },
@@ -6143,6 +6149,9 @@
         "profileViews": 250,
         "followersEOM": 10650,
         "followersGained": 87,
+        "totalLikes": 1328,
+        "totalComments": 38,
+        "totalShares": 162,
         "totalEngagement": 1528,
         "erPct": 2.67
       },
@@ -6153,6 +6162,9 @@
         "profileViews": 270,
         "followersEOM": 10743,
         "followersGained": 93,
+        "totalLikes": 1373,
+        "totalComments": 111,
+        "totalShares": 83,
         "totalEngagement": 1567,
         "erPct": 2.42
       },
@@ -6163,6 +6175,9 @@
         "profileViews": 237,
         "followersEOM": 10822,
         "followersGained": 79,
+        "totalLikes": 1756,
+        "totalComments": 76,
+        "totalShares": 113,
         "totalEngagement": 1945,
         "erPct": 3.29
       },
@@ -6173,6 +6188,9 @@
         "profileViews": 416,
         "followersEOM": 10922,
         "followersGained": 100,
+        "totalLikes": 4332,
+        "totalComments": 189,
+        "totalShares": 258,
         "totalEngagement": 4779,
         "erPct": 3.17
       },
