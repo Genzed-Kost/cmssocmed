@@ -7,8 +7,15 @@
 window.APP_INFO = {
   name: 'Penjaga Harapan CMS',
   tagline: 'Platform manajemen konten tim',
-  version: '2.8.6',
+  version: '2.8.7',
   changelog: [
+    {
+      version: '2.8.7', date: '2026-12-30',
+      items: [
+        '▶️ YouTube: jumlah video hanya menghitung Video, Shorts, dan Live yang sudah publik — Postingan Komunitas dan video terjadwal tidak ikut',
+        '📝 YouTube: kolom baru "Jml Postingan" di tabel data untuk mencatat Postingan Komunitas secara terpisah',
+      ],
+    },
     {
       version: '2.8.6', date: '2026-12-30',
       items: [

@@ -90,8 +90,8 @@ async function listPlaylist(token, id, maxPages, until) {
   const out = [];
   let pageToken = '', p = 0;
   for (; p < maxPages; p++) {
-    const j = await api(token, `${DATA}/playlistItems`, { part: 'contentDetails', playlistId: id, maxResults: 50, ...(pageToken ? { pageToken } : {}) });
-    (j.items || []).forEach(x => out.push({ id: x.contentDetails.videoId, at: x.contentDetails.videoPublishedAt || '' }));
+    const j = await api(token, `${DATA}/playlistItems`, { part: 'contentDetails,status', playlistId: id, maxResults: 50, ...(pageToken ? { pageToken } : {}) });
+    (j.items || []).forEach(x => out.push({ id: x.contentDetails.videoId, at: x.contentDetails.videoPublishedAt || '', pub: x.status?.privacyStatus === 'public' }));
     pageToken = j.nextPageToken || '';
     if (!pageToken || (until && out.length && out.at(-1).at && out.at(-1).at < until)) return { items: out, full: true };
   }
@@ -105,7 +105,8 @@ async function weeks(env, acct, from, n) {
   const [days, ups, subs] = await Promise.all([
     report(token, { startDate: from, endDate: ymd(Date.now()), dimensions: 'day', sort: 'day',
       metrics: 'views,estimatedMinutesWatched,likes,comments,shares,subscribersGained,subscribersLost' }),
-    listPlaylist(token, 'UU' + row.channel.slice(2), 16, from).catch(e => { if (e.limited) throw e; return { items: [], full: false }; }),
+    // Urutan daftar = waktu unggah: video yang diunggah jauh hari lalu dijadwalkan ada di bawah → baca 6 minggu lebih jauh
+    listPlaylist(token, 'UU' + row.channel.slice(2), 20, ymd(start - 42 * DAY)).catch(e => { if (e.limited) throw e; return { items: [], full: false }; }),
     // Jumlah subscriber saat ini, dibulatkan YouTube ke 3 angka penting (151.100 → 151.000)
     api(token, `${DATA}/channels`, { part: 'statistics', mine: 'true' }).then(j => +j.items?.[0]?.statistics?.subscriberCount || null).catch(() => null),
   ]);
@@ -117,8 +118,9 @@ async function weeks(env, acct, from, n) {
       const sum = k => rows.reduce((s, r) => s + (+r[k] || 0), 0);
       Object.assign(v, { totalViews: sum('views'), watchHours: Math.round(sum('estimatedMinutesWatched') / 60), totalLikes: sum('likes'),
         totalComments: sum('comments'), totalShares: sum('shares'), subsGained: sum('subscribersGained') - sum('subscribersLost') });
-      if (ups.full) v.jmlVideo = ups.items.filter(x => { const d = x.at.slice(0, 10); return d >= list[0] && d <= list[6]; }).length;
     }
+    // Hanya video publik (Video, Shorts, Live) menurut tanggal terbit WIB; yang masih terjadwal/privat tidak dihitung
+    if (ups.full && (ready || partial)) v.jmlVideo = ups.items.filter(x => { const d = x.pub && x.at ? ymd(Date.parse(x.at) + 7 * 36e5) : ''; return d >= list[0] && d <= list[6]; }).length;
     out.push({ mon: list[0], partial, waiting: !ready && !partial, v });
   }
   return { title: row.title, last, subs, weeks: out };

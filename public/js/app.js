@@ -245,6 +245,8 @@ const PLATFORM_FIELDS = {
     followerKey: 'subsEOM', viewKey: 'totalViews',
     fields: [
       { key:'jmlVideo',         label:'Jml Video',        fmt:'num', auto:true  },
+      // Postingan Komunitas: hanya dicatat di data, tidak ikut Konten di ringkasan. opt = boleh kosong
+      { key:'jmlPostingan',     label:'Jml Postingan',    fmt:'num', opt:true },
       { key:'totalViews',       label:'Total Views',      fmt:'num', auto:'delta' },
       { key:'uniqueViewers',    label:'Unique Viewers',   fmt:'num' },
       { key:'subsEOM',          label:'Subscribers (EOM)',fmt:'num', auto:true  },
@@ -5947,7 +5949,8 @@ const STAT_FIELD_DESC = {
   profileVisits:    'Jumlah kunjungan ke profil/halaman akun pada periode ini.',
   followersGained:  'Follows: jumlah akun yang mulai mengikuti SELAMA periode yang dipilih. Selalu diisi manual.',
   // YouTube
-  jmlVideo:         'Jumlah video yang diunggah dalam periode ini.',
+  jmlVideo:         'Jumlah video yang terbit dalam periode ini. YouTube: Video, Shorts, dan Live — tanpa Postingan Komunitas.',
+  jmlPostingan:     'Jumlah Postingan Komunitas YouTube (gambar, teks, polling). Boleh dikosongkan; tidak ikut jumlah Konten di ringkasan.',
   totalViews:       'Total tayangan semua video dalam periode ini.',
   uniqueViewers:    'Jumlah penonton unik — satu orang dihitung sekali meski menonton berkali-kali.',
   subsEOM:          'Total subscriber di akhir periode (End of Month) — angka kumulatif, bukan pertambahan.',
@@ -8144,7 +8147,7 @@ function renderStatDataTable(acctId, platId, rows) {
     const cells = FIELDS.map(f => {
       const val    = r[f.key];
       const empty  = val === undefined || val === null || val === 0 || val === '';
-      const isAuto = !!f.auto;
+      const isAuto = !!f.auto || !!f.opt;
       // Merah jika belum diisi DAN bukan field auto-sync
       const style  = empty && !isAuto
         ? 'text-align:right;background:rgba(220,38,38,.12);color:var(--red)'
@@ -8207,7 +8210,7 @@ function renderStatDataTable(acctId, platId, rows) {
 
   // Tabel data dibungkus dropdown (lipat/buka); status buka diingat per browser
   const unit = isWeekly ? 'minggu' : 'bulan';
-  const incomplete = sorted.filter(r => FIELDS.some(f => !f.auto &&
+  const incomplete = sorted.filter(r => FIELDS.some(f => !f.auto && !f.opt &&
     (r[f.key] === undefined || r[f.key] === null || r[f.key] === 0 || r[f.key] === ''))).length;
   let open = false;
   try { open = localStorage.getItem('cms_stat_table_open') === '1'; } catch {}

@@ -16,11 +16,12 @@
         "watchHours": 110,
         "impressions": 8340,
         "avgViewsPerVideo": 599,
-        "peakViews": 2849
+        "peakViews": 2849,
+        "jmlPostingan": 4
       },
       {
         "month": "2025-06",
-        "jmlVideo": 74,
+        "jmlVideo": 71,
         "totalViews": 104892,
         "uniqueViewers": 52841,
         "subsEOM": 501,
@@ -32,12 +33,13 @@
         "erPct": 2.43,
         "watchHours": 3214,
         "impressions": 221004,
-        "avgViewsPerVideo": 1417,
-        "peakViews": 17763
+        "avgViewsPerVideo": 1477,
+        "peakViews": 17763,
+        "jmlPostingan": 25
       },
       {
         "month": "2025-07",
-        "jmlVideo": 40,
+        "jmlVideo": 41,
         "totalViews": 29955,
         "uniqueViewers": 16239,
         "subsEOM": 837,
@@ -49,12 +51,12 @@
         "erPct": 5.52,
         "watchHours": 1048,
         "impressions": 122368,
-        "avgViewsPerVideo": 749,
+        "avgViewsPerVideo": 731,
         "peakViews": 4845
       },
       {
         "month": "2025-08",
-        "jmlVideo": 34,
+        "jmlVideo": 33,
         "totalViews": 39341,
         "uniqueViewers": 24308,
         "subsEOM": 759,
@@ -66,12 +68,12 @@
         "erPct": 3.75,
         "watchHours": 589,
         "impressions": 164202,
-        "avgViewsPerVideo": 1157,
+        "avgViewsPerVideo": 1192,
         "peakViews": 2979
       },
       {
         "month": "2025-09",
-        "jmlVideo": 99,
+        "jmlVideo": 95,
         "totalViews": 89449,
         "uniqueViewers": 49368,
         "subsEOM": 1252,
@@ -83,12 +85,12 @@
         "erPct": 3.79,
         "watchHours": 3482,
         "impressions": 355226,
-        "avgViewsPerVideo": 904,
+        "avgViewsPerVideo": 942,
         "peakViews": 17581
       },
       {
         "month": "2025-10",
-        "jmlVideo": 127,
+        "jmlVideo": 131,
         "totalViews": 1581600,
         "uniqueViewers": 951769,
         "subsEOM": 19408,
@@ -101,12 +103,13 @@
         "watchHours": 194736,
         "impressions": 14434871,
         "adImpressions": 1805350,
-        "avgViewsPerVideo": 12454,
-        "peakViews": 955401
+        "avgViewsPerVideo": 12073,
+        "peakViews": 955401,
+        "jmlPostingan": 4
       },
       {
         "month": "2025-11",
-        "jmlVideo": 100,
+        "jmlVideo": 97,
         "totalViews": 1243833,
         "uniqueViewers": 791997,
         "subsEOM": 29946,
@@ -119,12 +122,13 @@
         "watchHours": 148254,
         "impressions": 11590709,
         "adImpressions": 1466232,
-        "avgViewsPerVideo": 12438,
-        "peakViews": 725063
+        "avgViewsPerVideo": 12823,
+        "peakViews": 725063,
+        "jmlPostingan": 2
       },
       {
         "month": "2025-12",
-        "jmlVideo": 167,
+        "jmlVideo": 160,
         "totalViews": 1114892,
         "uniqueViewers": 492118,
         "subsEOM": 32886,
@@ -137,12 +141,13 @@
         "watchHours": 34645,
         "impressions": 2436240,
         "adImpressions": 296524,
-        "avgViewsPerVideo": 6676,
-        "peakViews": 118364
+        "avgViewsPerVideo": 6968,
+        "peakViews": 118364,
+        "jmlPostingan": 5
       },
       {
         "month": "2026-01",
-        "jmlVideo": 108,
+        "jmlVideo": 111,
         "totalViews": 648058,
         "uniqueViewers": 305163,
         "subsEOM": 40513,
@@ -155,12 +160,13 @@
         "watchHours": 20617,
         "impressions": 1475369,
         "adImpressions": 190263,
-        "avgViewsPerVideo": 6001,
-        "peakViews": 83835
+        "avgViewsPerVideo": 5838,
+        "peakViews": 83835,
+        "jmlPostingan": 4
       },
       {
         "month": "2026-02",
-        "jmlVideo": 77,
+        "jmlVideo": 76,
         "totalViews": 887158,
         "uniqueViewers": 371643,
         "subsEOM": 49086,
@@ -173,12 +179,13 @@
         "watchHours": 34004,
         "impressions": 2267891,
         "adImpressions": 325843,
-        "avgViewsPerVideo": 11522,
-        "peakViews": 146642
+        "avgViewsPerVideo": 11673,
+        "peakViews": 146642,
+        "jmlPostingan": 6
       },
       {
         "month": "2026-03",
-        "jmlVideo": 88,
+        "jmlVideo": 74,
         "totalViews": 799205,
         "uniqueViewers": 289466,
         "subsEOM": 56743,
@@ -191,12 +198,13 @@
         "watchHours": 15793,
         "impressions": 1030534,
         "adImpressions": 144491,
-        "avgViewsPerVideo": 9082,
-        "peakViews": 69536
+        "avgViewsPerVideo": 10800,
+        "peakViews": 69536,
+        "jmlPostingan": 17
       },
       {
         "month": "2026-04",
-        "jmlVideo": 97,
+        "jmlVideo": 68,
         "totalViews": 556358,
         "uniqueViewers": 208232,
         "subsEOM": 63621,
@@ -209,12 +217,13 @@
         "watchHours": 14432,
         "impressions": 1154449,
         "adImpressions": 116248,
-        "avgViewsPerVideo": 5736,
-        "peakViews": 51624
+        "avgViewsPerVideo": 8182,
+        "peakViews": 51624,
+        "jmlPostingan": 25
       },
       {
         "month": "2026-05",
-        "jmlVideo": 149,
+        "jmlVideo": 83,
         "totalViews": 1103056,
         "uniqueViewers": 357433,
         "subsEOM": 66754,
@@ -227,12 +236,13 @@
         "watchHours": 18600,
         "impressions": 1318054,
         "adImpressions": 131586,
-        "avgViewsPerVideo": 7403,
-        "peakViews": 238807
+        "avgViewsPerVideo": 13290,
+        "peakViews": 238807,
+        "jmlPostingan": 66
       },
       {
         "month": "2026-06",
-        "jmlVideo": 179,
+        "jmlVideo": 105,
         "totalViews": 1089795,
         "uniqueViewers": 337295,
         "subsEOM": 70730,
@@ -245,12 +255,13 @@
         "watchHours": 19526,
         "impressions": 1019892,
         "adImpressions": 147029,
-        "avgViewsPerVideo": 6088,
-        "peakViews": 91837
+        "avgViewsPerVideo": 10379,
+        "peakViews": 91837,
+        "jmlPostingan": 73
       },
       {
         "month": "2026-07",
-        "jmlVideo": 143,
+        "jmlVideo": 98,
         "totalViews": 4297753,
         "uniqueViewers": 1918651,
         "subsEOM": 75537,
@@ -263,12 +274,13 @@
         "watchHours": 31747,
         "impressions": 1223295,
         "adImpressions": 136918,
-        "avgViewsPerVideo": 30054,
-        "peakViews": 3486933
+        "avgViewsPerVideo": 43855,
+        "peakViews": 3486933,
+        "jmlPostingan": 45
       },
       {
         "month": "2026-08",
-        "jmlVideo": 133,
+        "jmlVideo": 93,
         "totalViews": 1049776,
         "uniqueViewers": 377559,
         "subsEOM": 82377,
@@ -281,12 +293,13 @@
         "watchHours": 18744,
         "impressions": 990199,
         "adImpressions": 87371,
-        "avgViewsPerVideo": 7893,
-        "peakViews": 175421
+        "avgViewsPerVideo": 11288,
+        "peakViews": 175421,
+        "jmlPostingan": 40
       },
       {
         "month": "2026-09",
-        "jmlVideo": 99,
+        "jmlVideo": 66,
         "totalViews": 800087,
         "uniqueViewers": 235200,
         "subsEOM": 99871,
@@ -299,12 +312,13 @@
         "watchHours": 11798,
         "impressions": 478703,
         "adImpressions": 107141,
-        "avgViewsPerVideo": 8082,
-        "peakViews": 47834
+        "avgViewsPerVideo": 12123,
+        "peakViews": 47834,
+        "jmlPostingan": 27
       },
       {
         "month": "2026-10",
-        "jmlVideo": 124,
+        "jmlVideo": 81,
         "totalViews": 896135,
         "uniqueViewers": 268604,
         "subsEOM": 114680,
@@ -317,12 +331,13 @@
         "watchHours": 10558,
         "impressions": 350796,
         "adImpressions": 80115,
-        "avgViewsPerVideo": 7227,
-        "peakViews": 67706
+        "avgViewsPerVideo": 11063,
+        "peakViews": 67706,
+        "jmlPostingan": 46
       },
       {
         "month": "2026-11",
-        "jmlVideo": 110,
+        "jmlVideo": 62,
         "totalViews": 1161227,
         "uniqueViewers": 346602,
         "subsEOM": 128068,
@@ -335,12 +350,13 @@
         "watchHours": 13194,
         "impressions": 423190,
         "adImpressions": 77561,
-        "avgViewsPerVideo": 10557,
-        "peakViews": 95481
+        "avgViewsPerVideo": 18729,
+        "peakViews": 95481,
+        "jmlPostingan": 45
       },
       {
         "month": "2026-12",
-        "jmlVideo": 307,
+        "jmlVideo": 287,
         "totalViews": 2786752,
         "uniqueViewers": 466201,
         "subsEOM": 151119,
@@ -367,10 +383,12 @@
           "peakViews",
           "totalShares",
           "subsEOM",
+          "jmlPostingan",
           "avgViewsPerVideo"
         ],
         "_weeks": "5/5",
-        "avgViewsPerVideo": 9077
+        "jmlPostingan": 33,
+        "avgViewsPerVideo": 9710
       }
     ],
     "tiktok": [
@@ -2048,7 +2066,7 @@
     "youtube_w": [
       {
         "week": "2026-W23",
-        "jmlVideo": 41,
+        "jmlVideo": 24,
         "totalViews": 282239,
         "uniqueViewers": 93464,
         "subsEOM": 68454,
@@ -2061,11 +2079,12 @@
         "watchHours": 10374,
         "impressions": 529578,
         "adImpressions": 87289,
-        "peakViews": 52589
+        "peakViews": 52589,
+        "jmlPostingan": 16
       },
       {
         "week": "2026-W24",
-        "jmlVideo": 40,
+        "jmlVideo": 18,
         "totalViews": 277629,
         "uniqueViewers": 81502,
         "subsEOM": 69403,
@@ -2078,11 +2097,12 @@
         "watchHours": 3335,
         "impressions": 194476,
         "adImpressions": 25938,
-        "peakViews": 31982
+        "peakViews": 31982,
+        "jmlPostingan": 21
       },
       {
         "week": "2026-W25",
-        "jmlVideo": 41,
+        "jmlVideo": 24,
         "totalViews": 259285,
         "uniqueViewers": 92324,
         "subsEOM": 69721,
@@ -2095,11 +2115,12 @@
         "watchHours": 2584,
         "impressions": 121698,
         "adImpressions": 13282,
-        "peakViews": 33586
+        "peakViews": 33586,
+        "jmlPostingan": 18
       },
       {
         "week": "2026-W26",
-        "jmlVideo": 47,
+        "jmlVideo": 32,
         "totalViews": 235282,
         "uniqueViewers": 83191,
         "subsEOM": 70502,
@@ -2112,11 +2133,12 @@
         "watchHours": 2250,
         "impressions": 118548,
         "adImpressions": 13704,
-        "peakViews": 33876
+        "peakViews": 33876,
+        "jmlPostingan": 14
       },
       {
         "week": "2026-W27",
-        "jmlVideo": 34,
+        "jmlVideo": 22,
         "totalViews": 488078,
         "uniqueViewers": 232727,
         "subsEOM": 71731,
@@ -2129,11 +2151,12 @@
         "watchHours": 5572,
         "impressions": 245614,
         "adImpressions": 27708,
-        "peakViews": 350142
+        "peakViews": 350142,
+        "jmlPostingan": 12
       },
       {
         "week": "2026-W28",
-        "jmlVideo": 37,
+        "jmlVideo": 26,
         "totalViews": 1937982,
         "uniqueViewers": 900691,
         "subsEOM": 72861,
@@ -2146,11 +2169,12 @@
         "watchHours": 11762,
         "impressions": 315479,
         "adImpressions": 32487,
-        "peakViews": 1747100
+        "peakViews": 1747100,
+        "jmlPostingan": 13
       },
       {
         "week": "2026-W29",
-        "jmlVideo": 26,
+        "jmlVideo": 17,
         "totalViews": 1457949,
         "uniqueViewers": 693516,
         "subsEOM": 73480,
@@ -2163,11 +2187,12 @@
         "watchHours": 10335,
         "impressions": 350052,
         "adImpressions": 41990,
-        "peakViews": 1283919
+        "peakViews": 1283919,
+        "jmlPostingan": 8
       },
       {
         "week": "2026-W30",
-        "jmlVideo": 31,
+        "jmlVideo": 22,
         "totalViews": 246431,
         "uniqueViewers": 86237,
         "subsEOM": 74247,
@@ -2180,11 +2205,12 @@
         "watchHours": 2800,
         "impressions": 230338,
         "adImpressions": 20903,
-        "peakViews": 53663
+        "peakViews": 53663,
+        "jmlPostingan": 8
       },
       {
         "week": "2026-W31",
-        "jmlVideo": 35,
+        "jmlVideo": 23,
         "totalViews": 281549,
         "uniqueViewers": 124756,
         "subsEOM": 75888,
@@ -2197,11 +2223,12 @@
         "watchHours": 3102,
         "impressions": 187715,
         "adImpressions": 25037,
-        "peakViews": 94237
+        "peakViews": 94237,
+        "jmlPostingan": 12
       },
       {
         "week": "2026-W32",
-        "jmlVideo": 35,
+        "jmlVideo": 22,
         "totalViews": 248854,
         "uniqueViewers": 96612,
         "subsEOM": 76400,
@@ -2214,11 +2241,12 @@
         "watchHours": 2836,
         "impressions": 102262,
         "adImpressions": 13546,
-        "peakViews": 77167
+        "peakViews": 77167,
+        "jmlPostingan": 14
       },
       {
         "week": "2026-W33",
-        "jmlVideo": 31,
+        "jmlVideo": 26,
         "totalViews": 246873,
         "uniqueViewers": 96303,
         "subsEOM": 77289,
@@ -2231,11 +2259,12 @@
         "watchHours": 4384,
         "impressions": 255312,
         "adImpressions": 29128,
-        "peakViews": 43388
+        "peakViews": 43388,
+        "jmlPostingan": 6
       },
       {
         "week": "2026-W34",
-        "jmlVideo": 29,
+        "jmlVideo": 22,
         "totalViews": 237737,
         "uniqueViewers": 102919,
         "subsEOM": 79822,
@@ -2248,11 +2277,12 @@
         "watchHours": 6244,
         "impressions": 365903,
         "adImpressions": 16318,
-        "peakViews": 41037
+        "peakViews": 41037,
+        "jmlPostingan": 7
       },
       {
         "week": "2026-W35",
-        "jmlVideo": 24,
+        "jmlVideo": 17,
         "totalViews": 207343,
         "uniqueViewers": 62997,
         "subsEOM": 81907,
@@ -2265,11 +2295,12 @@
         "watchHours": 3656,
         "impressions": 191388,
         "adImpressions": 19640,
-        "peakViews": 43413
+        "peakViews": 43413,
+        "jmlPostingan": 6
       },
       {
         "week": "2026-W36",
-        "jmlVideo": 28,
+        "jmlVideo": 19,
         "totalViews": 192529,
         "uniqueViewers": 57755,
         "subsEOM": 84754,
@@ -2282,11 +2313,12 @@
         "watchHours": 2822,
         "impressions": 140619,
         "adImpressions": 20983,
-        "peakViews": 50211
+        "peakViews": 50211,
+        "jmlPostingan": 6
       },
       {
         "week": "2026-W37",
-        "jmlVideo": 28,
+        "jmlVideo": 20,
         "totalViews": 215229,
         "uniqueViewers": 59906,
         "subsEOM": 88882,
@@ -2299,11 +2331,12 @@
         "watchHours": 2526,
         "impressions": 103583,
         "adImpressions": 26887,
-        "peakViews": 46532
+        "peakViews": 46532,
+        "jmlPostingan": 8
       },
       {
         "week": "2026-W38",
-        "jmlVideo": 8,
+        "jmlVideo": 9,
         "totalViews": 159746,
         "uniqueViewers": 48282,
         "subsEOM": 92606,
@@ -2316,11 +2349,12 @@
         "watchHours": 2889,
         "impressions": 112992,
         "adImpressions": 20235,
-        "peakViews": 46148
+        "peakViews": 46148,
+        "jmlPostingan": 2
       },
       {
         "week": "2026-W39",
-        "jmlVideo": 21,
+        "jmlVideo": 13,
         "totalViews": 215663,
         "uniqueViewers": 71920,
         "subsEOM": 98074,
@@ -2333,11 +2367,12 @@
         "watchHours": 3663,
         "impressions": 106749,
         "adImpressions": 33671,
-        "peakViews": 44850
+        "peakViews": 44850,
+        "jmlPostingan": 8
       },
       {
         "week": "2026-W40",
-        "jmlVideo": 25,
+        "jmlVideo": 13,
         "totalViews": 189396,
         "uniqueViewers": 52097,
         "subsEOM": 101558,
@@ -2350,11 +2385,12 @@
         "watchHours": 1745,
         "impressions": 95463,
         "adImpressions": 18403,
-        "peakViews": 53097
+        "peakViews": 53097,
+        "jmlPostingan": 12
       },
       {
         "week": "2026-W41",
-        "jmlVideo": 17,
+        "jmlVideo": 14,
         "totalViews": 260145,
         "uniqueViewers": 65904,
         "subsEOM": 104599,
@@ -2367,11 +2403,12 @@
         "watchHours": 1796,
         "impressions": 78932,
         "adImpressions": 15261,
-        "peakViews": 67371
+        "peakViews": 67371,
+        "jmlPostingan": 4
       },
       {
         "week": "2026-W42",
-        "jmlVideo": 18,
+        "jmlVideo": 6,
         "totalViews": 113337,
         "uniqueViewers": 33395,
         "subsEOM": 105444,
@@ -2388,7 +2425,7 @@
       },
       {
         "week": "2026-W43",
-        "jmlVideo": 55,
+        "jmlVideo": 40,
         "totalViews": 211138,
         "uniqueViewers": 90716,
         "subsEOM": 111674,
@@ -2401,11 +2438,12 @@
         "watchHours": 2599,
         "impressions": 84027,
         "adImpressions": 32744,
-        "peakViews": 35327
+        "peakViews": 35327,
+        "jmlPostingan": 23
       },
       {
         "week": "2026-W44",
-        "jmlVideo": 34,
+        "jmlVideo": 14,
         "totalViews": 185681,
         "uniqueViewers": 62028,
         "subsEOM": 115294,
@@ -2418,11 +2456,12 @@
         "watchHours": 2029,
         "impressions": 73609,
         "adImpressions": 19509,
-        "peakViews": 42603
+        "peakViews": 42603,
+        "jmlPostingan": 13
       },
       {
         "week": "2026-W45",
-        "jmlVideo": 27,
+        "jmlVideo": 16,
         "totalViews": 293890,
         "uniqueViewers": 90333,
         "subsEOM": 116666,
@@ -2435,11 +2474,12 @@
         "watchHours": 2777,
         "impressions": 89784,
         "adImpressions": 11395,
-        "peakViews": 50179
+        "peakViews": 50179,
+        "jmlPostingan": 17
       },
       {
         "week": "2026-W46",
-        "jmlVideo": 38,
+        "jmlVideo": 20,
         "totalViews": 275044,
         "uniqueViewers": 99273,
         "subsEOM": 119851,
@@ -2452,11 +2492,12 @@
         "watchHours": 2712,
         "impressions": 119339,
         "adImpressions": 17403,
-        "peakViews": 33668
+        "peakViews": 33668,
+        "jmlPostingan": 10
       },
       {
         "week": "2026-W47",
-        "jmlVideo": 13,
+        "jmlVideo": 12,
         "totalViews": 171041,
         "uniqueViewers": 47055,
         "subsEOM": 120838,
@@ -2469,11 +2510,12 @@
         "watchHours": 2562,
         "impressions": 113208,
         "adImpressions": 11138,
-        "peakViews": 49735
+        "peakViews": 49735,
+        "jmlPostingan": 8
       },
       {
         "week": "2026-W48",
-        "jmlVideo": 16,
+        "jmlVideo": 11,
         "totalViews": 329384,
         "uniqueViewers": 96778,
         "subsEOM": 127096,
@@ -2486,11 +2528,12 @@
         "watchHours": 4124,
         "impressions": 77422,
         "adImpressions": 28519,
-        "peakViews": 95402
+        "peakViews": 95402,
+        "jmlPostingan": 5
       },
       {
         "week": "2026-W49",
-        "jmlVideo": 57,
+        "jmlVideo": 40,
         "totalViews": 513079,
         "uniqueViewers": 117044,
         "subsEOM": 130782,
@@ -2503,11 +2546,12 @@
         "watchHours": 4692,
         "impressions": 99786,
         "adImpressions": 22258,
-        "peakViews": 89494
+        "peakViews": 89494,
+        "jmlPostingan": 15
       },
       {
         "week": "2026-W50",
-        "jmlVideo": 94,
+        "jmlVideo": 79,
         "totalViews": 744494,
         "uniqueViewers": 299361,
         "subsEOM": 132634,
@@ -2520,7 +2564,8 @@
         "watchHours": 6013,
         "impressions": 95603,
         "adImpressions": 14818,
-        "peakViews": 410311
+        "peakViews": 410311,
+        "jmlPostingan": 10
       },
       {
         "week": "2026-W51",
@@ -2530,7 +2575,7 @@
         "totalComments": 362,
         "totalShares": 239,
         "subsGained": 4971,
-        "jmlVideo": 46,
+        "jmlVideo": 61,
         "subsEOM": 137605,
         "_api": [
           "totalViews",
@@ -2543,7 +2588,8 @@
           "subsEOM"
         ],
         "totalEngagement": 3968,
-        "erPct": 0.49
+        "erPct": 0.49,
+        "jmlPostingan": 8
       },
       {
         "week": "2026-W52",
@@ -2553,7 +2599,7 @@
         "totalComments": 221,
         "totalShares": 475,
         "subsGained": 10859,
-        "jmlVideo": 110,
+        "jmlVideo": 75,
         "subsEOM": 148464,
         "_api": [
           "totalViews",
@@ -2570,7 +2616,11 @@
       },
       {
         "week": "2026-W53",
-        "subsEOM": 151119
+        "subsEOM": 151119,
+        "jmlVideo": 32,
+        "_api": [
+          "jmlVideo"
+        ]
       }
     ],
     "tiktok_w": [
@@ -4538,7 +4588,7 @@
     "youtube": [
       {
         "month": "2024-11",
-        "jmlVideo": 19,
+        "jmlVideo": 18,
         "totalViews": 11255,
         "uniqueViewers": 9310,
         "subsEOM": 338,
@@ -4550,12 +4600,12 @@
         "erPct": 7.12,
         "watchHours": 320,
         "impressions": 46636,
-        "avgViewsPerVideo": 592,
+        "avgViewsPerVideo": 625,
         "peakViews": 2055
       },
       {
         "month": "2024-12",
-        "jmlVideo": 33,
+        "jmlVideo": 32,
         "totalViews": 20321,
         "uniqueViewers": 17661,
         "subsEOM": 2572,
@@ -4567,12 +4617,12 @@
         "erPct": 6.54,
         "watchHours": 623,
         "impressions": 177776,
-        "avgViewsPerVideo": 616,
+        "avgViewsPerVideo": 635,
         "peakViews": 2013
       },
       {
         "month": "2025-01",
-        "jmlVideo": 6,
+        "jmlVideo": 5,
         "totalViews": 2551,
         "uniqueViewers": 2258,
         "subsEOM": 2600,
@@ -4584,7 +4634,7 @@
         "erPct": 1.96,
         "watchHours": 84,
         "impressions": 29663,
-        "avgViewsPerVideo": 425,
+        "avgViewsPerVideo": 510,
         "peakViews": 537
       },
       {
@@ -4606,7 +4656,7 @@
       },
       {
         "month": "2025-03",
-        "jmlVideo": 18,
+        "jmlVideo": 9,
         "totalViews": 3997,
         "uniqueViewers": 3087,
         "subsEOM": 2790,
@@ -4618,7 +4668,7 @@
         "erPct": 13.01,
         "watchHours": 190,
         "impressions": 80542,
-        "avgViewsPerVideo": 222,
+        "avgViewsPerVideo": 444,
         "peakViews": 937
       },
       {
@@ -4708,7 +4758,7 @@
       },
       {
         "month": "2025-10",
-        "jmlVideo": 14,
+        "jmlVideo": 5,
         "totalViews": 31343,
         "uniqueViewers": 21745,
         "subsEOM": 4248,
@@ -4720,12 +4770,12 @@
         "erPct": 1.94,
         "watchHours": 1158,
         "impressions": 114189,
-        "avgViewsPerVideo": 2239,
+        "avgViewsPerVideo": 6269,
         "peakViews": 5518
       },
       {
         "month": "2025-11",
-        "jmlVideo": 34,
+        "jmlVideo": 28,
         "totalViews": 32380,
         "uniqueViewers": 13757,
         "subsEOM": 4315,
@@ -4737,12 +4787,12 @@
         "erPct": 2.08,
         "watchHours": 346,
         "impressions": 72419,
-        "avgViewsPerVideo": 952,
+        "avgViewsPerVideo": 1156,
         "peakViews": 2439
       },
       {
         "month": "2025-12",
-        "jmlVideo": 8,
+        "jmlVideo": 10,
         "totalViews": 64138,
         "uniqueViewers": 58096,
         "subsEOM": 14909,
@@ -4754,12 +4804,12 @@
         "erPct": 3.03,
         "watchHours": 1580,
         "impressions": 152596,
-        "avgViewsPerVideo": 8017,
+        "avgViewsPerVideo": 6414,
         "peakViews": 13140
       },
       {
         "month": "2026-01",
-        "jmlVideo": 13,
+        "jmlVideo": 12,
         "totalViews": 114180,
         "uniqueViewers": 84907,
         "subsEOM": 24817,
@@ -4772,7 +4822,7 @@
         "watchHours": 7676,
         "impressions": 599934,
         "adImpressions": 25208,
-        "avgViewsPerVideo": 8783,
+        "avgViewsPerVideo": 9515,
         "peakViews": 29603
       },
       {
@@ -4813,7 +4863,7 @@
       },
       {
         "month": "2026-04",
-        "jmlVideo": 33,
+        "jmlVideo": 32,
         "totalViews": 154394,
         "uniqueViewers": 72376,
         "subsEOM": 37501,
@@ -4826,12 +4876,12 @@
         "watchHours": 2377,
         "impressions": 137910,
         "adImpressions": 35886,
-        "avgViewsPerVideo": 4679,
+        "avgViewsPerVideo": 4825,
         "peakViews": 23719
       },
       {
         "month": "2026-05",
-        "jmlVideo": 18,
+        "jmlVideo": 19,
         "totalViews": 115895,
         "uniqueViewers": 44903,
         "subsEOM": 39519,
@@ -4844,7 +4894,7 @@
         "watchHours": 2243,
         "impressions": 135100,
         "adImpressions": 23535,
-        "avgViewsPerVideo": 6439,
+        "avgViewsPerVideo": 6100,
         "peakViews": 19056
       },
       {
@@ -4867,7 +4917,7 @@
       },
       {
         "month": "2026-07",
-        "jmlVideo": 19,
+        "jmlVideo": 20,
         "totalViews": 116294,
         "uniqueViewers": 85871,
         "subsEOM": 43346,
@@ -4880,12 +4930,12 @@
         "watchHours": 14452,
         "impressions": 1132053,
         "adImpressions": 79285,
-        "avgViewsPerVideo": 6121,
+        "avgViewsPerVideo": 5815,
         "peakViews": 53194
       },
       {
         "month": "2026-08",
-        "jmlVideo": 32,
+        "jmlVideo": 30,
         "totalViews": 115500,
         "uniqueViewers": 68860,
         "subsEOM": 46084,
@@ -4898,12 +4948,12 @@
         "watchHours": 6584,
         "impressions": 528820,
         "adImpressions": 69005,
-        "avgViewsPerVideo": 3609,
+        "avgViewsPerVideo": 3850,
         "peakViews": 22252
       },
       {
         "month": "2026-09",
-        "jmlVideo": 32,
+        "jmlVideo": 33,
         "totalViews": 156227,
         "uniqueViewers": 88734,
         "subsEOM": 53802,
@@ -4916,12 +4966,12 @@
         "watchHours": 4091,
         "impressions": 200697,
         "adImpressions": 62546,
-        "avgViewsPerVideo": 4882,
+        "avgViewsPerVideo": 4734,
         "peakViews": 34102
       },
       {
         "month": "2026-10",
-        "jmlVideo": 34,
+        "jmlVideo": 35,
         "totalViews": 208912,
         "uniqueViewers": 107925,
         "subsEOM": 64131,
@@ -4934,12 +4984,12 @@
         "watchHours": 5666,
         "impressions": 370002,
         "adImpressions": 78473,
-        "avgViewsPerVideo": 6144,
+        "avgViewsPerVideo": 5969,
         "peakViews": 50738
       },
       {
         "month": "2026-11",
-        "jmlVideo": 37,
+        "jmlVideo": 35,
         "totalViews": 182672,
         "uniqueViewers": 93067,
         "subsEOM": 67369,
@@ -4952,12 +5002,12 @@
         "watchHours": 4482,
         "impressions": 322520,
         "adImpressions": 49443,
-        "avgViewsPerVideo": 4937,
+        "avgViewsPerVideo": 5219,
         "peakViews": 104898
       },
       {
         "month": "2026-12",
-        "jmlVideo": 20,
+        "jmlVideo": 39,
         "totalViews": 344247,
         "uniqueViewers": 72711,
         "subsEOM": 74800,
@@ -4980,10 +5030,11 @@
           "totalShares",
           "subsEOM",
           "subsGained",
+          "jmlVideo",
           "avgViewsPerVideo"
         ],
         "_weeks": "5/5",
-        "avgViewsPerVideo": 17212
+        "avgViewsPerVideo": 8827
       }
     ],
     "_meta": {
@@ -5105,7 +5156,7 @@
       },
       {
         "week": "2026-W28",
-        "jmlVideo": 3,
+        "jmlVideo": 4,
         "totalViews": 28799,
         "uniqueViewers": 22619,
         "subsEOM": 42284,
@@ -5139,7 +5190,7 @@
       },
       {
         "week": "2026-W30",
-        "jmlVideo": 7,
+        "jmlVideo": 6,
         "totalViews": 20805,
         "uniqueViewers": 16699,
         "subsEOM": 42917,
@@ -5502,7 +5553,7 @@
         "totalComments": 38,
         "totalShares": 89,
         "subsGained": 56,
-        "jmlVideo": 41,
+        "jmlVideo": 9,
         "subsEOM": 68937,
         "_api": [
           "totalViews",
@@ -5525,7 +5576,7 @@
         "totalComments": 28,
         "totalShares": 49,
         "subsGained": 2108,
-        "jmlVideo": 17,
+        "jmlVideo": 9,
         "subsEOM": 71045,
         "_api": [
           "totalViews",
@@ -5544,8 +5595,10 @@
         "week": "2026-W53",
         "subsEOM": 74800,
         "_api": [
-          "subsEOM"
-        ]
+          "subsEOM",
+          "jmlVideo"
+        ],
+        "jmlVideo": 4
       }
     ],
     "facebook": []
