@@ -1,5 +1,13 @@
 [
   {
+    "id": "mycudeaoeudyx",
+    "user": "Bot YouTube",
+    "role": "Sistem",
+    "action": "Tautkan link YouTube otomatis",
+    "target": "\"Swasembada Pangan\"",
+    "timestamp": "2027-01-01T10:20:17.184Z"
+  },
+  {
     "id": "myb9rei1bu54s",
     "user": "Admin",
     "role": "Admin",
@@ -3990,13 +3998,5 @@
     "action": "hapus Stock Contents",
     "target": "\"Stafsus Kemenag\"",
     "timestamp": "2026-11-25T05:35:20.987Z"
-  },
-  {
-    "id": "mwvounzcuh4sx",
-    "user": "Admin",
-    "role": "Admin",
-    "action": "ubah Stock Contents",
-    "target": "\"Sandwich Generation - Dr. Moh. Faiz Maulana, M.Si.\" — Konsultasi Hukum Keluarga",
-    "timestamp": "2026-11-25T05:33:57.864Z"
   }
 ]
